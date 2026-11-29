@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Thêm (29/11/2026, KAN-136)
+- Store thứ 4 **FaithCanvas** (ngách Jesus Canvas): bản chụp dữ liệu Working trong repo tại `working-data/` (dashboard + `stores/_index.json` + store.json của whiskerwall, aquanest, heartbond, faithcanvas), và `vite.config.ts` dùng thư mục này làm fallback khi không có `WORKING_ROOT` để bản deploy (Vercel) hiện được dữ liệu. Nguồn chính vẫn là thư mục Working trên Drive; snapshot cần chụp lại khi dữ liệu Drive thay đổi. FaithCanvas có 15 SP đầu của Exclusive Collection (Jesus Canvas) dạng quan sát đối thủ, Product info 20 dòng, danh sách 30 ad Active và phân tích 9 video ads của đối thủ (file trên Drive, mục 5-ads của store).
+
 ### Thêm
 - Tab **Video flow** trong chi tiết store (KAN-102, 13/11/2026), đặt sau tab Creative:
   - Router 3 flow (Flow 1 ảnh + prompt có biến, Flow 2 video ref với 2a/2b, Flow 3 remix asset sạch quyền), workflow mặc định 2a → 1 → 3, thứ tự fallback và bằng chứng P0; tóm tắt từ `1-dropship/docs/3-creative/8-video-flows.md` v1.0, nằm ở `src/data/videoFlows.ts` (sửa doc thì cập nhật file này).

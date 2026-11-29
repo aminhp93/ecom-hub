@@ -1,0 +1,1641 @@
+{
+ "id": "faithcanvas",
+ "name": "FaithCanvas",
+ "product": "Canvas tranh Chúa (Jesus canvas) — ngách thứ 4, nghiên cứu từ đối thủ Jesus Canvas (KAN-136)",
+ "jira": "KAN-136",
+ "market": "US",
+ "status": "Đang làm",
+ "email": "",
+ "domain": "Chưa mua domain (chưa kiểm tra tình trạng tên miền cho FaithCanvas — chưa xác minh)",
+ "updated": "2026-11-29",
+ "seedRev": 3,
+ "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này.",
+ "productInfo": [
+  {
+   "n": 1,
+   "group": "Nhận diện",
+   "name": "Tên sản phẩm",
+   "value": "15 SP canvas đầu tiên của Exclusive Collection (Jesus Canvas) — nhập dạng quan sát đối thủ, chi tiết ở mục Sản phẩm của store",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/collections/exclusive-collection",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 2,
+   "group": "Nhận diện",
+   "name": "Ngành hàng",
+   "value": "Tranh canvas treo tường, chủ đề Thiên Chúa giáo (hình Chúa Jesus)",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/collections/exclusive-collection",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 3,
+   "group": "Nhận diện",
+   "name": "Mô tả ngắn và hình thái",
+   "value": "Canvas in hình Chúa Jesus: 2 kiểu (Frameless Canvas / Wooden Canvas) x 5 màu khung x 5 cỡ 8x12–24x36 inch = 50 biến thể/SP",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas (mở kiểm 2026-11-29)",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 4,
+   "group": "Khách hàng",
+   "name": "Khách hàng mục tiêu",
+   "value": "Người theo đạo Thiên Chúa tại Mỹ mua tranh treo nhà/phòng cầu nguyện hoặc làm quà ý nghĩa",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/collections/exclusive-collection",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 5,
+   "group": "Khách hàng",
+   "name": "Vấn đề giải quyết",
+   "value": "Muốn tranh Chúa chất lượng cao, giàu ý nghĩa tinh thần mà giá vẫn tiếp cận được (theo câu chuyện founder trên site đối thủ)",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 6,
+   "group": "Tư liệu",
+   "name": "Ảnh sản phẩm (đúng sản phẩm)",
+   "value": "Ảnh CDN của đối thủ gắn dạng URL trong từng SP — chỉ nghiên cứu nội bộ, chưa có quyền dùng thương mại",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/collections/exclusive-collection",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 7,
+   "group": "Tư liệu",
+   "name": "Video demo hoặc hướng dẫn",
+   "value": "Đã phân tích 9 video ads do Andrew tải về (5-ads/video-ads/): tất cả là 1 cảnh mockup canvas trong phòng sáng + zoom chậm 15s, không chữ/CTA trong video, 2 track nhạc dùng chung. Chi tiết: 5-ads/phan-tich-video-ads-2026-11-29.md",
+   "evidence": "competitor_observation",
+   "source": "File video Ads Library trong 5-ads/video-ads, phân tích 2026-11-29",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 8,
+   "group": "Nguồn hàng",
+   "name": "Nhà cung cấp (link listing)",
+   "value": "Chưa có — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo",
+   "evidence": "",
+   "source": "",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 9,
+   "group": "Nguồn hàng",
+   "name": "Báo giá thật bằng văn bản",
+   "value": "Chưa có",
+   "evidence": "",
+   "source": "",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 10,
+   "group": "Giá",
+   "name": "Giá mua ước tính",
+   "value": "Chưa xác minh",
+   "evidence": "",
+   "source": "",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 11,
+   "group": "Giá",
+   "name": "Phí ship, landed cost ước tính",
+   "value": "Chưa xác minh",
+   "evidence": "",
+   "source": "",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 12,
+   "group": "Giá",
+   "name": "Giá bán dự kiến",
+   "value": "Theo đối thủ: Frameless $59–$169, Wooden $79–$269 theo cỡ; giá gạch = giá bán x 1,25 (SAVE 20%)",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/collections/exclusive-collection",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 13,
+   "group": "Giá",
+   "name": "Biên gộp ước tính",
+   "value": "Chưa tính — thiếu giá nhập",
+   "evidence": "",
+   "source": "",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 14,
+   "group": "Vật lý",
+   "name": "Kích thước, cân nặng",
+   "value": "5 cỡ (inch): 8x12, 12x16, 16x20, 20x30, 24x36. Cân nặng: chưa xác minh",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 15,
+   "group": "Vật lý",
+   "name": "Vật liệu, thông số",
+   "value": "Claim của đối thủ: premium poly-cotton blend, khung gỗ thông FSC-certified, mực UL-certified Greenguard Gold chống phai, căng tay, sẵn treo",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 16,
+   "group": "Cách dùng",
+   "name": "Cách dùng, lắp đặt",
+   "value": "Treo tường (ready to hang theo đối thủ); quà tặng dịp lễ tôn giáo, tân gia",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 17,
+   "group": "Thị trường",
+   "name": "Đối thủ chính và giá",
+   "value": "Jesus Canvas (jesuscanvas.co): Exclusive Collection 91 SP, giá $59–$269, SAVE 20%, free ship toàn cầu, giao 2–5 ngày, đổi trả 30 ngày, bảo hành trọn đời (chính sách của đối thủ)",
+   "evidence": "competitor_observation",
+   "source": "https://jesuscanvas.co/collections/exclusive-collection",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 18,
+   "group": "Thị trường",
+   "name": "Bằng chứng ads (Ad Library)",
+   "value": "Đã kiểm Ads Library 29/11/2026: 30 ad Active (header ghi ~35, See more không tải thêm được), tất cả là video, chạy từ 30/06/2026 và 03/10/2026 là chính; cùng 1 mẫu copy/headline 'Bring Jesus Into Your Home'. Chi tiết: 5-ads/ads-library-jesus-canvas-2026-11-29.md",
+   "evidence": "competitor_observation",
+   "source": "Facebook Ads Library, page 583662468157004",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 19,
+   "group": "Rủi ro",
+   "name": "Claim được và không được",
+   "value": "Chưa chốt claim cho FaithCanvas. Không dùng claim và số liệu của đối thủ (Rated 4.9/5, 16.154 reviews, 50.000+ khách, bảo hành trọn đời)",
+   "evidence": "",
+   "source": "",
+   "date": "2026-11-29"
+  },
+  {
+   "n": 20,
+   "group": "Rủi ro",
+   "name": "Rủi ro, quy định",
+   "value": "Bản quyền tác phẩm canvas; chính sách quảng cáo Meta/TikTok với nội dung tôn giáo; điều kiện Shopify và cổng thanh toán với hàng tôn giáo — đang verify trong KAN-136",
+   "evidence": "hypothesis",
+   "source": "KAN-136 (Jira)",
+   "date": "2026-11-29"
+  }
+ ],
+ "products": [
+  {
+   "id": "fc-01",
+   "code": "FC-01",
+   "name": "Jesus Prays With You II - Canvas",
+   "slug": "jesus-prays-with-you-ii-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/67_751aeddb-3e43-47db-a35c-e4f42e0f4e98.jpg?v=1782271741&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #1 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Prays With You II - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-02",
+   "code": "FC-02",
+   "name": "Hand of God - Canvas",
+   "slug": "hand-of-god-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/1_8d2e7ea0-fcb7-4005-a008-66d82f5369f4.jpg?v=1782293645&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #2 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Hand of God - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/hand-of-god-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/hand-of-god-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-03",
+   "code": "FC-03",
+   "name": "Jesus Protecting Lamb from Wolves - Canvas",
+   "slug": "jesus-protecting-lamb-from-wolves-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/38_43f65a17-37a4-4142-b6e8-1d9ef8743948.jpg?v=1782295068&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #3 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Protecting Lamb from Wolves - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-protecting-lamb-from-wolves-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-protecting-lamb-from-wolves-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-04",
+   "code": "FC-04",
+   "name": "Jesus Saved Me - Canvas",
+   "slug": "jesus-saved-me-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/78_843853f6-a0d4-4ff7-a81c-700921da9cd6.jpg?v=1782271775&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #4 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Saved Me - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-saved-me-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-saved-me-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-05",
+   "code": "FC-05",
+   "name": "The Face of Jesus II - Canvas",
+   "slug": "the-face-of-jesus-ii-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/144_7e7de34c-aa9a-44ca-a44a-aa3da0f1fec5.jpg?v=1782271980&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #5 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: The Face of Jesus II - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/the-face-of-jesus-ii-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-face-of-jesus-ii-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-06",
+   "code": "FC-06",
+   "name": "Jesus Walking on Water I - Canvas",
+   "slug": "jesus-walking-on-water-i-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/169.jpg?v=1783152923&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #6 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Walking on Water I - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-walking-on-water-i-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-walking-on-water-i-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-07",
+   "code": "FC-07",
+   "name": "Girl Crying with Jesus - Canvas",
+   "slug": "girl-crying-with-jesus-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/12_1fb3db85-5c59-4779-851d-ff5da8216122.jpg?v=1782293663&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #7 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Girl Crying with Jesus - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/girl-crying-with-jesus-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/girl-crying-with-jesus-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-08",
+   "code": "FC-08",
+   "name": "Jesus Running after a Lost Lamb - Canvas",
+   "slug": "jesus-running-after-a-lost-lamb-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/34_f553cf83-adaa-413e-ba31-baf20111e3e7.jpg?v=1782292703&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #8 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Running after a Lost Lamb - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-running-after-a-lost-lamb-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-running-after-a-lost-lamb-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-09",
+   "code": "FC-09",
+   "name": "Jesus Hugging a Woman - Canvas",
+   "slug": "jesus-hugging-a-woman-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/23_2f46ff41-6136-43ae-b05d-e04b82b334fa.jpg?v=1782293673&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #9 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Hugging a Woman - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-hugging-a-woman-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-hugging-a-woman-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-10",
+   "code": "FC-10",
+   "name": "Jesus Praying Over Soldier - Canvas",
+   "slug": "jesus-praying-over-soldier-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/111_a005a0c3-998f-41cf-ac6f-f17560a198f7.jpg?v=1790423745&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #10 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Praying Over Soldier - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-praying-over-soldier-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-praying-over-soldier-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-11",
+   "code": "FC-11",
+   "name": "The Risen Christ - Canvas",
+   "slug": "the-risen-christ-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/15SetJesusCanvas_b4d569f4-4d84-4965-9519-154de92a2b7a.jpg?v=1782425218&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #11 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: The Risen Christ - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/the-risen-christ-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-risen-christ-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-12",
+   "code": "FC-12",
+   "name": "Jesus Heals Woman - Canvas",
+   "slug": "jesus-heals-woman-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/56_1582b3be-15a2-4a42-9ca8-814befddf5bf.jpg?v=1782271721&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #12 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Heals Woman - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-heals-woman-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-heals-woman-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-13",
+   "code": "FC-13",
+   "name": "Jesus Carried Me - Canvas",
+   "slug": "jesus-carried-me-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/67_dbe0011f-c4c7-4564-96f8-7b86197d3f1d.jpg?v=1782270809&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #13 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Carried Me - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-carried-me-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-carried-me-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-14",
+   "code": "FC-14",
+   "name": "Love of Christ - Canvas",
+   "slug": "love-of-christ-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/78_84300c11-d733-42a4-8f9e-abe70cacfcf3.jpg?v=1782270833&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #14 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Love of Christ - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/love-of-christ-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/love-of-christ-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  },
+  {
+   "id": "fc-15",
+   "code": "FC-15",
+   "name": "Jesus Found Me - Canvas",
+   "slug": "jesus-found-me-canvas",
+   "images": [
+    {
+     "path": "https://jesuscanvas.co/cdn/shop/files/45_5dacc042-9a95-4dbc-a7fb-cef59edd3f4e.jpg?v=1782271696&width=533",
+     "role": "main",
+     "label": "Ảnh listing của đối thủ Jesus Canvas — chỉ để nghiên cứu nội bộ (KAN-136), chưa có quyền dùng thương mại"
+    }
+   ],
+   "price_sell_usd": 59,
+   "cost_ref_usd": 0,
+   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "margin": {
+    "usd": 0,
+    "pct": 0,
+    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "labels": [
+     "Quan sát đối thủ",
+     "Chưa có nguồn hàng",
+     "Chưa xác minh giá nhập"
+    ]
+   },
+   "summary": "SP #15 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
+   "description": "Sản phẩm quan sát từ store đối thủ Jesus Canvas ngày 2026-11-29: Jesus Found Me - Canvas. Nguồn đối thủ: https://jesuscanvas.co/products/jesus-found-me-canvas (slug suy từ tiêu đề theo mẫu handle Shopify của đối thủ; riêng SP #1 đã mở kiểm trực tiếp). Cấu trúc biến thể và giá theo listing đối thủ kiểm ngày 2026-11-29. Đây là dữ liệu nghiên cứu cho KAN-136, CHƯA phải sản phẩm đã chốt bán của FaithCanvas.",
+   "audience": "Người theo đạo Thiên Chúa tại Mỹ, mua tranh canvas treo tường cho nhà/phòng cầu nguyện hoặc làm quà (theo định vị của đối thủ).",
+   "usage": [
+    "Treo tường phòng khách, phòng cầu nguyện, phòng ngủ",
+    "Quà tặng dịp lễ tôn giáo, tân gia, lúc khó khăn cần an ủi"
+   ],
+   "claims_ok": [],
+   "claims_no": [
+    "Không dùng lại hình ảnh/tác phẩm của Jesus Canvas khi chưa rõ bản quyền",
+    "Không dùng số liệu của đối thủ cho store mình (Rated 4.9/5, 16.154 reviews, 50.000+ khách hàng)",
+    "Không claim free ship / bảo hành trọn đời / đổi trả 30 ngày trước khi FaithCanvas có chính sách riêng"
+   ],
+   "specs": [
+    {
+     "k": "Kiểu",
+     "v": "Frameless Canvas / Wooden Canvas"
+    },
+    {
+     "k": "Màu khung",
+     "v": "Unframed Color, Natural Oak, Walnut, Black, White"
+    },
+    {
+     "k": "Cỡ (inch)",
+     "v": "8x12, 12x16, 16x20, 20x30, 24x36"
+    },
+    {
+     "k": "Giá Frameless theo cỡ",
+     "v": "$59 / $79 / $99 / $139 / $169"
+    },
+    {
+     "k": "Giá Wooden theo cỡ",
+     "v": "$79 / $119 / $169 / $229 / $269"
+    },
+    {
+     "k": "Giá gạch",
+     "v": "Giá bán x 1,25 (SAVE 20%)"
+    },
+    {
+     "k": "Chất liệu (claim đối thủ)",
+     "v": "Premium poly-cotton blend, khung gỗ thông FSC, mực chống phai, căng tay",
+     "label": "Quan sát đối thủ"
+    },
+    {
+     "k": "Số biến thể",
+     "v": "50 (2 kiểu x 5 màu x 5 cỡ)"
+    }
+   ],
+   "reference": {
+    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-found-me-canvas — giá từ $59, giá gạch $73,75."
+   },
+   "risks": [
+    "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
+    "Chính sách quảng cáo Meta/TikTok với nội dung tôn giáo — đang verify trong KAN-136",
+    "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
+   ],
+   "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+  }
+ ],
+ "creative": [],
+ "social": {
+  "FB": {
+   "status": "Chưa tạo",
+   "posts": [],
+   "name": "FaithCanvas",
+   "note": "Chưa tạo Page — chờ duyệt tên store. Page đối thủ tham chiếu: Jesus Canvas (page ID 583662468157004, 36K follower theo KAN-136/C1)."
+  },
+  "IG": {
+   "status": "Chưa tạo",
+   "posts": [],
+   "name": "FaithCanvas",
+   "note": "Chưa tạo — chờ duyệt tên store."
+  },
+  "TT": {
+   "status": "Chưa tạo",
+   "posts": [],
+   "name": "FaithCanvas",
+   "note": "Chưa tạo — chờ duyệt tên store."
+  },
+  "YT": {
+   "status": "Chưa tạo",
+   "posts": [],
+   "name": "FaithCanvas",
+   "note": "Chưa tạo — chờ duyệt tên store."
+  }
+ },
+ "tasks": [
+  {
+   "id": "t-kan136",
+   "key": "KAN-136",
+   "title": "[Research] Ngách thứ 4 Jesus Canvas: nghiên cứu store, giá, nguồn hàng (AliExpress), tải và phân tích video; đề xuất Go/No-go",
+   "url": "https://phamsworkspace-42448765.atlassian.net/browse/KAN-136",
+   "status": "In Progress",
+   "note": "29/11/2026: tạo store FaithCanvas trên Store Hub, add 15 SP đầu của đối thủ để nghiên cứu, đang thu thập ads Active từ Ads Library của đối thủ.",
+   "agents": [
+    {
+     "id": "a136-muse",
+     "kind": "Muse",
+     "name": "Muse (seah.rachel503401)",
+     "url": "",
+     "role": "Dựng store FaithCanvas, add 15 SP đối thủ, thu thập ads",
+     "state": "Đang chạy",
+     "note": "Thực hiện trong chat KAN-136 ngày 29/11/2026."
+    },
+    {
+     "id": "a136-amin",
+     "kind": "Amin",
+     "name": "Amin",
+     "url": "",
+     "role": "Duyệt tên store và đề xuất Go/No-go",
+     "state": "Chờ Amin",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "assetLedger": [
+  {
+   "asset_id": "FC-ADS-20261129",
+   "type": "document",
+   "description": "Danh sách 30 ad Active của Jesus Canvas trên Facebook Ads Library (Library ID, ngày chạy, SP đích, mẫu copy/headline) — chụp 2026-11-29",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/ads-library-jesus-canvas-2026-11-29.md",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library, page 583662468157004",
+   "rights_status": "unknown",
+   "status": "pending",
+   "notes": "Tư liệu đối thủ, chỉ nghiên cứu nội bộ (KAN-136), không đăng lại. Chưa có file video — Ads Library không cho tải trực tiếp."
+  },
+  {
+   "asset_id": "FC-AD-224131",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP Comfort in His Arms (Library ID 1170442352224131) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_1170442352224131_adstart-2026-10-03_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 1170442352224131",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-958692",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP Jesus Carried Me (Library ID 1041920924958692) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_1041920924958692_adstart-2026-06-30_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 1041920924958692",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-459445",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP Love of Christ (Library ID 1523732052459445) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_1523732052459445_adstart-2026-06-30_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 1523732052459445",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-229574",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP Jesus Walking on Water V (Library ID 1396176012229574) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_1396176012229574_adstart-2026-09-12_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 1396176012229574",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-811059",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP Never Walk Alone (Library ID 1507870230811059) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_1507870230811059_adstart-2026-10-03_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 1507870230811059",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-464656",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP Jesus Heals Woman (Library ID 1540862194464656) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_1540862194464656_adstart-2026-09-13_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 1540862194464656",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-924003",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP A Leap of Faith (Library ID 2091421648924003) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_2091421648924003_adstart-2026-06-30_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 2091421648924003",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-685119",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP Golden Glory (Library ID 27719893527685119) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_27719893527685119_adstart-2026-10-03_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 27719893527685119",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-AD-345900",
+   "type": "video",
+   "description": "Video ad của đối thủ cho SP He Walks Beside Me (Library ID 881694778345900) — 720x1280, ~15s, mockup canvas + zoom chậm",
+   "file_path": "1-dropship/stores/faithcanvas/5-ads/video-ads/AdLibNote_Jesus Canvas_881694778345900_adstart-2026-07-04_creative-01_video.mp4",
+   "source_type": "competitor_ads_library",
+   "source_ref": "facebook.com/ads/library id 881694778345900",
+   "rights_status": "not_permitted",
+   "status": "pending",
+   "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  }
+ ]
+}

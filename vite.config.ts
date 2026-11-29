@@ -5,10 +5,12 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import os from 'node:os'
 import { createHash } from 'node:crypto'
-// Không có Drive (vd build trên Vercel/CI): trả về '' để build vẫn qua, web chạy với dữ liệu rỗng. Dữ liệu thật chỉ có khi chạy local với WORKING_ROOT.
+// Không có Drive (vd build trên Vercel/CI): dùng bản chụp dữ liệu trong repo tại working-data/ (snapshot của thư mục Working trên Drive; nguồn chính vẫn là Drive) để web deploy vẫn hiện dữ liệu. Không có cả hai thì trả về '' để build vẫn qua, web chạy với dữ liệu rỗng. Dữ liệu mới nhất chỉ có khi chạy local với WORKING_ROOT.
 function workingRoot(): string {
   const r = process.env.WORKING_ROOT || loadEnv('development', import.meta.dirname, '')['WORKING_ROOT']
-  return r && fs.existsSync(r) ? r : ''
+  if (r && fs.existsSync(r)) return r
+  const snapshot = path.join(import.meta.dirname, 'working-data')
+  return fs.existsSync(snapshot) ? snapshot : ''
 }
 const KEY_FILE = path.join(os.homedir(), '.config', 'store-hub', '.env.local')
 // Mỗi store một key cố định: biến ZERNIO_API_KEY_<ID_STORE_VIẾT_HOA> (vd ZERNIO_API_KEY_AQUANEST, ZERNIO_API_KEY_HEARTBOND, ZERNIO_API_KEY_WHISKERWALL).
