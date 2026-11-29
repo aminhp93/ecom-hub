@@ -8,8 +8,8 @@
  "email": "",
  "domain": "Chưa mua domain (chưa kiểm tra tình trạng tên miền cho FaithCanvas — chưa xác minh)",
  "updated": "2026-11-29",
- "seedRev": 6,
- "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này. 2026-11-29: đã tạo collection \"FaithCanvas — Christian Canvas Wall Art\" (gid://shopify/Collection/668525625528) và 15 SP dạng DRAFT trên Shopify Nestbound Home, mỗi SP 50 variants theo ladder giá của đối thủ, ảnh lấy từ CDN đối thủ — CHƯA publish vì bản quyền artwork và chính sách ads tôn giáo chưa verify.",
+ "seedRev": 7,
+ "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này. 2026-11-29: đã tạo collection \"FaithCanvas — Christian Canvas Wall Art\" (gid://shopify/Collection/668525625528) và 15 SP dạng DRAFT trên Shopify Nestbound Home, mỗi SP 50 variants theo ladder giá của đối thủ, ảnh lấy từ CDN đối thủ — CHƯA publish vì bản quyền artwork và chính sách ads tôn giáo chưa verify. 2026-11-29: Andrew chot hero — FC-09 Jesus Hugging a Woman la HERO CHINH (nguon dung artwork tren AliExpress listing 1005012128013604 ~$10,8, doi thu dang chay 2 ad, da co san creative video), FC-06 Jesus Walking on Water I la HERO PHU (nguon dung artwork ~$6,8, listing da ban 111, la artwork trong reel mau cua doi thu). FC-01 de sau vi chua co nguon dung tranh.",
  "productInfo": [
   {
    "n": 1,
@@ -281,7 +281,8 @@
     "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
    ],
    "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
-   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán.",
+   "hero": "de-sau"
   },
   {
    "id": "fc-02",
@@ -731,7 +732,8 @@
     "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
    ],
    "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
-   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán.",
+   "hero": "phu"
   },
   {
    "id": "fc-07",
@@ -1001,7 +1003,8 @@
     "Ảnh đang gắn là URL CDN của đối thủ, chỉ phục vụ nghiên cứu nội bộ"
    ],
    "price_rationale": "Giá theo đối thủ Jesus Canvas (kiểm 2026-11-29): Frameless từ $59 theo cỡ tới $169; Wooden $79–$269; giá gạch = giá bán x 1,25 (SAVE 20%).",
-   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
+   "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán.",
+   "hero": "chinh"
   },
   {
    "id": "fc-10",
