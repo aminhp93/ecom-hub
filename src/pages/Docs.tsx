@@ -353,6 +353,13 @@ const SECTIONS: { slug: string; group: string; title: string; short: string; ren
     render: () => <LogicDoc />,
   },
   {
+    slug: 'tai-khoan-ai',
+    group: 'Hệ thống web',
+    title: 'Tài khoản AI hiện tại',
+    short: 'Tài khoản AI (Claude, ChatGPT, Muse)',
+    render: () => <AccountsDoc />,
+  },
+  {
     slug: 'market-research',
     group: 'Dropship và thị trường',
     title: 'Market Research',
@@ -380,6 +387,19 @@ function LogicDoc() {
     <Block title="Logic trang Hôm nay và Bảng điều khiển" note="Một file duy nhất để tham chiếu mỗi lần sửa. Sửa trang xong thì thêm dòng vào mục Lịch sử của file. Kiểm lệch: python3 quy-trinh/check-doc-logic.py.">
       <p><code>{LOGIC_DOC}</code></p>
       {open ? <Preview path={LOGIC_DOC} title="logic-trang-hom-nay-va-bang-dieu-khien.md" onClose={() => setOpen(false)} />
+        : <button className="link" onClick={() => setOpen(true)}>Xem nội dung</button>}
+    </Block>
+  )
+}
+
+const ACCOUNTS_DOC = '1-dropship/docs/TAI-KHOAN-AI.md'
+/** Bảng tài khoản Claude, ChatGPT, Muse (29/11/2026). Nguồn: file md trên Drive; không lưu mật khẩu. */
+function AccountsDoc() {
+  const [open, setOpen] = useState(true)
+  return (
+    <Block title="Tài khoản AI hiện tại" note="Email, gói, % đã dùng và còn lại, ngày reset, connector. Mật khẩu không lưu ở đây.">
+      <p><code>{ACCOUNTS_DOC}</code></p>
+      {open ? <Preview path={ACCOUNTS_DOC} title="TAI-KHOAN-AI.md" onClose={() => setOpen(false)} />
         : <button className="link" onClick={() => setOpen(true)}>Xem nội dung</button>}
     </Block>
   )

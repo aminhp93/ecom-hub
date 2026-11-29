@@ -48,26 +48,31 @@ function Group({ label, items, tone }: { label: string; items: TodayItem[]; tone
 
 const YSTATE = { done: 'Đã xong', doing: 'Đang dở', blocked: 'Vướng', idle: 'Không tiến triển' } as const
 
-/** Summary theo task: một dòng = trạng thái + mã task + tiêu đề (như sidebar); bên trong là tóm tắt hôm qua. */
+/** Summary theo task: cùng khung bảng với Nhật ký phiên (Amin 29/11): Task | Hôm qua đã làm | Còn dở / chờ. */
 function YesterdayTasks({ tasks }: { tasks: YTask[] }) {
+  const list = (a: string[], cls = '') => <ul className={'jr-ck ' + cls}>{a.map((s, i) => <li key={i}><span className="jr-mk">•</span><span>{s}</span></li>)}</ul>
   return (
-    <ul className="td-ytasks">
-      {tasks.map((x, n) => (
-        <li key={n}>
-          <details className={`td-ytask s-${x.state}`} open>
-            <summary>
-              <span className={`td-ystate s-${x.state}`}>{YSTATE[x.state]}</span>
-              {x.key && <Key k={x.key} solid />}
-              <b className="td-ytitle">{x.title}</b>
-            </summary>
-            <div className="td-ybody">
-              {x.did.length > 0 && <><h4>Hôm qua đã làm</h4><ul>{x.did.map((s, i) => <li key={i}>{s}</li>)}</ul></>}
-              {(x.left.length > 0 || (x.block?.length ?? 0) > 0) && <><h4>Còn dở / chờ</h4><ul>{x.left.map((s, i) => <li key={i}>{s}</li>)}{x.block?.map((s, i) => <li key={'b' + i} className="blk">{s}</li>)}</ul></>}
-            </div>
-          </details>
-        </li>
-      ))}
-    </ul>
+    <div className="jr-wrap">
+      <table className="jr-tbl">
+        <thead><tr><th>Task</th><th>Hôm qua đã làm</th><th>Còn dở / chờ</th></tr></thead>
+        <tbody>
+          {tasks.map((x, n) => (
+            <tr key={n}>
+              <td>
+                {x.key && <Key k={x.key} solid />} <b>{x.title}</b>
+                <div><span className={`td-ystate s-${x.state}`}>{YSTATE[x.state]}</span></div>
+              </td>
+              <td>{x.did.length ? list(x.did) : <p className="note">Không có.</p>}</td>
+              <td>
+                {x.left.length ? list(x.left) : null}
+                {x.block?.length ? <><div className="jr-sub">Vướng</div>{list(x.block, 'blk')}</> : null}
+                {!x.left.length && !x.block?.length ? <p className="note">Không có.</p> : null}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

@@ -9,8 +9,9 @@ export interface YTask { key?: string; title: string; state: 'done' | 'doing' | 
 /** Nhật ký phiên dạng phẳng (Amin 28/11): MỘT bảng 3 cột Task | Tình hình | Còn mở, bên dưới đề xuất/cập nhật chung. */
 /** Một dòng checklist: s='ok' dấu tích xanh, 'no' dấu X đỏ, bỏ trống = chấm tròn thường. */
 export interface JournalLine { t: string; s?: 'ok' | 'no' }
+export interface JournalWork { a: string; t: string; s?: string; h?: string; k?: 'wl' | 'ev'; w?: string }
 export interface DayJournal {
-  tasks: { key: string; title: string; status: JournalLine[]; open: JournalLine[] }[]
+  tasks: { key: string; title: string; status: JournalLine[]; open: JournalLine[]; worklog?: JournalWork[] }[]
   general: { label?: string; t: string }[]
 }
 export interface TodayTop extends TodayItem { done?: boolean }
