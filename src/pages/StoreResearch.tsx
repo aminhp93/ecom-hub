@@ -10,7 +10,7 @@ import { SOURCING, VND_PER_USD } from './storeSourcing'
 export type StoreId = 'whiskerwall' | 'aquanest' | 'heartbond' | 'faithcanvas'
 interface Row { n: string; price: string; u28: number; u90: number; g28: number; g90: number; shop: string; id: string; note?: string }
 interface Pick { name: string; kind: 'cũ' | 'mới'; price: string; u28: number | null; u90: number | null; verdict: 'ok' | 'warn' | 'bad'; note: string; id?: string }
-interface Store { id: StoreId; label: string; sub: string; topTitle: string; top: Row[]; topAlt?: { title: string; rows: Row[] }; assess: string[]; picks: Pick[]; unverified: string[]; oldFile: string }
+interface Store { id: StoreId; label: string; sub: string; topTitle: string; top: Row[]; topAlt?: { title: string; rows: Row[] }; assess: string[]; picks: Pick[]; unverified: string[]; oldFile: string; asOf?: string; fullPath?: string }
 
 const r = (n: string, price: string, u28: number, u90: number, g28: number, g90: number, shop: string, id: string, note?: string): Row => ({ n, price, u28, u90, g28, g90, shop, id, note })
 
@@ -163,50 +163,59 @@ const HB: Store = {
   unverified: ['Muse HB-E…HB-O (trừ HB-D) chưa tra riêng.', 'Nguồn nhập (ShineOn/AliExpress) và margin chưa làm (P4).', 'Hạng bảng cá nhân hóa là Suy luận (ghép từ khóa + category).'],
 }
 const FC: Store = {
-  id: 'faithcanvas', label: 'FaithCanvas', sub: 'Tranh canvas Cơ Đốc treo tường', oldFile: 'KAN-136 (Drive: stores/faithcanvas/)',
-  topTitle: '15 SP đầu của đối thủ Jesus Canvas (Exclusive Collection) — giá từ $59, trạng thái ads và nguồn hàng',
+  id: 'faithcanvas', label: 'FaithCanvas', sub: 'Canvas tranh Chúa (Jesus canvas)', oldFile: '', asOf: '29/11/2026',
+  fullPath: '1-dropship/stores/faithcanvas/1-info/market-research-2026-11-29.md',
+  topTitle: 'Top 15 canvas Chúa trên TikTok Shop US (đơn 28 ngày)',
   top: [
-    r('Jesus Prays With You II - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-prays-with-you-ii-canvas', '1 ad đang chạy; AliExpress chỉ có artwork khác cùng chủ đề'),
-    r('Hand of God - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'hand-of-god-canvas', '1 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Jesus Protecting Lamb from Wolves - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-protecting-lamb-from-wolves-canvas', '1 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Jesus Saved Me - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-saved-me-canvas', '1 ad đang chạy; Đúng artwork chỉ có dạng biển kim loại trên AliExpress'),
-    r('The Face of Jesus II - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'the-face-of-jesus-ii-canvas', '1 ad đang chạy; AliExpress chỉ có artwork khác cùng chủ đề'),
-    r('Jesus Walking on Water I - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-walking-on-water-i-canvas', '1 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Girl Crying with Jesus - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'girl-crying-with-jesus-canvas', '1 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Jesus Running after a Lost Lamb - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-running-after-a-lost-lamb-canvas', '1 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Jesus Hugging a Woman - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-hugging-a-woman-canvas', '2 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Jesus Praying Over Soldier - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-praying-over-soldier-canvas', '1 ad đang chạy; Chưa tìm thấy nguồn gần đúng trên AliExpress'),
-    r('The Risen Christ - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'the-risen-christ-canvas', 'Không có ad trong 30 ad đã kiểm; AliExpress có biến thể rất gần (silhouette)'),
-    r('Jesus Heals Woman - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-heals-woman-canvas', '1 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Jesus Carried Me - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-carried-me-canvas', '1 ad đang chạy; AliExpress chỉ có artwork khác cùng chủ đề'),
-    r('Love of Christ - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'love-of-christ-canvas', '1 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress'),
-    r('Jesus Found Me - Canvas', '59', 0, 0, 0, 0, 'Jesus Canvas', 'jesus-found-me-canvas', '2 ad đang chạy; Có nguồn canvas đúng artwork trên AliExpress')
+    r('Jesus & Woman unframed 20x30 (HappyWalls Studio)', '9–47', 220, 551, 2088, 5765, 'HappyWalls Studio', '1732308836731753328', 'lũy kế 1.564 đơn / $16,2k; 14 creator'),
+    r('Mark 9:23 Believe Nothing Is Impossible (đặt riêng)', '85–310', 20, 22, 1760, 1975, 'TailoredCanvases', '1732720461777048237', 'giá cao, 13 đơn trong 7 ngày'),
+    r('Glowing Cross – Night Road', '6–84', 258, 892, 1570, 5982, 'Eternal Faith Art', '1732538522872287594', 'đang tăng: 106 đơn/7 ngày; rating 3,9'),
+    r('Last Supper 3 tấm khung gỗ', '22–67', 29, 29, 837, 838, 'Fiftynine Wall Art', '1732676805440410027', 'mới 13/11 (Black Friday); kho trong nước'),
+    r('Last Supper Jesus & Apostles khung', '6–75', 114, 198, 732, 1282, 'Canvas & Comfort', '1732440932590981459', 'rating 3,4'),
+    r('Jesus Walking on Water khung đen', '10–76', 61, 108, 595, 1060, 'HappyWalls Studio', '1732376380846871408', 'cùng artwork với FC-06'),
+    r('Framed Last Supper watercolor', '9–75', 63, 121, 560, 1078, 'WallArt Hub', '1732525831376769422'),
+    r('Black Christian Girl, Bible verse', '6–137', 79, 128, 472, 768, 'Canvas & Comfort', '1732532993441567059', '6 creator, 16 video'),
+    r("Lord's Prayer framed canvas", '19–62', 15, 15, 283, 283, "Tom's Art Gallery", '1732244952831791775'),
+    r('Glowing Cross (Crush)', '5–65', 57, 81, 282, 427, 'Crush Wall Art', '1732678510757909112', 'mới 22/09'),
+    r('Framed 1-piece Black Last Supper', '9–75', 30, 54, 267, 459, 'WallArt Hub', '1732486651391742350', 'rating 1,5'),
+    r('Glowing Cross – Crown of Thorns', '4–81', 52, 59, 224, 255, 'WallArt Hub', '1732711389104542094', 'mới 31/10'),
+    r('Jesus & Woman made-to-order framed', '10–76', 22, 36, 213, 349, 'HappyWalls Studio', '1732376342574109552'),
+    r('Jesus Hugging Girl', '5–86', 28, 119, 154, 654, 'VibeCraft Design', '1732101061083173586', 'cùng chủ đề FC-09; lũy kế 833 đơn / $6,1k; 19 creator'),
+    r('Jesus Christ minimalist canvas', '6–132', 25, 26, 142, 148, 'Crush Wall Art', '1732737044962579064', 'mới 22/10'),
   ],
+  topAlt: { title: 'Bán chạy lũy kế nhưng đang tàn (28 ngày rất thấp)', rows: [
+    r('NBHYK Jesus Embracing Woman', '4–71', 19, 75, 76, 393, 'Kwust Decor', '1731264045589958818', 'lũy kế 4.715 đơn / $53,0k; 310 creator, 731 video'),
+    r('Jesus Walking on Water Canvas Poster', '5–65', 24, 91, 115, 532, 'Wall Decor Professor', '1731538569083065242', 'lũy kế 1.572 đơn / $19,3k; 197 creator, 291 video'),
+  ] },
   assess: [
-    'Đối thủ Jesus Canvas: 91 SP canvas, đồng giá mở đầu $59 (compare-at ×1,25, "SAVE 20%"), 50 biến thể/SP (2 kiểu × 5 màu khung × 5 size), giá tối đa $269 (gỗ 24x36in), ship miễn phí toàn cầu, giao 2–5 ngày, đổi trả 30 ngày, bảo hành trọn đời (trang đối thủ, 29/11/2026).',
-    'Ads: 30 ad Active đã kiểm trên Facebook Ads Library — 14/15 SP đầu có ads (chỉ The Risen Christ không có), Hugging a Woman và Found Me mỗi SP 2 ad. Một format video 15 giây duy nhất cho mọi SP: mockup phòng tĩnh + zoom chậm, không chữ, không CTA trong video.',
-    'Nguồn hàng: tìm bằng hình ảnh trên AliExpress (29/11/2026) — 9/15 SP có listing canvas dùng đúng artwork của đối thủ, giá bắt đầu ≈$4,5–12 (size nhỏ, chưa khung) so với giá bán $59. 1 SP có biến thể rất gần (Risen Christ), 1 SP đúng artwork chỉ ở dạng biển kim loại (Saved Me), 3 SP chỉ có artwork khác cùng chủ đề, 1 SP không có nguồn gần đúng (Praying Over Soldier).',
-    'Hero đã chốt 29/11/2026: FC-09 Jesus Hugging a Woman (chính — có nguồn đúng artwork, đối thủ chạy 2 ad, đã có creative video) và FC-06 Jesus Walking on Water I (phụ — nguồn ~$6,8, listing đã bán 111, là artwork trong reel mẫu của đối thủ). FC-01 để sau vì chưa có nguồn đúng tranh.',
-    'Rủi ro lớn nhất của ngách không phải giá: bản quyền artwork (listing AliExpress dùng lại tranh của đối thủ — quyền dùng thương mại chưa rõ) và chính sách quảng cáo nội dung tôn giáo của Meta/TikTok — cả hai chưa verify xong (việc trong KAN-136).',
+    'Ngách nhỏ trên TikTok Shop: top 15 cộng lại ≈ 1.073 đơn và $10,2k GMV trong 28 ngày (≈ $9,5/đơn). Mẫu tìm theo từ khóa, không phải toàn ngách.',
+    'Hai chủ đề từng bán rất chạy (Jesus ôm người phụ nữ, Jesus đi trên mặt nước) đã qua đỉnh: hàng nghìn đơn lũy kế nhưng chỉ còn 19–24 đơn/28 ngày. Hai hero FC-09 và FC-06 trùng đúng hai chủ đề này.',
+    'Đang lên: Glowing Cross và Last Supper (theo mùa lễ). Chủ đề cừu / Good Shepherd và Hand of God gần như 0 đơn trong 28 ngày.',
+    'Giá thực trên TikTok chỉ ≈$4–15 cho bản nhỏ; ladder đến $269 của jesuscanvas.co là web riêng + Meta Ads, không so trực tiếp được.',
   ],
   picks: [
-    { name: 'FC-01 Jesus Prays With You II - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'warn', note: 'ĐỂ SAU (chốt 29/11): chưa có nguồn đúng tranh · AliExpress chỉ có artwork khác cùng chủ đề · 1 ad đang chạy', id: 'jesus-prays-with-you-ii-canvas' },
-    { name: 'FC-02 Hand of God - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'Có nguồn canvas đúng artwork trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'hand-of-god-canvas' },
-    { name: 'FC-03 Jesus Protecting Lamb from Wolves - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'Có nguồn canvas đúng artwork trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'jesus-protecting-lamb-from-wolves-canvas' },
-    { name: 'FC-04 Jesus Saved Me - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'warn', note: 'Đúng artwork chỉ có dạng biển kim loại trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'jesus-saved-me-canvas' },
-    { name: 'FC-05 The Face of Jesus II - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'warn', note: 'AliExpress chỉ có artwork khác cùng chủ đề · 1 ad đang chạy (Ads Library 29/11)', id: 'the-face-of-jesus-ii-canvas' },
-    { name: 'FC-06 Jesus Walking on Water I - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'HERO PHỤ (chốt 29/11): nguồn đúng artwork ~$6,8, listing đã bán 111 · artwork trong reel mẫu của đối thủ · 1 ad đang chạy', id: 'jesus-walking-on-water-i-canvas' },
-    { name: 'FC-07 Girl Crying with Jesus - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'Có nguồn canvas đúng artwork trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'girl-crying-with-jesus-canvas' },
-    { name: 'FC-08 Jesus Running after a Lost Lamb - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'Có nguồn canvas đúng artwork trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'jesus-running-after-a-lost-lamb-canvas' },
-    { name: 'FC-09 Jesus Hugging a Woman - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'HERO CHÍNH (chốt 29/11): nguồn đúng artwork ~$10,8 · đã có creative video · 2 ad đang chạy', id: 'jesus-hugging-a-woman-canvas' },
-    { name: 'FC-10 Jesus Praying Over Soldier - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'warn', note: 'Chưa tìm thấy nguồn gần đúng trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'jesus-praying-over-soldier-canvas' },
-    { name: 'FC-11 The Risen Christ - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'warn', note: 'AliExpress có biến thể rất gần (silhouette) · không có ad trong 30 ad đã kiểm', id: 'the-risen-christ-canvas' },
-    { name: 'FC-12 Jesus Heals Woman - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'Có nguồn canvas đúng artwork trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'jesus-heals-woman-canvas' },
-    { name: 'FC-13 Jesus Carried Me - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'warn', note: 'AliExpress chỉ có artwork khác cùng chủ đề · 1 ad đang chạy (Ads Library 29/11)', id: 'jesus-carried-me-canvas' },
-    { name: 'FC-14 Love of Christ - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'Có nguồn canvas đúng artwork trên AliExpress · 1 ad đang chạy (Ads Library 29/11)', id: 'love-of-christ-canvas' },
-    { name: 'FC-15 Jesus Found Me - Canvas', kind: 'mới', price: '59', u28: null, u90: null, verdict: 'ok', note: 'Có nguồn canvas đúng artwork trên AliExpress · 2 ad đang chạy (Ads Library 29/11)', id: 'jesus-found-me-canvas' }
+    { name: 'FC-01 Jesus Prays With You II', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: chỉ cùng chủ đề (1005013548545237, 156.119₫)' },
+    { name: 'FC-02 Hand of God', kind: 'cũ', price: '9–46', u28: 0, u90: 2, verdict: 'bad', note: 'Listing Hand of God gần nhất: 0 đơn/28 ngày (lũy kế 13–38). AliExpress đúng artwork: 1005012128013604 (274.837₫ ≈ $10,8, 21 đã bán)' },
+    { name: 'FC-03 Jesus Protecting Lamb from Wolves', kind: 'cũ', price: '—', u28: 0, u90: 0, verdict: 'bad', note: 'Chủ đề cừu: 4 listing, 0 đơn/28 ngày. AliExpress đúng artwork: 1005007534679783 (155.467₫ ≈ $6,1, 11 đã bán)' },
+    { name: 'FC-04 Jesus Saved Me', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: đúng artwork nhưng là biển kim loại 1005013628016240 (170.428₫, 232 đã bán), không phải canvas' },
+    { name: 'FC-05 The Face of Jesus II', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: chỉ cùng chủ đề 1005008522158814 (198.668₫)' },
+    { name: 'FC-06 Jesus Walking on Water I (hero phụ)', kind: 'cũ', price: '10–76', u28: 61, u90: 108, verdict: 'warn', note: 'Chủ đề bán chạy nhưng đã qua đỉnh. AliExpress đúng artwork: 1005008772645031 (≈ $6,8, 111 đã bán)', id: '1732376380846871408' },
+    { name: 'FC-07 Girl Crying with Jesus', kind: 'cũ', price: '9–47', u28: 220, u90: 551, verdict: 'ok', note: 'Số của chủ đề Jesus & Woman (HappyWalls). AliExpress đúng artwork: 1005012538687609 (≈ $8,2)', id: '1732308836731753328' },
+    { name: 'FC-08 Jesus Running after a Lost Lamb', kind: 'cũ', price: '—', u28: 0, u90: 0, verdict: 'bad', note: 'Chủ đề cừu: 0 đơn/28 ngày. AliExpress đúng artwork: 1005006349596301 (≈ $4,5, 4 đã bán)' },
+    { name: 'FC-09 Jesus Hugging a Woman (hero chính)', kind: 'cũ', price: '5–86', u28: 28, u90: 119, verdict: 'warn', note: 'Lũy kế VibeCraft 833 đơn, NBHYK 4.715 đơn nhưng 28 ngày thấp. AliExpress: 1005012128013604 (≈ $10,8, 21 đã bán); mở đúng biến thể trước khi chốt', id: '1732101061083173586' },
+    { name: 'FC-10 Jesus Praying Over Soldier', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'bad', note: 'FastMoss: chưa tra riêng. AliExpress: không có nguồn gần đúng' },
+    { name: 'FC-11 The Risen Christ', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: biến thể rất gần 1005013474375319 (≈ $6,4, 174 đã bán)' },
+    { name: 'FC-12 Jesus Heals Woman', kind: 'cũ', price: '9–47', u28: 220, u90: 551, verdict: 'ok', note: 'Số của chủ đề Jesus & Woman. AliExpress đúng artwork: 1005013013490227 (≈ $11,4)', id: '1732308836731753328' },
+    { name: 'FC-13 Jesus Carried Me', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'bad', note: 'FastMoss: không tìm thấy listing Footprints. AliExpress: chỉ cùng chủ đề 1005010635664982' },
+    { name: 'FC-14 Love of Christ', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress đúng artwork: 1005012996249331 (≈ $12,0, canvas không khung)' },
+    { name: 'FC-15 Jesus Found Me', kind: 'cũ', price: '—', u28: 0, u90: 0, verdict: 'bad', note: 'Chủ đề cừu: 0 đơn/28 ngày. AliExpress: 1005013233708104 (≈ $6,9); artwork đúng nằm ở một biến thể' },
   ],
-  unverified: ['Chính sách ads nội dung tôn giáo của Meta/TikTok chưa verify (KAN-136).', 'Quyền sử dụng thương mại artwork lấy từ listing AliExpress chưa rõ — rủi ro bản quyền.', 'Giá AliExpress là giá bắt đầu của listing (size nhỏ/chưa khung, một số là giá khuyến mãi new-shopper), chưa gồm ship, chưa liên hệ NCC.', 'Số bán/doanh thu của đối thủ chưa có (không dùng FastMoss cho ngách này); số 16.154 review và 50.000+ khách là đối thủ tự công bố.'],
+  unverified: [
+    'AliExpress: bảng tra sáng 29/11, kiểm lại bằng trình duyệt tích hợp thất bại (trang không tải); giá VND chưa gồm ship, chưa liên hệ NCC.',
+    'FastMoss chưa tra riêng FC-01, 04, 05, 10, 11, 14; các dòng khác dùng số của chủ đề gần nhất (không khớp 1-1 artwork).',
+    'Bản quyền artwork và chính sách ads tôn giáo chưa verify. jesuscanvas.co không có trên TikTok Shop nên không đo được doanh số của đối thủ.',
+    'Chưa có verify độc lập.',
+  ],
 }
 export const STORES: Store[] = [WW, AN, HB, FC]
 
@@ -230,6 +239,29 @@ interface Ov {
 }
 
 const OV: Record<StoreId, Ov> = {
+  faithcanvas: {
+    lead: 'Ngách canvas Chúa trên TikTok Shop US nhỏ và theo mùa lễ; hai chủ đề bán chạy nhất (ôm người phụ nữ, đi trên mặt nước) đã qua đỉnh. Đối thủ chính bán ở web riêng nên FastMoss không đo được doanh số của họ.',
+    kpis: [
+      { v: '≈1.073', l: 'đơn/28 ngày của top 15 canvas Chúa' }, { v: '≈$10,2k', l: 'GMV 28 ngày của top 15' }, { v: '≈$9,5', l: 'giá trung bình mỗi đơn' },
+      { v: '+63%', l: 'GMV Home Supplies US T10/2026 so cùng kỳ' }, { v: '$125,6 triệu', l: 'GMV Home Supplies US T10/2026' }, { v: '0', l: 'canvas trong top bán chạy Religious Decorations T10' },
+    ],
+    sizes: { title: 'Đơn bán so với đồ lễ Giáng sinh (FastMoss US)', bars: [
+      { l: 'Hang đá mini (SP #1 Religious Decor, T10)', v: 6972, txt: '6.972' }, { l: 'Thánh giá gỗ bỏ túi (T10)', v: 1786, txt: '1.786' }, { l: 'Top 15 canvas Chúa cộng lại (28 ngày)', v: 1073, txt: '1.073' },
+    ], note: 'Khác kỳ (tháng 10 và 28 ngày gần nhất); chỉ để so cỡ. Danh mục cấp 1 Home Supplies không tách riêng ngách tranh.' },
+    forecast: [],
+    trend: { title: '', bars: [], note: '' },
+    people: { title: '', bars: [] },
+    score: [],
+    avg: '',
+    fitTitle: '',
+    fit: [],
+    orders: { title: 'Đơn 28 ngày theo chủ đề (top 15, FastMoss US, 29/11)', bars: [
+      { l: 'Glowing Cross (3 shop)', v: 367, txt: '367' }, { l: 'Jesus & Woman / Hugging Girl (HappyWalls, VibeCraft)', v: 270, txt: '270' }, { l: 'Last Supper (4 listing)', v: 236, txt: '236' },
+      { l: 'Black Christian Girl', v: 79, txt: '79' }, { l: 'Walking on Water', v: 61, txt: '61' }, { l: 'Jesus Christ minimalist', v: 25, txt: '25' }, { l: 'Mark 9:23 (đặt riêng $85–310)', v: 20, txt: '20' }, { l: "Lord's Prayer", v: 15, txt: '15' },
+    ], note: 'Gộp theo chủ đề từ top 15; không phải tổng ngách (Ước tính).' },
+    reco: ['Hero FC-09 và FC-06 trùng hai chủ đề đã qua đỉnh trên TikTok: giữ vì đối thủ đang chạy ad cho FC-09, nhưng đừng coi doanh số TikTok là bằng chứng nhu cầu.', 'Cân nhắc đưa Glowing Cross / Last Supper vào danh sách xem xét (đang lên, theo mùa lễ).', 'Chủ đề cừu (FC-03, 08, 15) gần 0 đơn trên TikTok: đặt ưu tiên thấp.'],
+    more: ['Nguồn: FastMoss MCP, US, tra 29/11/2026. Số ước tính của FastMoss, không phải số của shop.', 'Danh mục Home Supplies T10/2026: 6,19 triệu đơn; GMV +19,8% so tháng trước, +63,5% so cùng kỳ năm trước.', 'Chưa làm: quy mô thị trường theo hãng nghiên cứu, Google Trends, dự báo CAGR, điểm ngành 8 tiêu chí.', 'Bản đầy đủ: 1-dropship/stores/faithcanvas/1-info/market-research-2026-11-29.md.'],
+  },
   whiskerwall: {
     lead: 'Mèo: nhiều hộ nuôi, chi tiêu tăng đều. Đồ chơi nhỏ và giá thấp; cây leo/giường/máng nước hợp khung $50–150 hơn. Kệ leo tường gần như không có cầu.',
     kpis: [
@@ -325,36 +357,6 @@ const OV: Record<StoreId, Ov> = {
     reco: ['Giữ HB-A/HB-B (love knot, forever love) như thử nhỏ qua Meta/site; bổ sung cá nhân hóa tên/birthstone $50–80.', 'Hug ring vermeil $119,99 chỉ thử sau khi có nguồn đúng SKU.', 'Số mới (FastMoss 27/11): cá nhân hóa bán nhiều ở $7–30; $40–59 ít đơn hơn nhưng GMV cao.'],
     more: ['Nữ chiếm đa số; offline còn ≈72–74% nhưng online tăng 7,4%/năm (US, GVR).', 'Giá DTC HopeRings $60–119,99 (P19); TikTok hug ring/love knot bán $1–20.', 'Larvincy/CherishBond: Chưa xác minh (HTTP 522/429).', 'Bản đầy đủ: KAN-125/output/SAN-PHAM-HEARTBOND.html.'],
   },
-  faithcanvas: {
-    lead: 'Ngách tranh canvas Cơ Đốc: đối thủ Jesus Canvas bán 91 SP giá $59–269 và chạy 30 ads Facebook bằng một format video tĩnh rất rẻ. Nguồn in canvas đúng artwork có sẵn trên AliExpress cho 9/15 SP đầu — rào cản chính là bản quyền hình ảnh và chính sách ads tôn giáo, chưa verify xong.',
-    kpis: [
-      { v: '91', l: 'SP trên store đối thủ' }, { v: '$59–269', l: 'khoảng giá bán của đối thủ' }, { v: '30', l: 'ads Active đã kiểm (29/11)' },
-      { v: '14/15', l: 'SP đầu đang có ads chạy' }, { v: '9/15', l: 'SP có nguồn canvas đúng artwork (AliExpress)' }, { v: '36K', l: 'followers Facebook của đối thủ', e: true },
-    ],
-    sizes: { title: 'Giá theo size và kiểu khung (USD, jesuscanvas.co)', bars: [
-      { l: 'Frameless 8x12in', v: 59, txt: '$59' }, { l: 'Frameless 12x16in', v: 79, txt: '$79' }, { l: 'Frameless 16x20in', v: 99, txt: '$99' },
-      { l: 'Frameless 20x30in', v: 139, txt: '$139' }, { l: 'Gỗ 16x20in', v: 169, txt: '$169' }, { l: 'Gỗ 24x36in', v: 269, txt: '$269' },
-    ], note: 'Compare-at = giá × 1,25 (hiển thị "SAVE 20%"). 50 biến thể/SP: 2 kiểu (Frameless/Wooden) × 5 màu khung × 5 size.' },
-    forecast: [],
-    trend: { title: 'Số ads Active theo đợt bắt đầu (Ads Library, 29/11/2026)', bars: [
-      { l: 'Đợt 30/06/2026', v: 12, txt: '12 ad' }, { l: 'Đợt 03/10/2026', v: 9, txt: '9 ad' }, { l: 'Tháng 09/2026', v: 7, txt: '7 ad' }, { l: '01–04/07/2026', v: 2, txt: '2 ad' },
-    ], note: 'Nhiều ad chạy liên tục từ 30/06 tới nay (gần 5 tháng) — dấu hiệu creative/SP còn hiệu quả (Suy luận, chưa có số bán).' },
-    people: { title: 'Tín hiệu đối thủ tự công bố (jesuscanvas.co)', bars: [
-      { l: 'Khách hàng (tự công bố)', v: 50000, txt: '50.000+' }, { l: 'Review (tự công bố)', v: 16154, txt: '16.154' }, { l: 'Followers FB', v: 36000, txt: '36K' }, { l: 'Điểm đánh giá (tự công bố)', v: 4.9, txt: '4,9/5' },
-    ] },
-    score: [{ v: 3, name: 'Quy mô', e: true }, { v: 3, name: 'Tăng trưởng', e: true }, { v: 4, name: 'Biên lợi nhuận', e: true }, { v: 3, name: 'Mùa vụ', e: true }, { v: 3, name: 'Hoàn hàng', e: true }, { v: 2, name: 'Quy định / claim', e: true }, { v: 2, name: 'Cạnh tranh' }, { v: 2, name: 'Phụ thuộc quảng cáo', e: true }],
-    avg: 'Trung bình ≈2,9/5. Điểm là đánh giá của tôi; 7 trong 8 tiêu chí là Ước tính (chưa có dữ liệu FastMoss cho ngách này).',
-    fitTitle: 'Điểm hợp FaithCanvas theo nhóm artwork (1–5, Ước tính)',
-    fit: [
-      { l: 'Ôm / an ủi (Hugging, Love of Christ)', v: 5, txt: '5/5' }, { l: 'Chữa lành (Heals, Girl Crying)', v: 4, txt: '4/5' }, { l: 'Cừu lạc (Lost Lamb, Found Me)', v: 4, txt: '4/5' },
-      { l: 'Đi trên nước / Hand of God', v: 4, txt: '4/5' }, { l: 'Chân dung Jesus (Face, Risen)', v: 3, txt: '3/5' }, { l: 'Quân nhân (Soldier)', v: 2, txt: '2/5' },
-    ],
-    orders: { title: 'SP đầu có nhiều ads nhất (Ads Library, 29/11/2026)', bars: [
-      { l: 'Jesus Hugging a Woman', v: 2, txt: '2 ad' }, { l: 'Jesus Found Me', v: 2, txt: '2 ad' }, { l: '13 SP còn lại có ads', v: 1, txt: '1 ad/SP' }, { l: 'The Risen Christ', v: 0, txt: '0 ad' },
-    ], note: 'Đếm từ 30 ad Active đã kiểm của page Jesus Canvas (583662468157004); header Ads Library ghi ~35 kết quả nên có thể còn ~5 ad chưa xem được.' },
-    reco: ['Ưu tiên 9 SP vừa có ads vừa có nguồn canvas đúng artwork: Hand of God, Protecting Lamb, Walking on Water, Girl Crying, Lost Lamb, Hugging a Woman, Heals Woman, Love of Christ, Found Me.', 'Hoãn: Praying Over Soldier (không nguồn), Saved Me (chỉ có bản kim loại), Prays With You II và Face of Jesus II (chỉ có artwork khác cùng chủ đề), Risen Christ (biến thể gần + không ads).', 'Trước khi bán thật: verify chính sách ads tôn giáo Meta/TikTok và làm rõ quyền dùng artwork — hai rủi ro lớn nhất của ngách (KAN-136).'],
-    more: ['Nguồn: jesuscanvas.co (collection + trang SP, đọc trực tiếp 29/11/2026); Facebook Ads Library page 583662468157004 (30 ad, 29/11/2026); AliExpress image search (29/11/2026).', 'Creative mẫu của đối thủ (reel unbox + voice) đã phân tích và làm lại 1 bản cho FaithCanvas — xem Drive stores/faithcanvas/3-creative.', 'Bản nghiên cứu đầy đủ: Drive stores/faithcanvas/2-sourcing (nguồn AliExpress) và 5-ads (tồn kho ads + phân tích video).'],
-  },
 }
 
 /* ───────── helpers ───────── */
@@ -448,7 +450,7 @@ function Overview({ s }: { s: Store }) {
       </div>
       <div className="sr-two">
         <Bars {...o.sizes} />
-        {o.forecast.length > 0 && (<div className="sr-chart">
+        {o.forecast.length > 0 && <div className="sr-chart">
           <h4>Dự báo: năm gốc → năm cuối (tỷ USD)</h4>
           {o.forecast.map((f) => {
             const mx = Math.max(...o.forecast.map((x) => x.b))
@@ -461,13 +463,13 @@ function Overview({ s }: { s: Store }) {
               </div>
             )
           })}
-        </div>)}
+        </div>}
       </div>
-      <div className="sr-two">
+      {o.trend.bars.length > 0 && (<div className="sr-two">
         <Bars {...o.trend} />
         <Bars title={o.people.title} bars={o.people.bars} />
-      </div>
-      <div className="sr-two">
+      </div>)}
+      {o.score.length > 0 && (<div className="sr-two">
         <div className="sr-chart">
           <h4>Điểm ngành: 8 tiêu chí (1–5, 5 = thuận lợi cho dropship)</h4>
           {o.score.map((c) => (
@@ -480,7 +482,7 @@ function Overview({ s }: { s: Store }) {
           <p className="note">{o.avg} Sọc = Ước tính.</p>
         </div>
         <Bars title={o.fitTitle} bars={o.fit} />
-      </div>
+      </div>)}
       <Bars {...o.orders} />
       {s.id === 'faithcanvas' ? (
       <section className="sr-chart">
@@ -499,7 +501,7 @@ function Overview({ s }: { s: Store }) {
       </section>
       ) : (
       <section className="sr-chart">
-        <h4>FastMoss mới (US, 27/11/2026): top 15 {s.id === 'heartbond' ? 'dây chuyền cá nhân hóa' : s.sub.toLowerCase()} <span className="badge ok">Fact</span></h4>
+        <h4>FastMoss mới (US, {s.asOf ?? '27/11/2026'}): top 15 {s.id === 'heartbond' ? 'dây chuyền cá nhân hóa' : s.sub.toLowerCase()} <span className="badge ok">Fact</span></h4>
         <div className="sr-stats">
           <div className="sr-stat"><b>{fmt(t28)}</b><span className="note">đơn 28 ngày của top 15</span></div>
           <div className="sr-stat"><b>{usd(g28)}</b><span className="note">GMV 28 ngày của top 15</span></div>
@@ -545,7 +547,7 @@ function Overview({ s }: { s: Store }) {
         <div className="stack">
           <ul className="sr-assess">{o.more.map((m) => <li key={m}>{m}</li>)}</ul>
           <div><h4>Chưa xác minh</h4><ul className="sr-assess">{s.unverified.map((u) => <li key={u}>{u}</li>)}</ul></div>
-          <p className="note">Nhãn: Đã xác minh = đã đọc trang nguồn / công cụ FastMoss; sọc = Ước tính (đoạn trích, tự tính). Chi tiết đầy đủ: <code>0-dashboard/task-hub/KAN-125/output/{s.oldFile}</code>.</p>
+          <p className="note">Nhãn: Đã xác minh = đã đọc trang nguồn / công cụ FastMoss; sọc = Ước tính (đoạn trích, tự tính). Chi tiết đầy đủ: <code>{s.fullPath ?? `0-dashboard/task-hub/KAN-125/output/${s.oldFile}`}</code>.</p>
         </div>
       )}
     </div>
@@ -605,8 +607,8 @@ function Products({ s }: { s: Store }) {
   const mx = Math.max(...s.top.map((x) => x.u28), ...extras.map((x) => x.u28))
   return (
     <div className="stack">
-      <div><h3>{s.topTitle}</h3><p className="note">{s.id === 'faithcanvas' ? 'Nguồn: jesuscanvas.co và Facebook Ads Library, kiểm 29/11/2026 (KAN-136). Ngách này không dùng FastMoss nên cột Đơn/GMV để "—" (chưa đo, không phải 0 đơn). Hàng tô màu = SP ứng viên đang chọn. Ảnh là ảnh listing của đối thủ (nghiên cứu nội bộ). Giá nhập AliExpress: tìm bằng hình ảnh, là giá bắt đầu của listing (size nhỏ/chưa khung), chưa gồm ship, Chưa xác minh.' : 'FastMoss MCP, US, 27/11/2026. Đơn/GMV 28 ngày (≈30) và 90 ngày. Hàng tô màu = SP ứng viên đang chọn. Ảnh lấy từ FastMoss; ô "—" = chưa có ảnh (hết credit). Giá nhập AliExpress là giá tham khảo của listing gần giống (không cùng SKU), chưa gồm ship, Chưa xác minh.'}</p></div>
-      <ProdTable rows={s.top} chosen={chosen} mx={mx} na={s.id === 'faithcanvas'} />
+      <div><h3>{s.topTitle}</h3><p className="note">FastMoss MCP, US, {s.asOf ?? '27/11/2026'}. Đơn/GMV 28 ngày (≈30) và 90 ngày. Hàng tô màu = SP ứng viên đang chọn. Ảnh lấy từ FastMoss; ô "—" = chưa có ảnh (hết credit). Giá nhập AliExpress là giá tham khảo của listing gần giống (không cùng SKU), chưa gồm ship, Chưa xác minh.</p></div>
+      <ProdTable rows={s.top} chosen={chosen} mx={mx} />
       {extras.length > 0 && (<div className="stack"><h3>Ứng viên ngoài top 15</h3><ProdTable rows={extras} chosen={chosen} mx={mx} /></div>)}
       <div className="stack">
         <h3>SP cũ đang có ({olds.length}) <span className="note">· tra FastMoss, không có SP trùng khớp</span></h3>
@@ -625,7 +627,7 @@ function Products({ s }: { s: Store }) {
           {more && <div className="stack"><h3>{s.topAlt.title}</h3><ProdTable rows={s.topAlt.rows} chosen={chosen} mx={Math.max(...s.topAlt.rows.map((x) => x.u28))} /></div>}
         </>
       )}
-      {s.id === 'faithcanvas' ? <p className="note">Bản đầy đủ: Drive <code>stores/faithcanvas/2-sourcing/nguon-aliexpress-2026-11-29.md</code> và <code>5-ads/</code> (KAN-136). Chưa add Shopify.</p> : <p className="note">Bản đầy đủ: <code>0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-{s.id}.md</code>. AliExpress/margin chưa làm; chưa add Shopify.</p>}
+      <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>
     </div>
   )
 }
