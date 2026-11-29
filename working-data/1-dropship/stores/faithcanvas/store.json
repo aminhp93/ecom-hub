@@ -8,8 +8,8 @@
  "email": "",
  "domain": "Chưa mua domain (chưa kiểm tra tình trạng tên miền cho FaithCanvas — chưa xác minh)",
  "updated": "2026-11-29",
- "seedRev": 4,
- "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này.",
+ "seedRev": 5,
+ "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này. 2026-11-29: đã tạo collection \"FaithCanvas — Christian Canvas Wall Art\" (gid://shopify/Collection/668525625528) và 15 SP dạng DRAFT trên Shopify Nestbound Home, mỗi SP 50 variants theo ladder giá của đối thủ, ảnh lấy từ CDN đối thủ — CHƯA publish vì bản quyền artwork và chính sách ads tôn giáo chưa verify.",
  "productInfo": [
   {
    "n": 1,
@@ -270,7 +270,10 @@
     "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005013548545237.html",
-    "ali_note": "Chỉ cùng chủ đề (Jesus cầu nguyện), artwork khác — chưa có nguồn đúng tranh."
+    "ali_note": "Chỉ cùng chủ đề (Jesus cầu nguyện), artwork khác — chưa có nguồn đúng tranh.",
+    "shopify_id": "gid://shopify/Product/10773561868472",
+    "shopify_handle": "faithcanvas-jesus-prays-with-you-ii-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -357,7 +360,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/hand-of-god-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005012128013604.html",
-    "ali_note": "Giá 30.980₫ là giá new-shopper (giá gốc 263.074₫); listing 274.837₫ là bản có khung, nhiều mẫu."
+    "ali_note": "Giá 30.980₫ là giá new-shopper (giá gốc 263.074₫); listing 274.837₫ là bản có khung, nhiều mẫu.",
+    "shopify_id": "gid://shopify/Product/10773561901240",
+    "shopify_handle": "faithcanvas-hand-of-god-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -444,7 +450,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-protecting-lamb-from-wolves-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005007534679783.html",
-    "ali_note": "Listing canvas dùng đúng artwork của đối thủ (tìm bằng hình ảnh, 29/11/2026)."
+    "ali_note": "Listing canvas dùng đúng artwork của đối thủ (tìm bằng hình ảnh, 29/11/2026).",
+    "shopify_id": "gid://shopify/Product/10773561934008",
+    "shopify_handle": "faithcanvas-jesus-protecting-lamb-from-wolves-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -531,7 +540,10 @@
     "status": "Đúng artwork chỉ có dạng biển kim loại trên AliExpress 2026-11-29 — chưa có bản canvas đúng tranh",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-saved-me-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005013628016240.html",
-    "ali_note": "Đúng artwork chỉ có ở dạng biển kim loại (item đầu, 232 đã bán); chưa thấy bản canvas đúng tranh."
+    "ali_note": "Đúng artwork chỉ có ở dạng biển kim loại (item đầu, 232 đã bán); chưa thấy bản canvas đúng tranh.",
+    "shopify_id": "gid://shopify/Product/10773561966776",
+    "shopify_handle": "faithcanvas-jesus-saved-me-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -618,7 +630,10 @@
     "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-face-of-jesus-ii-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005008522158814.html",
-    "ali_note": "Artwork rất giống (chân dung đội mũ trùm) nhưng là bản vẽ khác; item đầu còn báo không giao tới khu vực kiểm tra."
+    "ali_note": "Artwork rất giống (chân dung đội mũ trùm) nhưng là bản vẽ khác; item đầu còn báo không giao tới khu vực kiểm tra.",
+    "shopify_id": "gid://shopify/Product/10773561999544",
+    "shopify_handle": "faithcanvas-the-face-of-jesus-ii-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -705,7 +720,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-walking-on-water-i-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005008772645031.html",
-    "ali_note": "Giá hiển thị 30.980₫ là giá new-shopper; giá gốc listing đầu 172.521₫ (≈$6,8) — lấy giá gốc làm tham chiếu."
+    "ali_note": "Giá hiển thị 30.980₫ là giá new-shopper; giá gốc listing đầu 172.521₫ (≈$6,8) — lấy giá gốc làm tham chiếu.",
+    "shopify_id": "gid://shopify/Product/10773562032312",
+    "shopify_handle": "faithcanvas-jesus-walking-on-water-i-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -792,7 +810,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/girl-crying-with-jesus-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005012538687609.html",
-    "ali_note": "Listing canvas dùng đúng artwork của đối thủ (tìm bằng hình ảnh, 29/11/2026)."
+    "ali_note": "Listing canvas dùng đúng artwork của đối thủ (tìm bằng hình ảnh, 29/11/2026).",
+    "shopify_id": "gid://shopify/Product/10773562196152",
+    "shopify_handle": "faithcanvas-girl-crying-with-jesus-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -879,7 +900,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-running-after-a-lost-lamb-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005006349596301.html",
-    "ali_note": "Item 1005006310794833 (80.717₫) báo không giao tới khu vực kiểm tra khi mở trang chi tiết."
+    "ali_note": "Item 1005006310794833 (80.717₫) báo không giao tới khu vực kiểm tra khi mở trang chi tiết.",
+    "shopify_id": "gid://shopify/Product/10773562294456",
+    "shopify_handle": "faithcanvas-jesus-running-after-a-lost-lamb-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -966,7 +990,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-hugging-a-woman-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005012128013604.html",
-    "ali_note": "Item 2 cùng chủ đề ôm nhưng artwork khác (đồng lúa mì)."
+    "ali_note": "Item 2 cùng chủ đề ôm nhưng artwork khác (đồng lúa mì).",
+    "shopify_id": "gid://shopify/Product/10773561802936",
+    "shopify_handle": "faithcanvas-jesus-hugging-a-woman-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1052,7 +1079,10 @@
    "reference": {
     "status": "Chưa tìm thấy nguồn gần đúng trên AliExpress (tra 2026-11-29)",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-praying-over-soldier-canvas — giá từ $59, giá gạch $73,75.",
-    "ali_note": "Không tìm thấy canvas đúng artwork; gần nhất là tranh Jesus với hiệp sĩ quỳ (1005013470373573, 163.379₫) — chủ đề khác."
+    "ali_note": "Không tìm thấy canvas đúng artwork; gần nhất là tranh Jesus với hiệp sĩ quỳ (1005013470373573, 163.379₫) — chủ đề khác.",
+    "shopify_id": "gid://shopify/Product/10773562327224",
+    "shopify_handle": "faithcanvas-jesus-praying-over-soldier-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1139,7 +1169,10 @@
     "status": "Có biến thể rất gần trên AliExpress 2026-11-29 — chưa phải đúng artwork gốc, chưa liên hệ NCC",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-risen-christ-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005013474375319.html",
-    "ali_note": "Biến thể silhouette của cùng bố cục double-exposure; chưa phải đúng artwork gốc."
+    "ali_note": "Biến thể silhouette của cùng bố cục double-exposure; chưa phải đúng artwork gốc.",
+    "shopify_id": "gid://shopify/Product/10773562359992",
+    "shopify_handle": "faithcanvas-the-risen-christ-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1226,7 +1259,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-heals-woman-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005013013490227.html",
-    "ali_note": "Item 2 cùng chủ đề chữa lành, artwork khác."
+    "ali_note": "Item 2 cùng chủ đề chữa lành, artwork khác.",
+    "shopify_id": "gid://shopify/Product/10773562392760",
+    "shopify_handle": "faithcanvas-jesus-heals-woman-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1313,7 +1349,10 @@
     "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-carried-me-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005010635664982.html",
-    "ali_note": "Cùng chủ đề Jesus bế người nhưng artwork khác; không thấy bản bãi biển 'Footprints' đúng tranh."
+    "ali_note": "Cùng chủ đề Jesus bế người nhưng artwork khác; không thấy bản bãi biển 'Footprints' đúng tranh.",
+    "shopify_id": "gid://shopify/Product/10773562491064",
+    "shopify_handle": "faithcanvas-jesus-carried-me-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1400,7 +1439,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/love-of-christ-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005012996249331.html",
-    "ali_note": "Item 2 cùng chủ đề, artwork khác."
+    "ali_note": "Item 2 cùng chủ đề, artwork khác.",
+    "shopify_id": "gid://shopify/Product/10773562523832",
+    "shopify_handle": "faithcanvas-love-of-christ-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1487,7 +1529,10 @@
     "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-found-me-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005013233708104.html",
-    "ali_note": "Ở item đầu, artwork đúng nằm trong một biến thể của listing (ảnh mặc định của listing là mẫu khác); item 2 cùng chủ đề cừu lạc, artwork khác."
+    "ali_note": "Ở item đầu, artwork đúng nằm trong một biến thể của listing (ảnh mặc định của listing là mẫu khác); item 2 cùng chủ đề cừu lạc, artwork khác.",
+    "shopify_id": "gid://shopify/Product/10773562556600",
+    "shopify_handle": "faithcanvas-jesus-found-me-canvas",
+    "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1532,7 +1577,7 @@
    "title": "[Research] Ngách thứ 4 Jesus Canvas: nghiên cứu store, giá, nguồn hàng (AliExpress), tải và phân tích video; đề xuất Go/No-go",
    "url": "https://phamsworkspace-42448765.atlassian.net/browse/KAN-136",
    "status": "In Progress",
-   "note": "29/11/2026: tạo store FaithCanvas + 15 SP; kiểm 30 ad Active của đối thủ và phân tích 9 video ads; tra nguồn AliExpress bằng hình ảnh cho 15 SP (9 SP có nguồn canvas đúng artwork); làm 1 creative unbox theo style reel của đối thủ; thêm tab FaithCanvas vào Market Research trên Store Hub. Còn lại: verify chính sách ads tôn giáo Meta/TikTok + bản quyền artwork, đề xuất Go/No-go.",
+   "note": "29/11/2026: tạo store FaithCanvas + 15 SP; kiểm 30 ad Active của đối thủ và phân tích 9 video ads; tra nguồn AliExpress bằng hình ảnh cho 15 SP (9 SP có nguồn canvas đúng artwork); làm 1 creative unbox theo style reel của đối thủ; thêm tab FaithCanvas vào Market Research trên Store Hub. Còn lại: verify chính sách ads tôn giáo Meta/TikTok + bản quyền artwork, đề xuất Go/No-go. Đã add 15 SP lên Shopify (collection FaithCanvas, trạng thái DRAFT, chưa publish).",
    "agents": [
     {
      "id": "a136-muse",
