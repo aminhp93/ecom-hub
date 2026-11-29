@@ -8,7 +8,7 @@
  "email": "",
  "domain": "Chưa mua domain (chưa kiểm tra tình trạng tên miền cho FaithCanvas — chưa xác minh)",
  "updated": "2026-11-29",
- "seedRev": 5,
+ "seedRev": 6,
  "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này. 2026-11-29: đã tạo collection \"FaithCanvas — Christian Canvas Wall Art\" (gid://shopify/Collection/668525625528) và 15 SP dạng DRAFT trên Shopify Nestbound Home, mỗi SP 50 variants theo ladder giá của đối thủ, ảnh lấy từ CDN đối thủ — CHƯA publish vì bản quyền artwork và chính sách ads tôn giáo chưa verify.",
  "productInfo": [
   {
@@ -1732,6 +1732,18 @@
    "rights_status": "own_generated",
    "status": "pending",
    "notes": "Bản creative tự sản xuất cho FaithCanvas (không dùng footage của đối thủ). Artwork trong video là Jesus Hugging a Woman — quyền dùng thương mại của artwork vẫn cần làm rõ trước khi chạy ads."
+  },
+  {
+   "ma": "FC-CRE-20261129-02",
+   "asset_type": "Video",
+   "product": "Jesus Prays With You II",
+   "platform": "Facebook Reels (du kien)",
+   "file": "faithcanvas-fc01-creative-unbox-v1.mp4 (3-creative, Drive)",
+   "source": "AI-generated theo studio notes style reel cua doi thu (file studio-notes-style-reel-jesus-canvas.md trong 3-creative)",
+   "quyen": "Chi dung noi bo/test (KAN-136) - artwork la tranh doi thu, chua chay ads that",
+   "thong_so": "15s, doc 9:16 (720x1280), voice nu My (TTS) + piano nen",
+   "date": "2026-11-29",
+   "status": "Da tao"
   }
  ]
 }
