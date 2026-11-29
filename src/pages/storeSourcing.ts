@@ -1,5 +1,5 @@
 // Giá nhập tham khảo trên AliExpress cho SP ứng viên (KAN-135, 28/11/2026).
-// FaithCanvas (KAN-136, 29/11/2026): khóa theo slug SP của đối thủ; tìm bằng hình ảnh trên AliExpress (image search), giá VND như hiển thị trên vi.aliexpress.com ngày 29/11/2026. "Đúng artwork" = listing dùng đúng tranh của đối thủ; giá là giá bắt đầu (size nhỏ/chưa khung), chưa gồm ship. Chưa liên hệ NCC.
+// GraceCanvas (KAN-136, 29/11/2026): khóa theo slug SP của đối thủ; tìm bằng hình ảnh trên AliExpress (image search), giá VND như hiển thị trên vi.aliexpress.com ngày 29/11/2026. "Đúng artwork" = listing dùng đúng tranh của đối thủ; giá là giá bắt đầu (size nhỏ/chưa khung), chưa gồm ship. Chưa liên hệ NCC.
 // Cách lấy: tìm từ khóa chung trên vi.aliexpress.com, ghi giá hiển thị (VND) của 2-3 listing gần nhất. KHÔNG phải cùng SKU với đối thủ.
 // Giá là giá hiển thị trang tìm kiếm ('từ giá', chưa gồm ship, biến thể, cá nhân hóa). Chưa xác minh, chưa liên hệ NCC.
 export const VND_PER_USD = 25400 // giả định (Suy luận)

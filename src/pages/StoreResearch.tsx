@@ -7,7 +7,7 @@ import { SOURCING, VND_PER_USD } from './storeSourcing'
  * Số liệu: FastMoss MCP đọc trực tiếp 2026-11-27, US, đơn/GMV 28 ngày (≈30) và 90 ngày. Nguồn đầy đủ:
  * 0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-<store>.md. Thông tin phụ (shop, id, GMV, chưa xác minh) nằm sau "Xem thêm".
  */
-export type StoreId = 'whiskerwall' | 'aquanest' | 'heartbond' | 'faithcanvas'
+export type StoreId = 'whiskerwall' | 'aquanest' | 'heartbond' | 'gracecanvas'
 interface Row { n: string; price: string; u28: number; u90: number; g28: number; g90: number; shop: string; id: string; note?: string }
 interface Pick { name: string; kind: 'cũ' | 'mới'; price: string; u28: number | null; u90: number | null; verdict: 'ok' | 'warn' | 'bad'; note: string; id?: string }
 interface Store { id: StoreId; label: string; sub: string; topTitle: string; top: Row[]; topAlt?: { title: string; rows: Row[] }; assess: string[]; picks: Pick[]; unverified: string[]; oldFile: string; asOf?: string; fullPath?: string }
@@ -163,8 +163,8 @@ const HB: Store = {
   unverified: ['Muse HB-E…HB-O (trừ HB-D) chưa tra riêng.', 'Nguồn nhập (ShineOn/AliExpress) và margin chưa làm (P4).', 'Hạng bảng cá nhân hóa là Suy luận (ghép từ khóa + category).'],
 }
 const FC: Store = {
-  id: 'faithcanvas', label: 'FaithCanvas', sub: 'Canvas tranh Chúa (Jesus canvas)', oldFile: '', asOf: '29/11/2026',
-  fullPath: '1-dropship/stores/faithcanvas/1-info/market-research-2026-11-29.md',
+  id: 'gracecanvas', label: 'GraceCanvas', sub: 'Canvas tranh Chúa (Jesus canvas)', oldFile: '', asOf: '29/11/2026',
+  fullPath: '1-dropship/stores/gracecanvas/1-info/market-research-2026-11-29.md',
   topTitle: 'Top 15 canvas Chúa trên TikTok Shop US (đơn 28 ngày)',
   top: [
     r('Jesus & Woman unframed 20x30 (HappyWalls Studio)', '9–47', 220, 551, 2088, 5765, 'HappyWalls Studio', '1732308836731753328', 'lũy kế 1.564 đơn / $16,2k; 14 creator'),
@@ -239,7 +239,7 @@ interface Ov {
 }
 
 const OV: Record<StoreId, Ov> = {
-  faithcanvas: {
+  gracecanvas: {
     lead: 'Ngách canvas Chúa trên TikTok Shop US nhỏ và theo mùa lễ; hai chủ đề bán chạy nhất (ôm người phụ nữ, đi trên mặt nước) đã qua đỉnh. Đối thủ chính bán ở web riêng nên FastMoss không đo được doanh số của họ.',
     kpis: [
       { v: '≈1.073', l: 'đơn/28 ngày của top 15 canvas Chúa' }, { v: '≈$10,2k', l: 'GMV 28 ngày của top 15' }, { v: '≈$9,5', l: 'giá trung bình mỗi đơn' },
@@ -260,7 +260,7 @@ const OV: Record<StoreId, Ov> = {
       { l: 'Black Christian Girl', v: 79, txt: '79' }, { l: 'Walking on Water', v: 61, txt: '61' }, { l: 'Jesus Christ minimalist', v: 25, txt: '25' }, { l: 'Mark 9:23 (đặt riêng $85–310)', v: 20, txt: '20' }, { l: "Lord's Prayer", v: 15, txt: '15' },
     ], note: 'Gộp theo chủ đề từ top 15; không phải tổng ngách (Ước tính).' },
     reco: ['Hero FC-09 và FC-06 trùng hai chủ đề đã qua đỉnh trên TikTok: giữ vì đối thủ đang chạy ad cho FC-09, nhưng đừng coi doanh số TikTok là bằng chứng nhu cầu.', 'Cân nhắc đưa Glowing Cross / Last Supper vào danh sách xem xét (đang lên, theo mùa lễ).', 'Chủ đề cừu (FC-03, 08, 15) gần 0 đơn trên TikTok: đặt ưu tiên thấp.'],
-    more: ['Nguồn: FastMoss MCP, US, tra 29/11/2026. Số ước tính của FastMoss, không phải số của shop.', 'Danh mục Home Supplies T10/2026: 6,19 triệu đơn; GMV +19,8% so tháng trước, +63,5% so cùng kỳ năm trước.', 'Chưa làm: quy mô thị trường theo hãng nghiên cứu, Google Trends, dự báo CAGR, điểm ngành 8 tiêu chí.', 'Bản đầy đủ: 1-dropship/stores/faithcanvas/1-info/market-research-2026-11-29.md.'],
+    more: ['Nguồn: FastMoss MCP, US, tra 29/11/2026. Số ước tính của FastMoss, không phải số của shop.', 'Danh mục Home Supplies T10/2026: 6,19 triệu đơn; GMV +19,8% so tháng trước, +63,5% so cùng kỳ năm trước.', 'Chưa làm: quy mô thị trường theo hãng nghiên cứu, Google Trends, dự báo CAGR, điểm ngành 8 tiêu chí.', 'Bản đầy đủ: 1-dropship/stores/gracecanvas/1-info/market-research-2026-11-29.md.'],
   },
   whiskerwall: {
     lead: 'Mèo: nhiều hộ nuôi, chi tiêu tăng đều. Đồ chơi nhỏ và giá thấp; cây leo/giường/máng nước hợp khung $50–150 hơn. Kệ leo tường gần như không có cầu.',
@@ -484,11 +484,11 @@ function Overview({ s }: { s: Store }) {
         <Bars title={o.fitTitle} bars={o.fit} />
       </div>)}
       <Bars {...o.orders} />
-      {s.id === 'faithcanvas' ? (
+      {s.id === 'gracecanvas' ? (
       <section className="sr-chart">
         <h4>15 SP đầu của đối thủ Jesus Canvas (quan sát 29/11/2026) <span className="badge ok">Fact</span></h4>
         <div className="sr-stats">
-          <div className="sr-stat"><b>15</b><span className="note">SP đầu đã list vào FaithCanvas</span></div>
+          <div className="sr-stat"><b>15</b><span className="note">SP đầu đã list vào GraceCanvas</span></div>
           <div className="sr-stat"><b>14/15</b><span className="note">SP đang có ads chạy</span></div>
           <div className="sr-stat"><b>30</b><span className="note">ads Active đã kiểm trên Ads Library</span></div>
         </div>
@@ -516,67 +516,67 @@ function Overview({ s }: { s: Store }) {
       </section>
       )}
       <Margins s={s} />
-      {s.id === 'faithcanvas' && (
+      {s.id === 'gracecanvas' && (
       <section className="sr-chart">
         <h4>Creative video — FC-01 Jesus Prays With You II <span className="badge ok">Mới 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/1BnrNGxZ8syWEnL65wySvD6npm_gTkzOc/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-01 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/1BnrNGxZ8syWEnL65wySvD6npm_gTkzOc/preview" width="270" height="480" allow="autoplay; fullscreen" title="GraceCanvas FC-01 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Video quảng cáo 15 giây, dọc 9:16 (720x1280), làm theo studio notes style reel của đối thủ: hook cầm hộp, mở hộp, treo tranh phòng ngủ, voice nữ kể chuyện 3 nhịp, chốt "Bring Jesus into your home", 1 dòng chữ serif ở cảnh đầu. File gốc: Drive faithcanvas/3-creative/faithcanvas-fc01-creative-unbox-v1.mp4 (đã bật chia sẻ theo link để nhúng lên web).</p>
+            <p className="note">Video quảng cáo 15 giây, dọc 9:16 (720x1280), làm theo studio notes style reel của đối thủ: hook cầm hộp, mở hộp, treo tranh phòng ngủ, voice nữ kể chuyện 3 nhịp, chốt "Bring Jesus into your home", 1 dòng chữ serif ở cảnh đầu. File gốc: Drive gracecanvas/3-creative/faithcanvas-fc01-creative-unbox-v1.mp4 (đã bật chia sẻ theo link để nhúng lên web).</p>
             <p className="note">Trạng thái: bản test nội bộ cho KAN-136 — artwork là tranh của đối thủ, chưa chạy ads thật. FC-01 chưa có nguồn hàng đúng tranh nên đang để sau; hero hiện tại là FC-09 (đã có creative riêng) và FC-06.</p>
             <p className="note"><a href="https://drive.google.com/file/d/1BnrNGxZ8syWEnL65wySvD6npm_gTkzOc/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-02 Hand of God <span className="badge ok">Bản v2 — 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/1-q-1Ug2P1BQ8PKIHjUPO7-bO5wYl_-Wm/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-02 creative video v2" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/1-q-1Ug2P1BQ8PKIHjUPO7-bO5wYl_-Wm/preview" width="270" height="480" allow="autoplay; fullscreen" title="GraceCanvas FC-02 creative video v2" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Bản v2 (bản chính hiện tại): đổi nhân vật (phụ nữ da đen, tóc xoăn tự nhiên, áo len olive) và bối cảnh (loft tường gạch nung, sofa da cognac, nắng chiều) theo yêu cầu của Andrew. Vẫn 15 giây, dọc 9:16, cùng format studio notes: hook cầm hộp (in nhãn "FC-02 Hand of God"), mở hộp, treo trên tường gạch, voice 3 nhịp chốt "Bring Jesus into your home", chữ serif mở đầu "When you feel like sinking, His hand is reaching for you." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc02-creative-unbox-v2.mp4.</p>
+            <p className="note">Bản v2 (bản chính hiện tại): đổi nhân vật (phụ nữ da đen, tóc xoăn tự nhiên, áo len olive) và bối cảnh (loft tường gạch nung, sofa da cognac, nắng chiều) theo yêu cầu của Andrew. Vẫn 15 giây, dọc 9:16, cùng format studio notes: hook cầm hộp (in nhãn "FC-02 Hand of God"), mở hộp, treo trên tường gạch, voice 3 nhịp chốt "Bring Jesus into your home", chữ serif mở đầu "When you feel like sinking, His hand is reaching for you." File gốc: Drive gracecanvas/3-creative/faithcanvas-fc02-creative-unbox-v2.mp4.</p>
             <p className="note">FC-02 có nguồn canvas đúng artwork trên AliExpress (~$10,8, listing 1005012128013604) nên là SP làm creative tiếp sau hero FC-09/FC-06. Trạng thái vẫn là test nội bộ (KAN-136), chưa chạy ads thật.</p>
             <p className="note"><a href="https://drive.google.com/file/d/1-q-1Ug2P1BQ8PKIHjUPO7-bO5wYl_-Wm/view" target="_blank" rel="noreferrer">Mở bản v2 trên Drive ↗</a> · <a href="https://drive.google.com/file/d/15CQaP_xWN5k9gQzLAuK_SWJ1Kdj_DiJP/view" target="_blank" rel="noreferrer">Bản v1 (phòng khách be) ↗</a></p>
           </div>
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-03 Jesus Protecting Lamb from Wolves <span className="badge ok">Mới 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/1TnSaa1oUXKeDBLDje-mftkwFvEnQA-RE/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-03 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/1TnSaa1oUXKeDBLDje-mftkwFvEnQA-RE/preview" width="270" height="480" allow="autoplay; fullscreen" title="GraceCanvas FC-03 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Kịch bản riêng chủ đề bảo vệ gia đình: người phụ nữ tóc điểm bạc treo tranh trên lò sưởi đá trong phòng khách farmhouse. Voice 3 nhịp: "Whatever comes against my family — fear, sickness, hard days — Jesus stands between us and the wolves." Chữ serif mở đầu: "Whatever comes for your family — He stands in between." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc03-creative-unbox-v1.mp4.</p>
+            <p className="note">Kịch bản riêng chủ đề bảo vệ gia đình: người phụ nữ tóc điểm bạc treo tranh trên lò sưởi đá trong phòng khách farmhouse. Voice 3 nhịp: "Whatever comes against my family — fear, sickness, hard days — Jesus stands between us and the wolves." Chữ serif mở đầu: "Whatever comes for your family — He stands in between." File gốc: Drive gracecanvas/3-creative/faithcanvas-fc03-creative-unbox-v1.mp4.</p>
             <p className="note">FC-03 có nguồn canvas đúng artwork trên AliExpress (~$6,1, listing 1005007534679783). Test nội bộ (KAN-136), chưa chạy ads thật.</p>
             <p className="note"><a href="https://drive.google.com/file/d/1TnSaa1oUXKeDBLDje-mftkwFvEnQA-RE/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-04 Jesus Saved Me <span className="badge ok">Mới 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/17w-RGHuw7BJmLUt4UZ7N6GZAaGdFrK_j/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-04 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/17w-RGHuw7BJmLUt4UZ7N6GZAaGdFrK_j/preview" width="270" height="480" allow="autoplay; fullscreen" title="GraceCanvas FC-04 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Kịch bản riêng chủ đề "Footprints in the Sand": treo ở hành lang coastal, voice: "In the season I couldn't take one more step, there was only one set of footprints — because He carried me." Chữ serif mở đầu: "When I could not walk, He carried me." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc04-creative-unbox-v1.mp4.</p>
+            <p className="note">Kịch bản riêng chủ đề "Footprints in the Sand": treo ở hành lang coastal, voice: "In the season I couldn't take one more step, there was only one set of footprints — because He carried me." Chữ serif mở đầu: "When I could not walk, He carried me." File gốc: Drive gracecanvas/3-creative/faithcanvas-fc04-creative-unbox-v1.mp4.</p>
             <p className="note">Lưu ý: FC-04 CHƯA có nguồn canvas đúng artwork (AliExpress chỉ có biển kim loại) — creative chỉ để test nội bộ, chưa bán được.</p>
             <p className="note"><a href="https://drive.google.com/file/d/17w-RGHuw7BJmLUt4UZ7N6GZAaGdFrK_j/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-05 The Face of Jesus II <span className="badge ok">Mới 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/13sfS16cFTSDUHBKZsQzxENzufcpIHbcX/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-05 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/13sfS16cFTSDUHBKZsQzxENzufcpIHbcX/preview" width="270" height="480" allow="autoplay; fullscreen" title="GraceCanvas FC-05 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Kịch bản riêng cho góc cầu nguyện: voice: "When I pray, I'm not talking to the ceiling — He sees me, He knows my name, He hears every word." Chữ serif mở đầu: "He sees you. He knows your name." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc05-creative-unbox-v1.mp4.</p>
+            <p className="note">Kịch bản riêng cho góc cầu nguyện: voice: "When I pray, I'm not talking to the ceiling — He sees me, He knows my name, He hears every word." Chữ serif mở đầu: "He sees you. He knows your name." File gốc: Drive gracecanvas/3-creative/faithcanvas-fc05-creative-unbox-v1.mp4.</p>
             <p className="note">Lưu ý: FC-05 CHƯA có nguồn canvas đúng artwork (chỉ có tranh cùng chủ đề) — creative chỉ để test nội bộ, chưa bán được.</p>
             <p className="note"><a href="https://drive.google.com/file/d/13sfS16cFTSDUHBKZsQzxENzufcpIHbcX/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-06 Jesus Walking on Water I <span className="badge ok">Mới 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/1SGL7AaRCmAT1a7bK3C5SSox0dncLffsW/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-06 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/1SGL7AaRCmAT1a7bK3C5SSox0dncLffsW/preview" width="270" height="480" allow="autoplay; fullscreen" title="GraceCanvas FC-06 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Kịch bản riêng chủ đề bão tố (HERO PHỤ): phòng ăn gỗ ấm, voice: "When the storms of life rise around us, Jesus does not leave us behind — He walks on the water ahead of us, and we can follow." Chữ serif mở đầu: "Into every storm — He walks ahead of you." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc06-creative-unbox-v2.mp4.</p>
+            <p className="note">Kịch bản riêng chủ đề bão tố (HERO PHỤ): phòng ăn gỗ ấm, voice: "When the storms of life rise around us, Jesus does not leave us behind — He walks on the water ahead of us, and we can follow." Chữ serif mở đầu: "Into every storm — He walks ahead of you." File gốc: Drive gracecanvas/3-creative/faithcanvas-fc06-creative-unbox-v2.mp4.</p>
             <p className="note">Bản v2 (gen lại cùng ngày): đủ khung hook → mở hộp → treo → ngắm, tranh sạch (bản nháp v1 bị lỗi 502 + in chữ lên tranh đã bỏ). Chỉ còn vết chữ "FC-06" rất nhỏ ở góc dưới trái mặt tranh trong shot rộng cuối. Nguồn hàng: canvas đúng artwork (~$6,8, listing đã bán 111). Test nội bộ (KAN-136), chưa chạy ads thật.</p>
             <p className="note"><a href="https://drive.google.com/file/d/1SGL7AaRCmAT1a7bK3C5SSox0dncLffsW/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-07 Girl Crying with Jesus <span className="badge ok">Mới 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/1wbBCY_77eNpF4BReVXxUuMBsziQqTtcu/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-07 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/1wbBCY_77eNpF4BReVXxUuMBsziQqTtcu/preview" width="270" height="480" allow="autoplay; fullscreen" title="GraceCanvas FC-07 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Kịch bản riêng cho phòng bé gái: người mẹ áo lilac treo tranh trong phòng hồng, voice: "On the nights she cries and I can't find the words, she can look up and know: Jesus is right there, holding her." Chữ serif mở đầu: "For every tear she cries — He is holding her." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc07-creative-unbox-v1.mp4.</p>
+            <p className="note">Kịch bản riêng cho phòng bé gái: người mẹ áo lilac treo tranh trong phòng hồng, voice: "On the nights she cries and I can't find the words, she can look up and know: Jesus is right there, holding her." Chữ serif mở đầu: "For every tear she cries — He is holding her." File gốc: Drive gracecanvas/3-creative/faithcanvas-fc07-creative-unbox-v1.mp4.</p>
             <p className="note">FC-07 có nguồn canvas đúng artwork trên AliExpress (~$8,2). Test nội bộ (KAN-136), chưa chạy ads thật.</p>
             <p className="note"><a href="https://drive.google.com/file/d/1wbBCY_77eNpF4BReVXxUuMBsziQqTtcu/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>

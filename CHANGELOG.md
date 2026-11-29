@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Thêm (29/11/2026, KAN-136)
+- **Đổi tên store FaithCanvas → GraceCanvas trên toàn bộ Store Hub** (theo chốt của Andrew, đồng bộ với Shopify ở KAN-138): id store `faithcanvas` → `gracecanvas`, folder Drive + snapshot đổi tên, store.json lên `seedRev` 14. Tên file video creative (faithcanvas-*.mp4) và handle SP trên Shopify giữ nguyên vì là dữ kiện đã phát hành.
 - **FC-06 có bản v2 sạch**: gen lại cả 2 clip (bản nháp v1 lỗi 502 + tranh bị in chữ), đã thay bản nhúng trên web; store.json lên `seedRev` 13.
 - Nhúng đủ **5 creative FC-03 → FC-07** vào tab FaithCanvas và đồng bộ snapshot store.json `seedRev` 12: FC-03 (bảo vệ gia đình), FC-04 (Footprints — chưa có nguồn đúng artwork), FC-05 (góc cầu nguyện — chưa có nguồn đúng artwork), FC-06 (hero phụ — **bản nháp**, cần gen lại vì clip hook lỗi 502 và tranh bị in chữ trong clip treo), FC-07 (phòng bé gái). Thêm file **social post drafts** cho FC-02 → FC-07 + FC-09 (Drive 3-creative/social-posts-fc02-07-2026-11-29.md) — chưa đăng, chờ Page + SP publish.
 - Bản nhúng **FC-02 Hand of God trên web đã chuyển sang v2** (nhân vật mới + loft gạch nung) sau khi Andrew duyệt chia sẻ link cho file v2; bản v1 vẫn còn link trong cùng mục để đối chiếu.

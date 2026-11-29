@@ -260,7 +260,7 @@ export function MarketResearch() {
         <button className="tab" role="tab" aria-selected={tab === 'seen'} onClick={() => go('seen')}>Sản phẩm tôi đã xem</button>
         <button className="tab" role="tab" aria-selected={tab === 'industry'} onClick={() => go('industry')}>Ngành đang đề xuất</button>
       </div>
-      {tab === 'whiskerwall' || tab === 'aquanest' || tab === 'heartbond' || tab === 'faithcanvas' ? <StoreResearch id={tab} /> : tab === 'seen' ? <MarketSeen /> : err ? <p className="note">Không đọc được tài liệu Market Research (chỉ có khi chạy dev/preview với thư mục Working trên Drive): {err}</p> : !doc ? <p className="note">Đang đọc tài liệu…</p> : (
+      {tab === 'whiskerwall' || tab === 'aquanest' || tab === 'heartbond' || tab === 'gracecanvas' ? <StoreResearch id={tab} /> : tab === 'seen' ? <MarketSeen /> : err ? <p className="note">Không đọc được tài liệu Market Research (chỉ có khi chạy dev/preview với thư mục Working trên Drive): {err}</p> : !doc ? <p className="note">Đang đọc tài liệu…</p> : (
         <div className="stack">
           <Industries doc={doc} />
           <hr />
