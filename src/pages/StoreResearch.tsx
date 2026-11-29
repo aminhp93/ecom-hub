@@ -565,11 +565,11 @@ function Overview({ s }: { s: Store }) {
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-06 Jesus Walking on Water I <span className="badge ok">Mới 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/12rua9pnhq5Z02j-rxqD52_6qvAERrYNM/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-06 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/1SGL7AaRCmAT1a7bK3C5SSox0dncLffsW/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-06 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Kịch bản riêng chủ đề bão tố (HERO PHỤ): phòng ăn gỗ ấm, voice: "When the storms of life rise around us, Jesus does not leave us behind — He walks on the water ahead of us, and we can follow." Chữ serif mở đầu: "Into every storm — He walks ahead of you." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc06-creative-unbox-v1.mp4.</p>
-            <p className="note">TRẠNG THÁI: BẢN NHÁP — clip hook/unbox lỗi 502 phía dịch vụ gen; clip treo tranh bị AI in chữ "Jesus Walking on Water / FC-06" lên mặt tranh. Bản này dựng tạm từ clip treo tranh, CẦN GEN LẠI bản sạch. Nguồn hàng: canvas đúng artwork (~$6,8, listing đã bán 111).</p>
-            <p className="note"><a href="https://drive.google.com/file/d/12rua9pnhq5Z02j-rxqD52_6qvAERrYNM/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
+            <p className="note">Kịch bản riêng chủ đề bão tố (HERO PHỤ): phòng ăn gỗ ấm, voice: "When the storms of life rise around us, Jesus does not leave us behind — He walks on the water ahead of us, and we can follow." Chữ serif mở đầu: "Into every storm — He walks ahead of you." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc06-creative-unbox-v2.mp4.</p>
+            <p className="note">Bản v2 (gen lại cùng ngày): đủ khung hook → mở hộp → treo → ngắm, tranh sạch (bản nháp v1 bị lỗi 502 + in chữ lên tranh đã bỏ). Chỉ còn vết chữ "FC-06" rất nhỏ ở góc dưới trái mặt tranh trong shot rộng cuối. Nguồn hàng: canvas đúng artwork (~$6,8, listing đã bán 111). Test nội bộ (KAN-136), chưa chạy ads thật.</p>
+            <p className="note"><a href="https://drive.google.com/file/d/1SGL7AaRCmAT1a7bK3C5SSox0dncLffsW/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>
         </div>
         <h4 style={{ marginTop: 20 }}>Creative video — FC-07 Girl Crying with Jesus <span className="badge ok">Mới 29/11/2026</span></h4>
