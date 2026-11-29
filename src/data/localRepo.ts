@@ -31,10 +31,14 @@ function read(): Store[] {
     if (raw) {
       const stored = JSON.parse(raw) as Store[]
       // Store trong seed có seedRev mới hơn bản đã lưu thì lấy bản seed (các store khác giữ nguyên)
-      return stored.map((s) => {
+      const merged = stored.map((s) => {
         const seed = SEED_STORES.find((x) => x.id === s.id)
         return seed?.seedRev && seed.seedRev > (s.seedRev ?? 0) ? mergeKeepUserEdits(structuredClone(seed), s) : s
       })
+      // Store mới trong seed mà localStorage chưa từng có thì thêm vào cuối; thiếu bước này thì store mới (vd FaithCanvas, KAN-136) không bao giờ hiện với trình duyệt đã có dữ liệu cũ
+      const have = new Set(merged.map((s) => s.id))
+      for (const seed of SEED_STORES) if (!have.has(seed.id)) merged.push(structuredClone(seed))
+      return merged
     }
   } catch {
     /* localStorage bị chặn hoặc dữ liệu hỏng: dùng dữ liệu mẫu */
