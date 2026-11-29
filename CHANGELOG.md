@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Thêm (29/11/2026, KAN-136)
+- Bản nhúng **FC-02 Hand of God trên web đã chuyển sang v2** (nhân vật mới + loft gạch nung) sau khi Andrew duyệt chia sẻ link cho file v2; bản v1 vẫn còn link trong cùng mục để đối chiếu.
 - Bản **v2 của creative FC-02 Hand of God**: đổi nhân vật (phụ nữ da đen, tóc xoăn tự nhiên, áo len olive) và bối cảnh (loft gạch nung, sofa da cognac, nắng chiều) theo yêu cầu của Andrew; voice và chữ mở đầu giữ nguyên, thêm bóng mờ cho chữ để dễ đọc trên nền cửa sổ sáng. File trên Drive 3-creative; việc nhúng lên web đang chờ duyệt chia sẻ link cho file v2. store.json lên `seedRev` 10.
 - Creative thứ ba cho FaithCanvas: video **FC-02 Hand of God** (15 giây, 9:16, unbox + treo phòng khách + voice theo studio notes), nhúng vào tab FaithCanvas cạnh video FC-01. store.json lên `seedRev` 9.
 - Kiểm lại sâu nguồn AliExpress cho 4 SP chưa có nguồn đúng tranh (FC-04, FC-05, FC-10, FC-13) bằng search hình ảnh + thêm từ khóa: kết luận giữ nguyên — không SP nào có canvas đúng artwork; ghi thêm listing gần nhất vào store.json (`seedRev` 8) và phụ lục báo cáo nguồn trên Drive.

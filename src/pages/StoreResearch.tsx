@@ -527,13 +527,13 @@ function Overview({ s }: { s: Store }) {
             <p className="note"><a href="https://drive.google.com/file/d/1BnrNGxZ8syWEnL65wySvD6npm_gTkzOc/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
           </div>
         </div>
-        <h4 style={{ marginTop: 20 }}>Creative video — FC-02 Hand of God <span className="badge ok">Mới 29/11/2026</span></h4>
+        <h4 style={{ marginTop: 20 }}>Creative video — FC-02 Hand of God <span className="badge ok">Bản v2 — 29/11/2026</span></h4>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-          <iframe src="https://drive.google.com/file/d/15CQaP_xWN5k9gQzLAuK_SWJ1Kdj_DiJP/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-02 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <iframe src="https://drive.google.com/file/d/1-q-1Ug2P1BQ8PKIHjUPO7-bO5wYl_-Wm/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-02 creative video v2" style={{ border: 0, borderRadius: 8, background: '#000' }} />
           <div style={{ maxWidth: 430 }}>
-            <p className="note">Video 15 giây, dọc 9:16, cùng format studio notes: hook cầm hộp (in nhãn "FC-02 Hand of God"), mở hộp, treo trên sofa phòng khách, voice 3 nhịp chốt "Bring Jesus into your home", chữ serif mở đầu "When you feel like sinking, His hand is reaching for you." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc02-creative-unbox-v1.mp4.</p>
+            <p className="note">Bản v2 (bản chính hiện tại): đổi nhân vật (phụ nữ da đen, tóc xoăn tự nhiên, áo len olive) và bối cảnh (loft tường gạch nung, sofa da cognac, nắng chiều) theo yêu cầu của Andrew. Vẫn 15 giây, dọc 9:16, cùng format studio notes: hook cầm hộp (in nhãn "FC-02 Hand of God"), mở hộp, treo trên tường gạch, voice 3 nhịp chốt "Bring Jesus into your home", chữ serif mở đầu "When you feel like sinking, His hand is reaching for you." File gốc: Drive faithcanvas/3-creative/faithcanvas-fc02-creative-unbox-v2.mp4.</p>
             <p className="note">FC-02 có nguồn canvas đúng artwork trên AliExpress (~$10,8, listing 1005012128013604) nên là SP làm creative tiếp sau hero FC-09/FC-06. Trạng thái vẫn là test nội bộ (KAN-136), chưa chạy ads thật.</p>
-            <p className="note"><a href="https://drive.google.com/file/d/15CQaP_xWN5k9gQzLAuK_SWJ1Kdj_DiJP/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
+            <p className="note"><a href="https://drive.google.com/file/d/1-q-1Ug2P1BQ8PKIHjUPO7-bO5wYl_-Wm/view" target="_blank" rel="noreferrer">Mở bản v2 trên Drive ↗</a> · <a href="https://drive.google.com/file/d/15CQaP_xWN5k9gQzLAuK_SWJ1Kdj_DiJP/view" target="_blank" rel="noreferrer">Bản v1 (phòng khách be) ↗</a></p>
           </div>
         </div>
       </section>
