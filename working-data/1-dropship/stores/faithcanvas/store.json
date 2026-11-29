@@ -8,7 +8,7 @@
  "email": "",
  "domain": "Chưa mua domain (chưa kiểm tra tình trạng tên miền cho FaithCanvas — chưa xác minh)",
  "updated": "2026-11-29",
- "seedRev": 3,
+ "seedRev": 4,
  "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này.",
  "productInfo": [
   {
@@ -1469,7 +1469,156 @@
    "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
   }
  ],
- "creative": [],
+ "creative": [
+  {
+   "agent": "Muse",
+   "angle": "Flow 1, chỉ sản phẩm: tranh Chúa đi bộ xuống đồi cỏ về phía hồ nắng (ảnh SP Main_08); full canvas push-in chậm → tranh treo trên tường phòng ngủ, đèn ấm. Không người, không CTA. Video làm lúc collection còn gọi GraceCanvas; store nay là FaithCanvas. SP là ảnh AI (Main_08) vẽ từ ảnh listing AliExpress — chưa đối chiếu hàng thật, chưa có test order.",
+   "brief": {
+    "ai": "có",
+    "channel": "FB/YT",
+    "cta": "không",
+    "duration": "15 s",
+    "goal": "đăng organic",
+    "music": "có (nhạc piano royalty-free 'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 30–45 s)",
+    "text": "chữ PNG 2 dòng trên đầu",
+    "voice": "không"
+   },
+   "cost": {
+    "attempts": {
+     "anchor": 0,
+     "clip": 3,
+     "total": 3
+    },
+    "note": "14M là cửa sổ chung của cặp video (179M → 165M), không tách được phần từng video; không cộng 14M + 14M. Free limit đã hết (Additional tokens).",
+    "tokens": "14M",
+    "tokensLeft": "165M"
+   },
+   "draft": false,
+   "flow": "F1",
+   "flowName": "Flow 1 · chỉ sản phẩm (không ref video)",
+   "flowNote": "Flow 1 · chỉ sản phẩm · SP AliExpress item 3256812399832189 (Shop1105626284, $2.55–$9.85 theo cm; chưa có mã fc — SP chưa chốt, chưa có test order) · nhạc 'Eternal Hope' đoạn 30–45 s · video làm lúc collection còn gọi GraceCanvas",
+   "format": "15 s · 9:16 · 720x1280 · 24 khung/giây · 2 clip (1 điểm cắt 7,5 s) · chữ PNG · nhạc piano",
+   "gate": "B",
+   "gates": {
+    "A": "Chưa review",
+    "B": "Chờ Amin duyệt",
+    "C": "Không áp dụng"
+   },
+   "hook": "Hook: full canvas trên đồi cỏ → tranh treo trên tường phòng ngủ; tiêu đề \"The road home, / is never walked alone.\"",
+   "id": "gracecanvas-hillside-01",
+   "kit": {
+    "config": "9:16 dọc · 720x1280 · 15 s · ảnh SP Main_08 + 2 clip · âm thanh bắt buộc (nhạc piano, tiếng gốc clip bỏ)",
+    "extra": [
+     {
+      "label": "Báo cáo Muse",
+      "text": "Đủ: 1-dropship/stores/faithcanvas/3-creative/gracecanvas-hillside-01/input/REPORT.md (báo cáo gốc KAN-136/video-ads/v1/REPORT.md)"
+     },
+     {
+      "label": "Sản phẩm",
+      "text": "Tranh Chúa trên đồi cỏ (Main_08) — nguồn AliExpress item 3256812399832189, Shop1105626284 Store, $2.55–$9.85 theo cm, 5 sold, không rating. KHÔNG phải SP fc-01..fc-15 (15 SP đó là hàng đối thủ jesuscanvas.co, chỉ để nghiên cứu nội bộ, chưa có quyền dùng thương mại). Chưa có test order — chưa đối chiếu ảnh với hàng thật."
+     },
+     {
+      "label": "Nguồn nhạc",
+      "text": "'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 30–45 s (video 2 dùng đoạn 0–15 s, không trùng cửa sổ)"
+     },
+     {
+      "label": "Chữ PNG (2 dòng)",
+      "text": "\"The road home,\" / \"is never walked alone.\""
+     }
+    ]
+   },
+   "last_updated": "2026-11-29",
+   "media": [
+    "1-dropship/stores/faithcanvas/3-creative/gracecanvas-hillside-01/output/gracecanvas-hillside-01.mp4"
+   ],
+   "note": "Đo lại: 15,00 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −20,3 dB, max −1,4 dB, Whisper 0 đoạn. Nhạc: 'Eternal Hope' đoạn 30–45 s. Cờ (Muse tự báo): clip A v1 bị loại (push-in sâu bịa ra thị trấn mái đỏ/nhà thờ) → dùng v2 fixed-camera, nhưng bầu trời v2 vẫn morph (haze nhẹ → tia nắng gắt) và có thị trấn mờ trong sương thung lũng; tranh tỉ lệ 2:3 nên chỉ cao ~80% khung hình, band blurred-fill trên/dưới ~120px; clip B drift cắt mất tranh ở 7,4 s (đã sửa bằng cách chạy chậm 0,533×); phòng ngủ clip B là AI-gen (tranh khớp ảnh SP); chữ 2 dòng nằm trên vùng trời của tranh.",
+   "status": "Đã gen 28/11 (Muse, Flow 1). Đo lại: 15 s, 720x1280, 24 fps, h264+aac, mean −20,3 dB, 1 điểm cắt 7,5 s, chữ PNG, Whisper 0 đoạn. Chờ Amin duyệt (lần gen 01).",
+   "step": "29/11/2026 (KAN-136): June duyệt gen 28/11 17:15 ('Duyệt, làm 2 video đi (Amin ok chi Additional tokens)'); Muse gen xong, cặp 14M đo trong cửa sổ chung (179M → 165M, không tách được phần từng video); file cuối đã kiểm lại 29/11 khớp md5 + ffprobe; Amin yêu cầu đưa lên tab Creative store FaithCanvas 29/11; chờ Amin duyệt. Chưa sync social (chưa có quyết định Go + SP chưa lên Shopify).",
+   "title": "gracecanvas-hillside-01 · The road home, is never walked alone. (Muse, 15 s, F1, product-only) · đã gen",
+   "verdict": {
+    "by": "Muse (gen 28/11/2026; kiểm lại 29/11; chờ Amin duyệt)",
+    "date": "2026-11-29",
+    "gen": "Sẵn sàng (đã gen)",
+    "label": "Đã gen 28/11 — chưa verify độc lập, chờ Amin duyệt"
+   }
+  },
+  {
+   "agent": "Muse",
+   "angle": "Flow 2, theo cấu trúc reel đối thủ (canvas close-up + text 'perfect Christian Art for my daughter's bedroom' → mẹ + con ngắm tranh trên tủ → con ôm mẹ → con giơ tranh khoe): tranh đồi cỏ full canvas → mẹ + con gái ngắm tranh treo tường → close-up tranh. Mẹ dùng ảnh ref June (tóc vàng, áo len trắng, mặt dây chuyền trái tim vàng). Không CTA. Video làm lúc collection còn gọi GraceCanvas; store nay là FaithCanvas. SP là ảnh AI (Main_08) — chưa đối chiếu hàng thật, chưa có test order.",
+   "brief": {
+    "ai": "có",
+    "channel": "FB/YT",
+    "cta": "không",
+    "duration": "15 s",
+    "goal": "đăng organic",
+    "music": "có (nhạc piano royalty-free 'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 0–15 s; không dùng nhạc worship của reel đối thủ)",
+    "text": "chữ PNG 2 dòng trên đầu",
+    "voice": "không"
+   },
+   "cost": {
+    "attempts": {
+     "anchor": 0,
+     "clip": 2,
+     "total": 2
+    },
+    "note": "14M là cửa sổ chung của cặp video (179M → 165M), không tách được phần từng video; không cộng 14M + 14M. Free limit đã hết (Additional tokens).",
+    "tokens": "14M",
+    "tokensLeft": "165M"
+   },
+   "draft": false,
+   "flow": "F2",
+   "flowName": "Flow 2 · theo cấu trúc reel đối thủ (canvas → mẹ + con → close-up)",
+   "flowNote": "Flow 2 · theo reel đối thủ · SP AliExpress item 3256812399832189 (chưa có mã fc — SP chưa chốt, chưa có test order) · nhạc 'Eternal Hope' đoạn 0–15 s · mẹ = ảnh ref June · video làm lúc collection còn gọi GraceCanvas",
+   "format": "15 s · 9:16 · 720x1280 · 24 khung/giây · 2 clip (1 điểm cắt 7,5 s) · chữ PNG · nhạc piano",
+   "gate": "B",
+   "gates": {
+    "A": "Chưa review",
+    "B": "Chờ Amin duyệt",
+    "C": "Không áp dụng"
+   },
+   "hook": "Hook: close-up canvas → mẹ + con gái ngắm tranh treo tường → close-up; tiêu đề \"I found the perfect Christian art / for my daughter's bedroom\"",
+   "id": "gracecanvas-bedroom-01",
+   "kit": {
+    "config": "9:16 dọc · 720x1280 · 15 s · ảnh SP Main_08 + 4 still reel đối thủ + 2 clip · âm thanh bắt buộc (nhạc piano, tiếng gốc clip bỏ)",
+    "extra": [
+     {
+      "label": "Báo cáo Muse",
+      "text": "Đủ: 1-dropship/stores/faithcanvas/3-creative/gracecanvas-bedroom-01/input/REPORT.md (báo cáo gốc KAN-136/video-ads/v2/report.md)"
+     },
+     {
+      "label": "Sản phẩm",
+      "text": "Tranh Chúa trên đồi cỏ (Main_08) — nguồn AliExpress item 3256812399832189, Shop1105626284 Store, $2.55–$9.85 theo cm, 5 sold, không rating. KHÔNG phải SP fc-01..fc-15 (15 SP đó là hàng đối thủ jesuscanvas.co, chỉ để nghiên cứu nội bộ, chưa có quyền dùng thương mại). Chưa có test order — chưa đối chiếu ảnh với hàng thật."
+     },
+     {
+      "label": "Nguồn nhạc",
+      "text": "'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 0–15 s (video 1 dùng 30–45 s, không trùng cửa sổ)"
+     },
+     {
+      "label": "Chữ PNG (2 dòng)",
+      "text": "\"I found the perfect Christian art\" / \"for my daughter's bedroom\""
+     },
+     {
+      "label": "Reel đối thủ (ref)",
+      "text": "Reel đối thủ (20.88 s) — close-up canvas 'Jesus hugging a young girl' + mẹ + con ngắm tranh + con ôm mẹ + con giơ tranh. Chỉ lấy cấu trúc beat, không dùng nhạc worship của reel. File gốc: KAN-136/video-ads/ref-reel.mp4."
+     }
+    ]
+   },
+   "last_updated": "2026-11-29",
+   "media": [
+    "1-dropship/stores/faithcanvas/3-creative/gracecanvas-bedroom-01/output/gracecanvas-bedroom-01.mp4"
+   ],
+   "note": "Đo lại: 15,00 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −20,1 dB, max −1,5 dB, Whisper 0 đoạn. Nhạc: 'Eternal Hope' đoạn 0–15 s. Cờ (Muse tự báo): clip A push-in làm tranh bịa thêm (thị trấn ven hồ, tia nắng, đồi xanh hơn; frame đầu khớp SP chính xác); clip A có band blurred-fill trên/dưới ~123px (source 736×1056); clip B mở đầu ~1 s kiểu selfie (mẹ cười vào camera, không có trong brief) — đã cắt khỏi file cuối (bắt đầu từ 2,5 s); clip B KHÔNG có cảnh con giơ tranh khoe (beat 4 của reel) — chỉ có tranh treo tường, mẹ + con ngắm, rồi close-up; tranh trên tường clip B chi tiết hơn bản SP một chút (thấy thị trấn xa). Chữ 2 dòng từng tràn mép, đã render lại 36pt.",
+   "status": "Đã gen 28/11 (Muse, Flow 2). Đo lại: 15 s, 720x1280, 24 fps, h264+aac, mean −20,1 dB, 1 điểm cắt 7,5 s, chữ PNG, Whisper 0 đoạn. Chờ Amin duyệt (lần gen 01).",
+   "step": "29/11/2026 (KAN-136): June duyệt gen 28/11 17:15 ('Duyệt, làm 2 video đi (Amin ok chi Additional tokens)'); Muse gen xong, cặp 14M đo trong cửa sổ chung (179M → 165M, không tách được phần từng video); file cuối đã kiểm lại 29/11 khớp md5 + ffprobe; Amin yêu cầu đưa lên tab Creative store FaithCanvas 29/11; chờ Amin duyệt. Chưa sync social (chưa có quyết định Go + SP chưa lên Shopify).",
+   "title": "gracecanvas-bedroom-01 · I found the perfect Christian art for my daughter's bedroom. (Muse, 15 s, F2, product + reel) · đã gen",
+   "verdict": {
+    "by": "Muse (gen 28/11/2026; kiểm lại 29/11; chờ Amin duyệt)",
+    "date": "2026-11-29",
+    "gen": "Sẵn sàng (đã gen)",
+    "label": "Đã gen 28/11 — chưa verify độc lập, chờ Amin duyệt"
+   }
+  }
+ ],
  "social": {
   "FB": {
    "status": "Chưa tạo",
