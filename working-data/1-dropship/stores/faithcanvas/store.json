@@ -8,7 +8,7 @@
  "email": "",
  "domain": "Chưa mua domain (chưa kiểm tra tình trạng tên miền cho FaithCanvas — chưa xác minh)",
  "updated": "2026-11-29",
- "seedRev": 7,
+ "seedRev": 8,
  "note": "Store tạo ngày 2026-11-29 theo yêu cầu của Andrew trong KAN-136. Tên FaithCanvas do Muse đặt: giữ cấu trúc '<từ đức tin> + Canvas' tương tự Jesus Canvas nhưng là tên khác; chờ Amin/Andrew duyệt hoặc đổi tên. Setup và thông tin theo khuôn 3 store hiện tại (WhiskerWall, AquaNest, HeartBond) và dữ kiện đối thủ đã kiểm trong KAN-136 (C1). 15 SP đầu của Exclusive Collection được add dạng QUAN SÁT ĐỐI THỦ để nghiên cứu — chưa phải SP chốt bán: chưa có nguồn hàng AliExpress, chưa rõ bản quyền hình ảnh, ảnh đang dùng là URL CDN của đối thủ (chỉ nghiên cứu nội bộ). Chưa tạo email, domain, kênh social cho store này. 2026-11-29: đã tạo collection \"FaithCanvas — Christian Canvas Wall Art\" (gid://shopify/Collection/668525625528) và 15 SP dạng DRAFT trên Shopify Nestbound Home, mỗi SP 50 variants theo ladder giá của đối thủ, ảnh lấy từ CDN đối thủ — CHƯA publish vì bản quyền artwork và chính sách ads tôn giáo chưa verify. 2026-11-29: Andrew chot hero — FC-09 Jesus Hugging a Woman la HERO CHINH (nguon dung artwork tren AliExpress listing 1005012128013604 ~$10,8, doi thu dang chay 2 ad, da co san creative video), FC-06 Jesus Walking on Water I la HERO PHU (nguon dung artwork ~$6,8, listing da ban 111, la artwork trong reel mau cua doi thu). FC-01 de sau vi chua co nguon dung tranh.",
  "productInfo": [
   {
@@ -541,7 +541,7 @@
     "status": "Đúng artwork chỉ có dạng biển kim loại trên AliExpress 2026-11-29 — chưa có bản canvas đúng tranh",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-saved-me-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005013628016240.html",
-    "ali_note": "Đúng artwork chỉ có ở dạng biển kim loại (item đầu, 232 đã bán); chưa thấy bản canvas đúng tranh.",
+    "ali_note": "Đúng artwork chỉ có dạng biển kim loại (1005013628016240). Canvas gần nhất 1005010210224994 (98.339₫) là tranh khác. Kiểm lại sâu 29/11/2026: vẫn không có canvas đúng tranh.",
     "shopify_id": "gid://shopify/Product/10773561966776",
     "shopify_handle": "faithcanvas-jesus-saved-me-canvas",
     "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
@@ -631,7 +631,7 @@
     "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-face-of-jesus-ii-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005008522158814.html",
-    "ali_note": "Artwork rất giống (chân dung đội mũ trùm) nhưng là bản vẽ khác; item đầu còn báo không giao tới khu vực kiểm tra.",
+    "ali_note": "Chỉ có chân dung gần giống (1005008522158814; 1005009651089175), không đúng tranh. Kiểm lại sâu 29/11/2026.",
     "shopify_id": "gid://shopify/Product/10773561999544",
     "shopify_handle": "faithcanvas-the-face-of-jesus-ii-canvas",
     "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
@@ -1082,7 +1082,7 @@
    "reference": {
     "status": "Chưa tìm thấy nguồn gần đúng trên AliExpress (tra 2026-11-29)",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-praying-over-soldier-canvas — giá từ $59, giá gạch $73,75.",
-    "ali_note": "Không tìm thấy canvas đúng artwork; gần nhất là tranh Jesus với hiệp sĩ quỳ (1005013470373573, 163.379₫) — chủ đề khác.",
+    "ali_note": "Chưa có nguồn đúng tranh. Gần nhất: hiệp sĩ trung cổ quỳ (1005013470373573, 163.379₫) — không phải lính hiện đại. Kiểm lại sâu 29/11/2026.",
     "shopify_id": "gid://shopify/Product/10773562327224",
     "shopify_handle": "faithcanvas-jesus-praying-over-soldier-canvas",
     "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"
@@ -1352,7 +1352,7 @@
     "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
     "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-carried-me-canvas — giá từ $59, giá gạch $73,75.",
     "ali_url": "https://www.aliexpress.com/item/1005010635664982.html",
-    "ali_note": "Cùng chủ đề Jesus bế người nhưng artwork khác; không thấy bản bãi biển 'Footprints' đúng tranh.",
+    "ali_note": "Chỉ có artwork khác cùng chủ đề dấu chân trên cát. Kiểm lại sâu 29/11/2026: vẫn không có đúng tranh.",
     "shopify_id": "gid://shopify/Product/10773562491064",
     "shopify_handle": "faithcanvas-jesus-carried-me-canvas",
     "shopify_status": "DRAFT (tạo 2026-11-29 trên Nestbound Home, chưa publish)"

@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Thêm (29/11/2026, KAN-136)
+- Kiểm lại sâu nguồn AliExpress cho 4 SP chưa có nguồn đúng tranh (FC-04, FC-05, FC-10, FC-13) bằng search hình ảnh + thêm từ khóa: kết luận giữ nguyên — không SP nào có canvas đúng artwork; ghi thêm listing gần nhất vào store.json (`seedRev` 8) và phụ lục báo cáo nguồn trên Drive.
 - Nhúng **creative video FC-01** vào tab FaithCanvas (Market Research): trình phát video từ Drive (file đã bật chia sẻ theo link), kèm ghi chú trạng thái test nội bộ và lý do FC-01 để sau.
 - Chốt hero FaithCanvas: **FC-09 Jesus Hugging a Woman** (chính) và **FC-06 Jesus Walking on Water I** (phụ) — cả hai có nguồn canvas đúng artwork trên AliExpress; FC-01 để sau vì chưa có nguồn đúng tranh. Gắn nhãn HERO trong tab FaithCanvas (Market Research) và store.json lên `seedRev` 7.
 - Creative thứ hai cho FaithCanvas: video FC-01 Jesus Prays With You II (15 giây, 9:16, unbox + treo phòng ngủ + voice) làm theo **studio notes** style reel của đối thủ (file notes lưu ở Drive 3-creative). store.json FaithCanvas lên `seedRev` 6.
