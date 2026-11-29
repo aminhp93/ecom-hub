@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Thêm (29/11/2026, KAN-136)
+- **Social GraceCanvas đủ 4 kênh** (store.json `seedRev` 16): thêm 8 bài nháp cho mỗi kênh Instagram, TikTok, YouTube từ bộ Facebook — IG dùng nguyên caption (đăng Reels), TikTok dùng caption bản ngắn + ghi chú điều kiện link bio, YouTube đăng dạng Shorts. Tổng 32 bài, tất cả "Chưa đăng" và liên kết đúng creative nguồn.
 - **Nạp creative + social post của GraceCanvas vào dữ liệu store** (store.json `seedRev` 15): tab Creative của store giờ có đủ 10 bản creative (FC-09, FC-01, FC-02 v1+v2, FC-03 → FC-07, FC-06 v1 nháp + v2) kèm hook/ghi chú nguồn; tab Social có 8 bài FB nháp (trạng thái "Chưa đăng") liên kết đúng creative nguồn. Trước đây các video chỉ nằm ở mục nhúng trong tab Market Research nên tab Creative/Social trống.
 - **Đổi tên store FaithCanvas → GraceCanvas trên toàn bộ Store Hub** (theo chốt của Andrew, đồng bộ với Shopify ở KAN-138): id store `faithcanvas` → `gracecanvas`, folder Drive + snapshot đổi tên, store.json lên `seedRev` 14. Tên file video creative (faithcanvas-*.mp4) và handle SP trên Shopify giữ nguyên vì là dữ kiện đã phát hành.
 - **FC-06 có bản v2 sạch**: gen lại cả 2 clip (bản nháp v1 lỗi 502 + tranh bị in chữ), đã thay bản nhúng trên web; store.json lên `seedRev` 13.
