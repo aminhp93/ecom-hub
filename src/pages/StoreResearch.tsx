@@ -514,6 +514,19 @@ function Overview({ s }: { s: Store }) {
       </section>
       )}
       <Margins s={s} />
+      {s.id === 'faithcanvas' && (
+      <section className="sr-chart">
+        <h4>Creative video — FC-01 Jesus Prays With You II <span className="badge ok">Mới 29/11/2026</span></h4>
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+          <iframe src="https://drive.google.com/file/d/1BnrNGxZ8syWEnL65wySvD6npm_gTkzOc/preview" width="270" height="480" allow="autoplay; fullscreen" title="FaithCanvas FC-01 creative video" style={{ border: 0, borderRadius: 8, background: '#000' }} />
+          <div style={{ maxWidth: 430 }}>
+            <p className="note">Video quảng cáo 15 giây, dọc 9:16 (720x1280), làm theo studio notes style reel của đối thủ: hook cầm hộp, mở hộp, treo tranh phòng ngủ, voice nữ kể chuyện 3 nhịp, chốt "Bring Jesus into your home", 1 dòng chữ serif ở cảnh đầu. File gốc: Drive faithcanvas/3-creative/faithcanvas-fc01-creative-unbox-v1.mp4 (đã bật chia sẻ theo link để nhúng lên web).</p>
+            <p className="note">Trạng thái: bản test nội bộ cho KAN-136 — artwork là tranh của đối thủ, chưa chạy ads thật. FC-01 chưa có nguồn hàng đúng tranh nên đang để sau; hero hiện tại là FC-09 (đã có creative riêng) và FC-06.</p>
+            <p className="note"><a href="https://drive.google.com/file/d/1BnrNGxZ8syWEnL65wySvD6npm_gTkzOc/view" target="_blank" rel="noreferrer">Mở video trên Drive ↗</a></p>
+          </div>
+        </div>
+      </section>
+      )}
       <section className="sr-chart">
         <h4>Đánh giá và đề xuất <span className="badge lb-s">Suy luận</span></h4>
         <ul className="sr-assess">{[...s.assess, ...o.reco].map((a) => <li key={a}>{a}</li>)}</ul>
