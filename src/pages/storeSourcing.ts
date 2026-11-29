@@ -1,4 +1,5 @@
 // Giá nhập tham khảo trên AliExpress cho SP ứng viên (KAN-135, 28/11/2026).
+// FaithCanvas (KAN-136, 29/11/2026): khóa theo slug SP của đối thủ; tìm bằng hình ảnh trên AliExpress (image search), giá VND như hiển thị trên vi.aliexpress.com ngày 29/11/2026. "Đúng artwork" = listing dùng đúng tranh của đối thủ; giá là giá bắt đầu (size nhỏ/chưa khung), chưa gồm ship. Chưa liên hệ NCC.
 // Cách lấy: tìm từ khóa chung trên vi.aliexpress.com, ghi giá hiển thị (VND) của 2-3 listing gần nhất. KHÔNG phải cùng SKU với đối thủ.
 // Giá là giá hiển thị trang tìm kiếm ('từ giá', chưa gồm ship, biến thể, cá nhân hóa). Chưa xác minh, chưa liên hệ NCC.
 export const VND_PER_USD = 25400 // giả định (Suy luận)
@@ -494,5 +495,212 @@ export const SOURCING: Record<string, Sourcing> = {
    }
   ],
   "note": "Giá $59 của đối thủ cao hơn nhiều giá nhập: kiểm lại chất liệu/vàng thật."
- }
+ },
+ "jesus-prays-with-you-ii-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress + từ khóa 'jesus praying canvas wall art'",
+ "items": [
+  {
+   "ae": "1005013548545237",
+   "vnd": 156119
+  },
+  {
+   "ae": "1005012172197118",
+   "vnd": 27854
+  }
+ ],
+ "note": "Chỉ cùng chủ đề (Jesus cầu nguyện), artwork khác — chưa có nguồn đúng tranh."
+},
+ "hand-of-god-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005008026067092",
+   "vnd": 30980,
+   "sold": "28"
+  },
+  {
+   "ae": "1005012128013604",
+   "vnd": 274837,
+   "sold": "21"
+  }
+ ],
+ "note": "Giá 30.980₫ là giá new-shopper (giá gốc 263.074₫); listing 274.837₫ là bản có khung, nhiều mẫu."
+},
+ "jesus-protecting-lamb-from-wolves-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005007534679783",
+   "vnd": 155467,
+   "sold": "11"
+  },
+  {
+   "ae": "1005012128013604",
+   "vnd": 274837,
+   "sold": "21"
+  }
+ ]
+},
+ "jesus-saved-me-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress + từ khóa 'jesus saved me canvas art'",
+ "items": [
+  {
+   "ae": "1005013628016240",
+   "vnd": 170428,
+   "sold": "232"
+  },
+  {
+   "ae": "1005005537499841",
+   "vnd": 114823,
+   "sold": "4"
+  }
+ ],
+ "note": "Đúng artwork chỉ có ở dạng biển kim loại (item đầu, 232 đã bán); chưa thấy bản canvas đúng tranh."
+},
+ "the-face-of-jesus-ii-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress + từ khóa 'jesus face portrait canvas'",
+ "items": [
+  {
+   "ae": "1005008522158814",
+   "vnd": 198668,
+   "sold": "6"
+  },
+  {
+   "ae": "1005009651089175",
+   "vnd": 133779,
+   "sold": "2"
+  }
+ ],
+ "note": "Artwork rất giống (chân dung đội mũ trùm) nhưng là bản vẽ khác; item đầu còn báo không giao tới khu vực kiểm tra."
+},
+ "jesus-walking-on-water-i-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005008772645031",
+   "vnd": 30980,
+   "sold": "111"
+  },
+  {
+   "ae": "1005011955224982",
+   "vnd": 30980,
+   "sold": "13"
+  }
+ ],
+ "note": "Giá hiển thị 30.980₫ là giá new-shopper; giá gốc listing đầu 172.521₫ (≈$6,8) — lấy giá gốc làm tham chiếu."
+},
+ "girl-crying-with-jesus-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005012538687609",
+   "vnd": 208784
+  },
+  {
+   "ae": "1005013130332585",
+   "vnd": 321378
+  }
+ ]
+},
+ "jesus-running-after-a-lost-lamb-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005006349596301",
+   "vnd": 113405,
+   "sold": "4"
+  },
+  {
+   "ae": "1005006310794833",
+   "vnd": 80717
+  }
+ ],
+ "note": "Item 1005006310794833 (80.717₫) báo không giao tới khu vực kiểm tra khi mở trang chi tiết."
+},
+ "jesus-hugging-a-woman-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005012128013604",
+   "vnd": 274837,
+   "sold": "21"
+  },
+  {
+   "ae": "1005013548545237",
+   "vnd": 156119
+  }
+ ],
+ "note": "Item 2 cùng chủ đề ôm nhưng artwork khác (đồng lúa mì)."
+},
+ "jesus-praying-over-soldier-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress + từ khóa 'jesus praying soldier canvas'",
+ "items": [],
+ "note": "Không tìm thấy canvas đúng artwork; gần nhất là tranh Jesus với hiệp sĩ quỳ (1005013470373573, 163.379₫) — chủ đề khác."
+},
+ "the-risen-christ-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005013474375319",
+   "vnd": 163379,
+   "sold": "174"
+  }
+ ],
+ "note": "Biến thể silhouette của cùng bố cục double-exposure; chưa phải đúng artwork gốc."
+},
+ "jesus-heals-woman-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005013013490227",
+   "vnd": 288403
+  },
+  {
+   "ae": "1005012119451429",
+   "vnd": 159730
+  }
+ ],
+ "note": "Item 2 cùng chủ đề chữa lành, artwork khác."
+},
+ "jesus-carried-me-canvas": {
+ "q": "Tìm theo hình ảnh thất bại → từ khóa 'jesus carrying man canvas'",
+ "items": [
+  {
+   "ae": "1005010635664982",
+   "vnd": 122418,
+   "sold": "0"
+  }
+ ],
+ "note": "Cùng chủ đề Jesus bế người nhưng artwork khác; không thấy bản bãi biển 'Footprints' đúng tranh."
+},
+ "love-of-christ-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005012996249331",
+   "vnd": 305317
+  },
+  {
+   "ae": "1005013548545237",
+   "vnd": 156119
+  }
+ ],
+ "note": "Item 2 cùng chủ đề, artwork khác."
+},
+ "jesus-found-me-canvas": {
+ "q": "Tìm theo hình ảnh AliExpress",
+ "items": [
+  {
+   "ae": "1005013233708104",
+   "vnd": 174358,
+   "sold": "1"
+  },
+  {
+   "ae": "1005007534679783",
+   "vnd": 155467,
+   "sold": "11"
+  }
+ ],
+ "note": "Ở item đầu, artwork đúng nằm trong một biến thể của listing (ảnh mặc định của listing là mẫu khác); item 2 cùng chủ đề cừu lạc, artwork khác."
+}
 }

@@ -69,7 +69,7 @@
    "n": 7,
    "group": "Tư liệu",
    "name": "Video demo hoặc hướng dẫn",
-   "value": "Đã phân tích 9 video ads do Andrew tải về (5-ads/video-ads/): tất cả là 1 cảnh mockup canvas trong phòng sáng + zoom chậm 15s, không chữ/CTA trong video, 2 track nhạc dùng chung. Chi tiết: 5-ads/phan-tich-video-ads-2026-11-29.md",
+   "value": "Đã phân tích 9 video ads do Andrew tải về (5-ads/video-ads/): tất cả là 1 cảnh mockup canvas trong phòng sáng + zoom chậm 15s, không chữ/CTA trong video, 2 track nhạc dùng chung. Chi tiết: 5-ads/phan-tich-video-ads-2026-11-29.md Đã làm thêm 1 creative unbox theo style reel của đối thủ (người mở hộp, treo tranh, voiceover) — file ở 3-creative/faithcanvas-creative-unbox-v1.mp4.",
    "evidence": "competitor_observation",
    "source": "File video Ads Library trong 5-ads/video-ads, phân tích 2026-11-29",
    "date": "2026-11-29"
@@ -78,7 +78,7 @@
    "n": 8,
    "group": "Nguồn hàng",
    "name": "Nhà cung cấp (link listing)",
-   "value": "Chưa có — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo",
+   "value": "Đã tra AliExpress bằng hình ảnh ngày 29/11/2026: 9/15 SP có listing canvas dùng đúng artwork của đối thủ (giá bắt đầu ≈$4,5–12); 1 SP biến thể rất gần; 1 SP đúng artwork chỉ dạng biển kim loại; 3 SP chỉ có artwork khác cùng chủ đề; 1 SP chưa có nguồn gần đúng. Chi tiết từng SP ở mục Sản phẩm và file 2-sourcing/nguon-aliexpress-2026-11-29.md. Chưa liên hệ NCC.",
    "evidence": "",
    "source": "",
    "date": "2026-11-29"
@@ -87,7 +87,7 @@
    "n": 9,
    "group": "Nguồn hàng",
    "name": "Báo giá thật bằng văn bản",
-   "value": "Chưa có",
+   "value": "Chưa có — chưa liên hệ NCC; hiện mới có giá hiển thị trên listing AliExpress (29/11/2026).",
    "evidence": "",
    "source": "",
    "date": "2026-11-29"
@@ -96,7 +96,7 @@
    "n": 10,
    "group": "Giá",
    "name": "Giá mua ước tính",
-   "value": "Chưa xác minh",
+   "value": "Nhóm có nguồn đúng artwork: ≈$4,5–12/SP (giá bắt đầu của listing AliExpress — size nhỏ, chưa khung; quy đổi 25.400₫/$). Giá biến thể có khung/size lớn chưa đối chiếu.",
    "evidence": "",
    "source": "",
    "date": "2026-11-29"
@@ -114,7 +114,7 @@
    "n": 12,
    "group": "Giá",
    "name": "Giá bán dự kiến",
-   "value": "Theo đối thủ: Frameless $59–$169, Wooden $79–$269 theo cỡ; giá gạch = giá bán x 1,25 (SAVE 20%)",
+   "value": "Đã tính tham chiếu cho 10 SP có giá nhập AliExpress (chi tiết ở mục Sản phẩm): biên sau phí thanh toán (2,9% + $0,30) và dự phòng hoàn hàng 8% ≈ $40–48/SP ở giá bán $59 — chưa trừ ship và ads.",
    "evidence": "competitor_observation",
    "source": "https://jesuscanvas.co/collections/exclusive-collection",
    "date": "2026-11-29"
@@ -168,7 +168,7 @@
    "n": 18,
    "group": "Thị trường",
    "name": "Bằng chứng ads (Ad Library)",
-   "value": "Đã kiểm Ads Library 29/11/2026: 30 ad Active (header ghi ~35, See more không tải thêm được), tất cả là video, chạy từ 30/06/2026 và 03/10/2026 là chính; cùng 1 mẫu copy/headline 'Bring Jesus Into Your Home'. Chi tiết: 5-ads/ads-library-jesus-canvas-2026-11-29.md",
+   "value": "Đã kiểm Ads Library 29/11/2026: 30 ad Active (header ghi ~35, See more không tải thêm được), tất cả là video, chạy từ 30/06/2026 và 03/10/2026 là chính; cùng 1 mẫu copy/headline 'Bring Jesus Into Your Home'. Chi tiết: 5-ads/ads-library-jesus-canvas-2026-11-29.md Đếm lại từ bảng 30 ad: 14/15 SP đầu có ad đang chạy (chỉ The Risen Christ không có); Jesus Hugging a Woman và Jesus Found Me mỗi SP có 2 ad.",
    "evidence": "competitor_observation",
    "source": "Facebook Ads Library, page 583662468157004",
    "date": "2026-11-29"
@@ -207,14 +207,14 @@
    ],
    "price_sell_usd": 59,
    "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_note": "Chưa có giá nhập đúng artwork. Chỉ cùng chủ đề (Jesus cầu nguyện), artwork khác — chưa có nguồn đúng tranh.",
    "margin": {
     "usd": 0,
     "pct": 0,
     "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
     "labels": [
      "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
+     "Chưa có nguồn đúng artwork",
      "Chưa xác minh giá nhập"
     ]
    },
@@ -267,8 +267,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas — giá từ $59, giá gạch $73,75."
+    "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-prays-with-you-ii-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005013548545237.html",
+    "ali_note": "Chỉ cùng chủ đề (Jesus cầu nguyện), artwork khác — chưa có nguồn đúng tranh."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -291,16 +293,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 10.8,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005012128013604 (274.837₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 41.47,
+    "pct": 70.3,
+    "formula": "59 − 10,8 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 41,47 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #2 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -352,8 +354,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/hand-of-god-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/hand-of-god-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005012128013604.html",
+    "ali_note": "Giá 30.980₫ là giá new-shopper (giá gốc 263.074₫); listing 274.837₫ là bản có khung, nhiều mẫu."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -376,16 +380,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 6.1,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005007534679783 (155.467₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 46.17,
+    "pct": 78.3,
+    "formula": "59 − 6,1 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 46,17 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #3 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -437,8 +441,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-protecting-lamb-from-wolves-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-protecting-lamb-from-wolves-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005007534679783.html",
+    "ali_note": "Listing canvas dùng đúng artwork của đối thủ (tìm bằng hình ảnh, 29/11/2026)."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -462,14 +468,14 @@
    ],
    "price_sell_usd": 59,
    "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_note": "Chưa có giá nhập đúng artwork. Đúng artwork chỉ có ở dạng biển kim loại (item đầu, 232 đã bán); chưa thấy bản canvas đúng tranh.",
    "margin": {
     "usd": 0,
     "pct": 0,
     "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
     "labels": [
      "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
+     "Chưa có nguồn đúng artwork",
      "Chưa xác minh giá nhập"
     ]
    },
@@ -522,8 +528,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-saved-me-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đúng artwork chỉ có dạng biển kim loại trên AliExpress 2026-11-29 — chưa có bản canvas đúng tranh",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-saved-me-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005013628016240.html",
+    "ali_note": "Đúng artwork chỉ có ở dạng biển kim loại (item đầu, 232 đã bán); chưa thấy bản canvas đúng tranh."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -547,14 +555,14 @@
    ],
    "price_sell_usd": 59,
    "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_note": "Chưa có giá nhập đúng artwork. Artwork rất giống (chân dung đội mũ trùm) nhưng là bản vẽ khác; item đầu còn báo không giao tới khu vực kiểm tra.",
    "margin": {
     "usd": 0,
     "pct": 0,
     "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
     "labels": [
      "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
+     "Chưa có nguồn đúng artwork",
      "Chưa xác minh giá nhập"
     ]
    },
@@ -607,8 +615,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-face-of-jesus-ii-canvas — giá từ $59, giá gạch $73,75."
+    "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-face-of-jesus-ii-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005008522158814.html",
+    "ali_note": "Artwork rất giống (chân dung đội mũ trùm) nhưng là bản vẽ khác; item đầu còn báo không giao tới khu vực kiểm tra."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -631,16 +641,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 6.8,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005008772645031 (30.980₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 45.47,
+    "pct": 77.1,
+    "formula": "59 − 6,8 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 45,47 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #6 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -692,8 +702,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-walking-on-water-i-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-walking-on-water-i-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005008772645031.html",
+    "ali_note": "Giá hiển thị 30.980₫ là giá new-shopper; giá gốc listing đầu 172.521₫ (≈$6,8) — lấy giá gốc làm tham chiếu."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -716,16 +728,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 8.2,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005012538687609 (208.784₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 44.07,
+    "pct": 74.7,
+    "formula": "59 − 8,2 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 44,07 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #7 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -777,8 +789,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/girl-crying-with-jesus-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/girl-crying-with-jesus-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005012538687609.html",
+    "ali_note": "Listing canvas dùng đúng artwork của đối thủ (tìm bằng hình ảnh, 29/11/2026)."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -801,16 +815,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 4.5,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005006349596301 (113.405₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 47.77,
+    "pct": 81.0,
+    "formula": "59 − 4,5 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 47,77 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #8 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -862,8 +876,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-running-after-a-lost-lamb-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-running-after-a-lost-lamb-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005006349596301.html",
+    "ali_note": "Item 1005006310794833 (80.717₫) báo không giao tới khu vực kiểm tra khi mở trang chi tiết."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -886,16 +902,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 10.8,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005012128013604 (274.837₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 41.47,
+    "pct": 70.3,
+    "formula": "59 − 10,8 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 41,47 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #9 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -947,8 +963,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-hugging-a-woman-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-hugging-a-woman-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005012128013604.html",
+    "ali_note": "Item 2 cùng chủ đề ôm nhưng artwork khác (đồng lúa mì)."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -972,14 +990,14 @@
    ],
    "price_sell_usd": 59,
    "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_note": "Chưa có giá nhập đúng artwork. Không tìm thấy canvas đúng artwork; gần nhất là tranh Jesus với hiệp sĩ quỳ (1005013470373573, 163.379₫) — chủ đề khác.",
    "margin": {
     "usd": 0,
     "pct": 0,
     "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
     "labels": [
      "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
+     "Chưa có nguồn đúng artwork",
      "Chưa xác minh giá nhập"
     ]
    },
@@ -1032,8 +1050,9 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-praying-over-soldier-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Chưa tìm thấy nguồn gần đúng trên AliExpress (tra 2026-11-29)",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-praying-over-soldier-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_note": "Không tìm thấy canvas đúng artwork; gần nhất là tranh Jesus với hiệp sĩ quỳ (1005013470373573, 163.379₫) — chủ đề khác."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1056,16 +1075,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 6.4,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005013474375319 (163.379₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 45.87,
+    "pct": 77.7,
+    "formula": "59 − 6,4 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 45,87 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — biến thể rất gần",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #11 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -1117,8 +1136,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-risen-christ-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Có biến thể rất gần trên AliExpress 2026-11-29 — chưa phải đúng artwork gốc, chưa liên hệ NCC",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/the-risen-christ-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005013474375319.html",
+    "ali_note": "Biến thể silhouette của cùng bố cục double-exposure; chưa phải đúng artwork gốc."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1141,16 +1162,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 11.4,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005013013490227 (288.403₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 40.87,
+    "pct": 69.3,
+    "formula": "59 − 11,4 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 40,87 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #12 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -1202,8 +1223,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-heals-woman-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-heals-woman-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005013013490227.html",
+    "ali_note": "Item 2 cùng chủ đề chữa lành, artwork khác."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1227,14 +1250,14 @@
    ],
    "price_sell_usd": 59,
    "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_note": "Chưa có giá nhập đúng artwork. Cùng chủ đề Jesus bế người nhưng artwork khác; không thấy bản bãi biển 'Footprints' đúng tranh.",
    "margin": {
     "usd": 0,
     "pct": 0,
     "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
     "labels": [
      "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
+     "Chưa có nguồn đúng artwork",
      "Chưa xác minh giá nhập"
     ]
    },
@@ -1287,8 +1310,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-carried-me-canvas — giá từ $59, giá gạch $73,75."
+    "status": "AliExpress chỉ có artwork khác cùng chủ đề (tra 2026-11-29) — chưa có nguồn đúng tranh",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-carried-me-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005010635664982.html",
+    "ali_note": "Cùng chủ đề Jesus bế người nhưng artwork khác; không thấy bản bãi biển 'Footprints' đúng tranh."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1311,16 +1336,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 12.0,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005012996249331 (305.317₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 40.27,
+    "pct": 68.3,
+    "formula": "59 − 12,0 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 40,27 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #14 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -1372,8 +1397,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/love-of-christ-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/love-of-christ-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005012996249331.html",
+    "ali_note": "Item 2 cùng chủ đề, artwork khác."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1396,16 +1423,16 @@
     }
    ],
    "price_sell_usd": 59,
-   "cost_ref_usd": 0,
-   "cost_note": "Chưa có giá nhập — việc tìm nguồn AliExpress (KAN-136 việc A) chưa có báo cáo. Chưa xác minh.",
+   "cost_ref_usd": 6.9,
+   "cost_note": "Giá bắt đầu listing AliExpress 1005013233708104 (174.358₫ hiển thị 29/11/2026, quy đổi 25.400₫/$) — size nhỏ/chưa khung, chưa gồm ship, chưa liên hệ NCC.",
    "margin": {
-    "usd": 0,
-    "pct": 0,
-    "formula": "Chưa tính biên — chưa có giá nhập. Giá bán dưới đây lấy theo đối thủ (giá vào cửa Frameless 8x12).",
+    "usd": 45.37,
+    "pct": 76.9,
+    "formula": "59 − 6,9 (giá nhập tham chiếu) − 2,01 (phí thanh toán 2,9% + $0,30) − 4,72 (dự phòng hoàn 8%) = 45,37 — chưa trừ ship và ads",
     "labels": [
-     "Quan sát đối thủ",
-     "Chưa có nguồn hàng",
-     "Chưa xác minh giá nhập"
+     "Ước tính",
+     "Nguồn AliExpress — đúng artwork",
+     "Chưa gồm ship"
     ]
    },
    "summary": "SP #15 của Exclusive Collection (đối thủ) — canvas treo tường chủ đề Chúa Jesus, giá từ $59 (Frameless 8x12), 50 biến thể.",
@@ -1457,8 +1484,10 @@
     }
    ],
    "reference": {
-    "status": "Quan sát đối thủ 2026-11-29 — chưa có nguồn hàng",
-    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-found-me-canvas — giá từ $59, giá gạch $73,75."
+    "status": "Đã có nguồn tham chiếu AliExpress (canvas, đúng artwork) 2026-11-29 — chưa liên hệ NCC, chưa xác minh biến thể có khung/size lớn",
+    "supplier_price_note": "Listing đối thủ: https://jesuscanvas.co/products/jesus-found-me-canvas — giá từ $59, giá gạch $73,75.",
+    "ali_url": "https://www.aliexpress.com/item/1005013233708104.html",
+    "ali_note": "Ở item đầu, artwork đúng nằm trong một biến thể của listing (ảnh mặc định của listing là mẫu khác); item 2 cùng chủ đề cừu lạc, artwork khác."
    },
    "risks": [
     "Bản quyền tác phẩm canvas của đối thủ — chưa xác minh, không dùng thương mại khi chưa rõ quyền",
@@ -1469,156 +1498,7 @@
    "image_status": "Ảnh đối thủ (CDN jesuscanvas.co) — nghiên cứu nội bộ, KHÔNG có quyền dùng thương mại; phải thay bằng ảnh có quyền trước khi bán."
   }
  ],
- "creative": [
-  {
-   "agent": "Muse",
-   "angle": "Flow 1, chỉ sản phẩm: tranh Chúa đi bộ xuống đồi cỏ về phía hồ nắng (ảnh SP Main_08); full canvas push-in chậm → tranh treo trên tường phòng ngủ, đèn ấm. Không người, không CTA. Video làm lúc collection còn gọi GraceCanvas; store nay là FaithCanvas. SP là ảnh AI (Main_08) vẽ từ ảnh listing AliExpress — chưa đối chiếu hàng thật, chưa có test order.",
-   "brief": {
-    "ai": "có",
-    "channel": "FB/YT",
-    "cta": "không",
-    "duration": "15 s",
-    "goal": "đăng organic",
-    "music": "có (nhạc piano royalty-free 'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 30–45 s)",
-    "text": "chữ PNG 2 dòng trên đầu",
-    "voice": "không"
-   },
-   "cost": {
-    "attempts": {
-     "anchor": 0,
-     "clip": 3,
-     "total": 3
-    },
-    "note": "14M là cửa sổ chung của cặp video (179M → 165M), không tách được phần từng video; không cộng 14M + 14M. Free limit đã hết (Additional tokens).",
-    "tokens": "14M",
-    "tokensLeft": "165M"
-   },
-   "draft": false,
-   "flow": "F1",
-   "flowName": "Flow 1 · chỉ sản phẩm (không ref video)",
-   "flowNote": "Flow 1 · chỉ sản phẩm · SP AliExpress item 3256812399832189 (Shop1105626284, $2.55–$9.85 theo cm; chưa có mã fc — SP chưa chốt, chưa có test order) · nhạc 'Eternal Hope' đoạn 30–45 s · video làm lúc collection còn gọi GraceCanvas",
-   "format": "15 s · 9:16 · 720x1280 · 24 khung/giây · 2 clip (1 điểm cắt 7,5 s) · chữ PNG · nhạc piano",
-   "gate": "B",
-   "gates": {
-    "A": "Chưa review",
-    "B": "Chờ Amin duyệt",
-    "C": "Không áp dụng"
-   },
-   "hook": "Hook: full canvas trên đồi cỏ → tranh treo trên tường phòng ngủ; tiêu đề \"The road home, / is never walked alone.\"",
-   "id": "gracecanvas-hillside-01",
-   "kit": {
-    "config": "9:16 dọc · 720x1280 · 15 s · ảnh SP Main_08 + 2 clip · âm thanh bắt buộc (nhạc piano, tiếng gốc clip bỏ)",
-    "extra": [
-     {
-      "label": "Báo cáo Muse",
-      "text": "Đủ: 1-dropship/stores/faithcanvas/3-creative/gracecanvas-hillside-01/input/REPORT.md (báo cáo gốc KAN-136/video-ads/v1/REPORT.md)"
-     },
-     {
-      "label": "Sản phẩm",
-      "text": "Tranh Chúa trên đồi cỏ (Main_08) — nguồn AliExpress item 3256812399832189, Shop1105626284 Store, $2.55–$9.85 theo cm, 5 sold, không rating. KHÔNG phải SP fc-01..fc-15 (15 SP đó là hàng đối thủ jesuscanvas.co, chỉ để nghiên cứu nội bộ, chưa có quyền dùng thương mại). Chưa có test order — chưa đối chiếu ảnh với hàng thật."
-     },
-     {
-      "label": "Nguồn nhạc",
-      "text": "'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 30–45 s (video 2 dùng đoạn 0–15 s, không trùng cửa sổ)"
-     },
-     {
-      "label": "Chữ PNG (2 dòng)",
-      "text": "\"The road home,\" / \"is never walked alone.\""
-     }
-    ]
-   },
-   "last_updated": "2026-11-29",
-   "media": [
-    "1-dropship/stores/faithcanvas/3-creative/gracecanvas-hillside-01/output/gracecanvas-hillside-01.mp4"
-   ],
-   "note": "Đo lại: 15,00 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −20,3 dB, max −1,4 dB, Whisper 0 đoạn. Nhạc: 'Eternal Hope' đoạn 30–45 s. Cờ (Muse tự báo): clip A v1 bị loại (push-in sâu bịa ra thị trấn mái đỏ/nhà thờ) → dùng v2 fixed-camera, nhưng bầu trời v2 vẫn morph (haze nhẹ → tia nắng gắt) và có thị trấn mờ trong sương thung lũng; tranh tỉ lệ 2:3 nên chỉ cao ~80% khung hình, band blurred-fill trên/dưới ~120px; clip B drift cắt mất tranh ở 7,4 s (đã sửa bằng cách chạy chậm 0,533×); phòng ngủ clip B là AI-gen (tranh khớp ảnh SP); chữ 2 dòng nằm trên vùng trời của tranh.",
-   "status": "Đã gen 28/11 (Muse, Flow 1). Đo lại: 15 s, 720x1280, 24 fps, h264+aac, mean −20,3 dB, 1 điểm cắt 7,5 s, chữ PNG, Whisper 0 đoạn. Chờ Amin duyệt (lần gen 01).",
-   "step": "29/11/2026 (KAN-136): June duyệt gen 28/11 17:15 ('Duyệt, làm 2 video đi (Amin ok chi Additional tokens)'); Muse gen xong, cặp 14M đo trong cửa sổ chung (179M → 165M, không tách được phần từng video); file cuối đã kiểm lại 29/11 khớp md5 + ffprobe; Amin yêu cầu đưa lên tab Creative store FaithCanvas 29/11; chờ Amin duyệt. Chưa sync social (chưa có quyết định Go + SP chưa lên Shopify).",
-   "title": "gracecanvas-hillside-01 · The road home, is never walked alone. (Muse, 15 s, F1, product-only) · đã gen",
-   "verdict": {
-    "by": "Muse (gen 28/11/2026; kiểm lại 29/11; chờ Amin duyệt)",
-    "date": "2026-11-29",
-    "gen": "Sẵn sàng (đã gen)",
-    "label": "Đã gen 28/11 — chưa verify độc lập, chờ Amin duyệt"
-   }
-  },
-  {
-   "agent": "Muse",
-   "angle": "Flow 2, theo cấu trúc reel đối thủ (canvas close-up + text 'perfect Christian Art for my daughter's bedroom' → mẹ + con ngắm tranh trên tủ → con ôm mẹ → con giơ tranh khoe): tranh đồi cỏ full canvas → mẹ + con gái ngắm tranh treo tường → close-up tranh. Mẹ dùng ảnh ref June (tóc vàng, áo len trắng, mặt dây chuyền trái tim vàng). Không CTA. Video làm lúc collection còn gọi GraceCanvas; store nay là FaithCanvas. SP là ảnh AI (Main_08) — chưa đối chiếu hàng thật, chưa có test order.",
-   "brief": {
-    "ai": "có",
-    "channel": "FB/YT",
-    "cta": "không",
-    "duration": "15 s",
-    "goal": "đăng organic",
-    "music": "có (nhạc piano royalty-free 'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 0–15 s; không dùng nhạc worship của reel đối thủ)",
-    "text": "chữ PNG 2 dòng trên đầu",
-    "voice": "không"
-   },
-   "cost": {
-    "attempts": {
-     "anchor": 0,
-     "clip": 2,
-     "total": 2
-    },
-    "note": "14M là cửa sổ chung của cặp video (179M → 165M), không tách được phần từng video; không cộng 14M + 14M. Free limit đã hết (Additional tokens).",
-    "tokens": "14M",
-    "tokensLeft": "165M"
-   },
-   "draft": false,
-   "flow": "F2",
-   "flowName": "Flow 2 · theo cấu trúc reel đối thủ (canvas → mẹ + con → close-up)",
-   "flowNote": "Flow 2 · theo reel đối thủ · SP AliExpress item 3256812399832189 (chưa có mã fc — SP chưa chốt, chưa có test order) · nhạc 'Eternal Hope' đoạn 0–15 s · mẹ = ảnh ref June · video làm lúc collection còn gọi GraceCanvas",
-   "format": "15 s · 9:16 · 720x1280 · 24 khung/giây · 2 clip (1 điểm cắt 7,5 s) · chữ PNG · nhạc piano",
-   "gate": "B",
-   "gates": {
-    "A": "Chưa review",
-    "B": "Chờ Amin duyệt",
-    "C": "Không áp dụng"
-   },
-   "hook": "Hook: close-up canvas → mẹ + con gái ngắm tranh treo tường → close-up; tiêu đề \"I found the perfect Christian art / for my daughter's bedroom\"",
-   "id": "gracecanvas-bedroom-01",
-   "kit": {
-    "config": "9:16 dọc · 720x1280 · 15 s · ảnh SP Main_08 + 4 still reel đối thủ + 2 clip · âm thanh bắt buộc (nhạc piano, tiếng gốc clip bỏ)",
-    "extra": [
-     {
-      "label": "Báo cáo Muse",
-      "text": "Đủ: 1-dropship/stores/faithcanvas/3-creative/gracecanvas-bedroom-01/input/REPORT.md (báo cáo gốc KAN-136/video-ads/v2/report.md)"
-     },
-     {
-      "label": "Sản phẩm",
-      "text": "Tranh Chúa trên đồi cỏ (Main_08) — nguồn AliExpress item 3256812399832189, Shop1105626284 Store, $2.55–$9.85 theo cm, 5 sold, không rating. KHÔNG phải SP fc-01..fc-15 (15 SP đó là hàng đối thủ jesuscanvas.co, chỉ để nghiên cứu nội bộ, chưa có quyền dùng thương mại). Chưa có test order — chưa đối chiếu ảnh với hàng thật."
-     },
-     {
-      "label": "Nguồn nhạc",
-      "text": "'Eternal Hope' — Kevin MacLeod, CC BY 3.0, đoạn 0–15 s (video 1 dùng 30–45 s, không trùng cửa sổ)"
-     },
-     {
-      "label": "Chữ PNG (2 dòng)",
-      "text": "\"I found the perfect Christian art\" / \"for my daughter's bedroom\""
-     },
-     {
-      "label": "Reel đối thủ (ref)",
-      "text": "Reel đối thủ (20.88 s) — close-up canvas 'Jesus hugging a young girl' + mẹ + con ngắm tranh + con ôm mẹ + con giơ tranh. Chỉ lấy cấu trúc beat, không dùng nhạc worship của reel. File gốc: KAN-136/video-ads/ref-reel.mp4."
-     }
-    ]
-   },
-   "last_updated": "2026-11-29",
-   "media": [
-    "1-dropship/stores/faithcanvas/3-creative/gracecanvas-bedroom-01/output/gracecanvas-bedroom-01.mp4"
-   ],
-   "note": "Đo lại: 15,00 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −20,1 dB, max −1,5 dB, Whisper 0 đoạn. Nhạc: 'Eternal Hope' đoạn 0–15 s. Cờ (Muse tự báo): clip A push-in làm tranh bịa thêm (thị trấn ven hồ, tia nắng, đồi xanh hơn; frame đầu khớp SP chính xác); clip A có band blurred-fill trên/dưới ~123px (source 736×1056); clip B mở đầu ~1 s kiểu selfie (mẹ cười vào camera, không có trong brief) — đã cắt khỏi file cuối (bắt đầu từ 2,5 s); clip B KHÔNG có cảnh con giơ tranh khoe (beat 4 của reel) — chỉ có tranh treo tường, mẹ + con ngắm, rồi close-up; tranh trên tường clip B chi tiết hơn bản SP một chút (thấy thị trấn xa). Chữ 2 dòng từng tràn mép, đã render lại 36pt.",
-   "status": "Đã gen 28/11 (Muse, Flow 2). Đo lại: 15 s, 720x1280, 24 fps, h264+aac, mean −20,1 dB, 1 điểm cắt 7,5 s, chữ PNG, Whisper 0 đoạn. Chờ Amin duyệt (lần gen 01).",
-   "step": "29/11/2026 (KAN-136): June duyệt gen 28/11 17:15 ('Duyệt, làm 2 video đi (Amin ok chi Additional tokens)'); Muse gen xong, cặp 14M đo trong cửa sổ chung (179M → 165M, không tách được phần từng video); file cuối đã kiểm lại 29/11 khớp md5 + ffprobe; Amin yêu cầu đưa lên tab Creative store FaithCanvas 29/11; chờ Amin duyệt. Chưa sync social (chưa có quyết định Go + SP chưa lên Shopify).",
-   "title": "gracecanvas-bedroom-01 · I found the perfect Christian art for my daughter's bedroom. (Muse, 15 s, F2, product + reel) · đã gen",
-   "verdict": {
-    "by": "Muse (gen 28/11/2026; kiểm lại 29/11; chờ Amin duyệt)",
-    "date": "2026-11-29",
-    "gen": "Sẵn sàng (đã gen)",
-    "label": "Đã gen 28/11 — chưa verify độc lập, chờ Amin duyệt"
-   }
-  }
- ],
+ "creative": [],
  "social": {
   "FB": {
    "status": "Chưa tạo",
@@ -1652,7 +1532,7 @@
    "title": "[Research] Ngách thứ 4 Jesus Canvas: nghiên cứu store, giá, nguồn hàng (AliExpress), tải và phân tích video; đề xuất Go/No-go",
    "url": "https://phamsworkspace-42448765.atlassian.net/browse/KAN-136",
    "status": "In Progress",
-   "note": "29/11/2026: tạo store FaithCanvas trên Store Hub, add 15 SP đầu của đối thủ để nghiên cứu, đang thu thập ads Active từ Ads Library của đối thủ.",
+   "note": "29/11/2026: tạo store FaithCanvas + 15 SP; kiểm 30 ad Active của đối thủ và phân tích 9 video ads; tra nguồn AliExpress bằng hình ảnh cho 15 SP (9 SP có nguồn canvas đúng artwork); làm 1 creative unbox theo style reel của đối thủ; thêm tab FaithCanvas vào Market Research trên Store Hub. Còn lại: verify chính sách ads tôn giáo Meta/TikTok + bản quyền artwork, đề xuất Go/No-go.",
    "agents": [
     {
      "id": "a136-muse",
@@ -1785,6 +1665,28 @@
    "rights_status": "not_permitted",
    "status": "pending",
    "notes": "Chỉ phân tích nội bộ (KAN-136), không đăng lại, không dùng thương mại."
+  },
+  {
+   "asset_id": "FC-SRC-20261129",
+   "type": "document",
+   "description": "Kết quả tra nguồn AliExpress bằng hình ảnh cho 15 SP (listing, giá VND, mức khớp artwork) — 2026-11-29",
+   "file_path": "1-dropship/stores/faithcanvas/2-sourcing/nguon-aliexpress-2026-11-29.md",
+   "source_type": "sourcing_research",
+   "source_ref": "aliexpress.com — image search, 29/11/2026",
+   "rights_status": "unknown",
+   "status": "pending",
+   "notes": "Giá là giá bắt đầu của listing (size nhỏ/chưa khung), chưa liên hệ NCC. Nghiên cứu nội bộ (KAN-136)."
+  },
+  {
+   "asset_id": "FC-CRE-20261129-01",
+   "type": "video",
+   "description": "Creative unbox của FaithCanvas theo style reel của Jesus Canvas: người mở hộp, bóc film, treo tranh Jesus Hugging a Woman lên tường, voiceover EN kết bằng \"Bring Jesus into your home\" — 20 giây, 720x1280, có chữ mở đầu serif",
+   "file_path": "1-dropship/stores/faithcanvas/3-creative/faithcanvas-creative-unbox-v1.mp4",
+   "source_type": "own_creative",
+   "source_ref": "Làm lại theo reel facebook.com/reel/866598822893069 (Jesus Canvas); video AI-generated + voice TTS",
+   "rights_status": "own_generated",
+   "status": "pending",
+   "notes": "Bản creative tự sản xuất cho FaithCanvas (không dùng footage của đối thủ). Artwork trong video là Jesus Hugging a Woman — quyền dùng thương mại của artwork vẫn cần làm rõ trước khi chạy ads."
   }
  ]
 }
