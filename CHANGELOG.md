@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Thêm (29/11/2026, KAN-136)
+- Nhúng đủ **5 creative FC-03 → FC-07** vào tab FaithCanvas và đồng bộ snapshot store.json `seedRev` 12: FC-03 (bảo vệ gia đình), FC-04 (Footprints — chưa có nguồn đúng artwork), FC-05 (góc cầu nguyện — chưa có nguồn đúng artwork), FC-06 (hero phụ — **bản nháp**, cần gen lại vì clip hook lỗi 502 và tranh bị in chữ trong clip treo), FC-07 (phòng bé gái). Thêm file **social post drafts** cho FC-02 → FC-07 + FC-09 (Drive 3-creative/social-posts-fc02-07-2026-11-29.md) — chưa đăng, chờ Page + SP publish.
 - Bản nhúng **FC-02 Hand of God trên web đã chuyển sang v2** (nhân vật mới + loft gạch nung) sau khi Andrew duyệt chia sẻ link cho file v2; bản v1 vẫn còn link trong cùng mục để đối chiếu.
 - Bản **v2 của creative FC-02 Hand of God**: đổi nhân vật (phụ nữ da đen, tóc xoăn tự nhiên, áo len olive) và bối cảnh (loft gạch nung, sofa da cognac, nắng chiều) theo yêu cầu của Andrew; voice và chữ mở đầu giữ nguyên, thêm bóng mờ cho chữ để dễ đọc trên nền cửa sổ sáng. File trên Drive 3-creative; việc nhúng lên web đang chờ duyệt chia sẻ link cho file v2. store.json lên `seedRev` 10.
 - Creative thứ ba cho FaithCanvas: video **FC-02 Hand of God** (15 giây, 9:16, unbox + treo phòng khách + voice theo studio notes), nhúng vào tab FaithCanvas cạnh video FC-01. store.json lên `seedRev` 9.
