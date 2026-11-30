@@ -18108,6 +18108,138 @@
     "label": "Sẵn sàng",
     "source": "task-hub/KAN-126/output/TU-CHAM-CONG-P-2026-11-22.md"
    }
+  },
+  {
+   "agent": "Muse",
+   "angle": "Remake 95/5 theo ref @homedecor2288: giữ nguyên bối cảnh ref (trên xe → trong nhà), chỉ đổi SP bạc/chữ D của ref thành SP thật vàng/chữ J. Hook đùa 'nhỏ đến mức chồng có nhìn thấy không': giơ dây trên xe → đeo thử trong nhà, cười nhìn ra ngoài khung hình → cận lòng bàn tay hai charm (tim vàng + chữ J).",
+   "brief": {
+    "ai": "có",
+    "channel": "FB/IG/TT/YT",
+    "cta": "không",
+    "duration": "15 s",
+    "goal": "đăng organic",
+    "music": "có ('Carefree' — Kevin MacLeod, incompetech.com, CC BY 4.0; trộn nhỏ dưới giọng, fade-out 1,8 s cuối)",
+    "text": "1 câu hook cố định 0–3,5 s (trắng serif, giữa khung)",
+    "theme": "Đùa nhẹ 'nhỏ xíu' → reveal charm tim + chữ cái của người thương; quà tặng tinh tế mỗi ngày.",
+    "voice": "có (AI Piper en_US-amy-medium, tiếng Anh — script viết theo beat ref, KHÔNG dùng giọng ref)"
+   },
+   "cost": {
+    "attempts": {
+     "clip": 2,
+     "total": 2
+    },
+    "note": "2 clip đạt ngay lần đầu (0 redo); nhạc + dựng bằng ffmpeg; giọng Piper TTS local."
+   },
+   "draft": false,
+   "flow": "F2",
+   "flowName": "Flow 2 · ref video + thông tin SP",
+   "flowNote": "KAN-145 theo QUY-TRINH-GEN-VIDEO-TU-REF-95-5: ref TikTok @homedecor2288 (~24 s) chỉ lấy cấu trúc — không dùng footage/nhạc/giọng gốc; SP Turandoss golden heart initial (Shopify HeartBond mã E, $13.99). Option A.",
+   "format": "15 s · 9:16 · 720x1280 · 24 khung/giây · 2 clip (1 điểm cắt 7,5 s) · chữ hook 0–3,5 s · nhạc 'Carefree' (Kevin MacLeod, CC BY) + giọng AI (Piper Amy, tiếng Anh)",
+   "gate": "B",
+   "gates": {
+    "A": "Chưa review",
+    "B": "Chờ Amin duyệt",
+    "C": "Không áp dụng"
+   },
+   "hook": "Hook: 0–3,5 s chữ trắng serif giữa khung 'I wonder if your spouse / would see it.' + cô gái trên xe (kính hồng quá khổ) giơ sợi dây vàng mảnh; giọng AI bắt đầu ngay 0 s.",
+   "id": "heartbond-152-01",
+   "kit": {
+    "config": "9:16 dọc · 720x1280 · 15 s · 2 clip · nhạc 'Carefree' + giọng AI Piper (Amy, tiếng Anh), tiếng gốc clip bỏ",
+    "extra": [
+     {
+      "label": "Sản phẩm",
+      "text": "Turandoss golden heart initial necklace — Shopify HeartBond mã E (gid://shopify/Product/10771879198904), $13.99; dây vàng mảnh + charm tim vàng bóng + charm chữ cái (video là chữ J; khách chọn A–Z). Ảnh neo cắt từ ảnh SP thật (~/workspace/kan145/hb-e-anchor.png)."
+     },
+     {
+      "label": "Video ref",
+      "text": "TikTok @homedecor2288 (đính kèm task KAN-145) — chỉ lấy cấu trúc/hook; không dùng footage, nhạc hay giọng gốc."
+     },
+     {
+      "label": "Báo cáo Muse",
+      "text": "Chat KAN-145 30/11/2026: phân tích ref 10 điểm + kiểm 6 mốc khung hình + Whisper; bản có nhạc kiểm lại Whisper 30/11, giọng vẫn khớp script."
+     }
+    ]
+   },
+   "last_updated": "2026-11-30",
+   "media": [
+    "1-dropship/stores/heartbond/3-creative/heartbond-152-01/output/heartbond-152-01_muse_v1.mp4"
+   ],
+   "note": "Kiểm 6 mốc (0/3,75/7,4/7,6/11,25/14,9 s): SP đúng vàng + chữ J, nhân vật nhất quán, cắt 7,5 s là jump cut xe → trong nhà theo ref. Flag nhỏ: hai charm hơi lớn hơn ref; dây hơi giống dây thừng ở cận lòng bàn tay; kẹp tóc trong nhà sáng hơn trên xe. Không watermark. Chưa đăng — chờ Amin duyệt.",
+   "status": "Đã gen 30/11 (Muse, KAN-145, quy trình 95/5 — Option A). Bản có nhạc: 15,00 s, 720x1280, 24 fps, h264+aac, 1 điểm cắt 7,5 s, giọng AI Piper (Amy) là giọng duy nhất (Whisper kiểm khớp script), nhạc 'Carefree' — Kevin MacLeod trộn nhỏ dưới giọng, fade-out cuối. Chờ Amin duyệt; CHƯA đăng.",
+   "step": "30/11/2026 (KAN-145): Muse phân tích ref 10 điểm, đề xuất 2 option, Amin chốt 'gen cả 2'. A1 (xe) đạt ngay lần đầu; A2 (trong nhà) gen nối snapshot A1, đạt ngay — 2/4 lượt gen, 0 redo. Dựng: cắt 0–7,5 s mỗi clip, tắt tiếng clip, lồng giọng Piper + chữ hook. 30/11 ~21:33 Amin yêu cầu thêm nhạc → trộn 'Carefree' (Kevin MacLeod) làm bản v1 này, rồi tạo creative + social post.",
+   "title": "heartbond-152-01 · I wonder if your spouse would see it — Turandoss golden heart initial (Muse, 15 s, KAN-145 Option A: giữ bối cảnh ref — xe + trong nhà, nhạc 'Carefree' + giọng AI) · đã gen",
+   "verdict": {
+    "by": "Muse (gen + kiểm 30/11/2026)",
+    "date": "2026-11-30",
+    "gen": "Sẵn sàng (đã gen)",
+    "label": "Đã gen 30/11 — chờ Amin duyệt, chưa đăng"
+   }
+  },
+  {
+   "agent": "Muse",
+   "angle": "Remake 95/5 theo ref @homedecor2288: giữ beat xe + hook, đổi beat trong nhà thành bàn trang điểm + mở hộp quà hồng — góc quà Giáng sinh. Giơ dây trên xe → mở hộp quà lộ dây → đeo thử, cười phản ứng → cận hai charm (tim vàng + chữ J).",
+   "brief": {
+    "ai": "có",
+    "channel": "FB/IG/TT/YT",
+    "cta": "không",
+    "duration": "15 s",
+    "goal": "đăng organic",
+    "music": "có ('Carefree' — Kevin MacLeod, incompetech.com, CC BY 4.0; trộn nhỏ dưới giọng, fade-out 1,8 s cuối)",
+    "text": "1 câu hook cố định 0–3,5 s (trắng serif, giữa khung)",
+    "theme": "Quà Giáng sinh: mở hộp quà → reveal charm tim + chữ cái; 'món quà Giáng sinh dễ thương nhất'.",
+    "voice": "có (AI Piper en_US-amy-medium, tiếng Anh — script viết theo beat ref, KHÔNG dùng giọng ref)"
+   },
+   "cost": {
+    "attempts": {
+     "clip": 2,
+     "total": 4
+    },
+    "note": "2 clip — dùng đủ 4 lượt: B1 v1 và B2 v1 lỗi SP nên redo, v2 đạt; nhạc + dựng bằng ffmpeg; giọng Piper TTS local."
+   },
+   "draft": false,
+   "flow": "F2",
+   "flowName": "Flow 2 · ref video + thông tin SP",
+   "flowNote": "KAN-145 theo QUY-TRINH-GEN-VIDEO-TU-REF-95-5: ref TikTok @homedecor2288 (~24 s) chỉ lấy cấu trúc — không dùng footage/nhạc/giọng gốc; SP Turandoss golden heart initial (Shopify HeartBond mã E, $13.99). Option B.",
+   "format": "15 s · 9:16 · 720x1280 · 24 khung/giây · 2 clip (1 điểm cắt 7,5 s) · chữ hook 0–3,5 s · nhạc 'Carefree' (Kevin MacLeod, CC BY) + giọng AI (Piper Amy, tiếng Anh)",
+   "gate": "B",
+   "gates": {
+    "A": "Chưa review",
+    "B": "Chờ Amin duyệt",
+    "C": "Không áp dụng"
+   },
+   "hook": "Hook: 0–3,5 s chữ trắng serif giữa khung 'I wonder if your spouse / would see it.' + cô gái trên xe (kính hồng quá khổ) giơ sợi dây vàng mảnh; giọng AI bắt đầu ngay 0 s.",
+   "id": "heartbond-153-01",
+   "kit": {
+    "config": "9:16 dọc · 720x1280 · 15 s · 2 clip · nhạc 'Carefree' + giọng AI Piper (Amy, tiếng Anh), tiếng gốc clip bỏ",
+    "extra": [
+     {
+      "label": "Sản phẩm",
+      "text": "Turandoss golden heart initial necklace — Shopify HeartBond mã E (gid://shopify/Product/10771879198904), $13.99; dây vàng mảnh + charm tim vàng bóng + charm chữ cái (video là chữ J; khách chọn A–Z). Ảnh neo cắt từ ảnh SP thật (~/workspace/kan145/hb-e-anchor.png)."
+     },
+     {
+      "label": "Video ref",
+      "text": "TikTok @homedecor2288 (đính kèm task KAN-145) — chỉ lấy cấu trúc/hook; không dùng footage, nhạc hay giọng gốc."
+     },
+     {
+      "label": "Báo cáo Muse",
+      "text": "Chat KAN-145 30/11/2026: phân tích ref 10 điểm + kiểm 6 mốc khung hình + Whisper; bản có nhạc kiểm lại Whisper 30/11, giọng vẫn khớp script."
+     }
+    ]
+   },
+   "last_updated": "2026-11-30",
+   "media": [
+    "1-dropship/stores/heartbond/3-creative/heartbond-153-01/output/heartbond-153-01_muse_v1.mp4"
+   ],
+   "note": "Kiểm 6 mốc (0/3,75/7,4/7,6/11,25/14,9 s): SP đúng vàng + chữ J, 1 dây duy nhất, hộp quà nhất quán. Flag nhỏ: hai charm hơi lớn hơn ref; dây hơi giống dây thừng ở vài cận; khuyên tai vàng nhỏ chỉ xuất hiện ở cảnh bàn trang điểm. Không watermark. Chưa đăng — chờ Amin duyệt.",
+   "status": "Đã gen 30/11 (Muse, KAN-145, quy trình 95/5 — Option B). Bản có nhạc: 15,00 s, 720x1280, 24 fps, h264+aac, 1 điểm cắt 7,5 s, giọng AI Piper (Amy) là giọng duy nhất (Whisper kiểm khớp script), nhạc 'Carefree' — Kevin MacLeod trộn nhỏ dưới giọng, fade-out cuối. Chờ Amin duyệt; CHƯA đăng.",
+   "step": "30/11/2026 (KAN-145): Muse phân tích ref 10 điểm, đề xuất 2 option, Amin chốt 'gen cả 2'. B1 v1 lỗi (đeo 1 dây + cầm thêm 1 dây) → redo v2 đạt; B2 v1 lỗi (2 dây) → redo v2 đạt — dùng đủ 4/4 lượt gen. Dựng như Option A. 30/11 ~21:33 Amin yêu cầu thêm nhạc → trộn 'Carefree' (Kevin MacLeod) làm bản v1 này, rồi tạo creative + social post.",
+   "title": "heartbond-153-01 · I wonder if your spouse would see it — Turandoss golden heart initial (Muse, 15 s, KAN-145 Option B: bàn trang điểm + hộp quà Giáng sinh, nhạc 'Carefree' + giọng AI) · đã gen",
+   "verdict": {
+    "by": "Muse (gen + kiểm 30/11/2026)",
+    "date": "2026-11-30",
+    "gen": "Sẵn sàng (đã gen)",
+    "label": "Đã gen 30/11 — chờ Amin duyệt, chưa đăng"
+   }
   }
  ],
  "creativeArchive": [
@@ -21564,11 +21696,11 @@
   }
  ],
  "retrieved_at": {
-  "user_local": "2026-11-30T21:02:04.036+07:00",
+  "user_local": "2026-11-30T21:42:16.474+07:00",
   "user_timezone": "Asia/Saigon",
-  "utc": "2026-11-30T14:02:04.036Z"
+  "utc": "2026-11-30T14:42:16.474Z"
  },
- "seedRev": 122,
+ "seedRev": 123,
  "social": {
   "FB": {
    "category": "Gift shop (theo trang Facebook, 11/11/2026)",
@@ -22905,6 +23037,58 @@
      "note": "29/11/2026: Muse soạn (KAN-137). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −16,0 dB, nhạc nhẹ 'Eternal Hope' Kevin MacLeod CC BY 3.0 (ghi nguồn khi đăng) + giọng thu lại (Lily, tiếng Anh) — KHÔNG lấy file nhạc/giọng ref. SP AI vẽ lại từ ảnh neo — nhãn AI bắt buộc khi đăng. SP chưa có trên Shopify (HB-D, 1 trong 28 SP draft KAN-135) — bản nháp, chưa đăng. Amin duyệt v4 29/11 ~16:48.",
      "status": "Đã tạo",
      "title": "heartbond-150-04 · Your initial, your story — LOYALOVE initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-152-01",
+     "date": "2026-11-30",
+     "file": "heartbond-152-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedNecklace #GiftForHer #NecklaceForHer",
+     "id": "heartbond-152-01-FB",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-152-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-152-01/output/heartbond-152-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-152-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nOkay, this might be the cutest Christmas gift ever. 🎄\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-153-01",
+     "date": "2026-11-30",
+     "file": "heartbond-153-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedGift #ChristmasGift #GiftForHer",
+     "id": "heartbond-153-01-FB",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-153-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-153-01/output/heartbond-153-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-153-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
     }
    ],
    "status": "Đã đăng bài đầu",
@@ -24135,6 +24319,58 @@
      "note": "29/11/2026: Muse soạn (KAN-137). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −16,0 dB, nhạc nhẹ 'Eternal Hope' Kevin MacLeod CC BY 3.0 (ghi nguồn khi đăng) + giọng thu lại (Lily, tiếng Anh) — KHÔNG lấy file nhạc/giọng ref. SP AI vẽ lại từ ảnh neo — nhãn AI bắt buộc khi đăng. SP chưa có trên Shopify (HB-D, 1 trong 28 SP draft KAN-135) — bản nháp, chưa đăng. Amin duyệt v4 29/11 ~16:48.",
      "status": "Đã tạo",
      "title": "heartbond-150-04 · Your initial, your story — LOYALOVE initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-152-01",
+     "date": "2026-11-30",
+     "file": "heartbond-152-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedNecklace #GiftForHer #NecklaceForHer",
+     "id": "heartbond-152-01-IG",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-152-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-152-01/output/heartbond-152-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-152-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nOkay, this might be the cutest Christmas gift ever. 🎄\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-153-01",
+     "date": "2026-11-30",
+     "file": "heartbond-153-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedGift #ChristmasGift #GiftForHer",
+     "id": "heartbond-153-01-IG",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-153-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-153-01/output/heartbond-153-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-153-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
     }
    ],
    "status": "Đã đăng bài đầu",
@@ -25365,6 +25601,58 @@
      "note": "29/11/2026: Muse soạn (KAN-137). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −16,0 dB, nhạc nhẹ 'Eternal Hope' Kevin MacLeod CC BY 3.0 (ghi nguồn khi đăng) + giọng thu lại (Lily, tiếng Anh) — KHÔNG lấy file nhạc/giọng ref. SP AI vẽ lại từ ảnh neo — nhãn AI bắt buộc khi đăng. SP chưa có trên Shopify (HB-D, 1 trong 28 SP draft KAN-135) — bản nháp, chưa đăng. Amin duyệt v4 29/11 ~16:48.",
      "status": "Đã tạo",
      "title": "heartbond-150-04 · Your initial, your story — LOYALOVE initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-152-01",
+     "date": "2026-11-30",
+     "file": "heartbond-152-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedNecklace #GiftForHer #NecklaceForHer",
+     "id": "heartbond-152-01-TT",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-152-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-152-01/output/heartbond-152-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-152-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nOkay, this might be the cutest Christmas gift ever. 🎄\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-153-01",
+     "date": "2026-11-30",
+     "file": "heartbond-153-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedGift #ChristmasGift #GiftForHer",
+     "id": "heartbond-153-01-TT",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-153-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-153-01/output/heartbond-153-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-153-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
     }
    ],
    "status": "Đã đăng bài đầu",
@@ -26748,6 +27036,58 @@
      "note": "29/11/2026: Muse soạn (KAN-137). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, mean −16,0 dB, nhạc nhẹ 'Eternal Hope' Kevin MacLeod CC BY 3.0 (ghi nguồn khi đăng) + giọng thu lại (Lily, tiếng Anh) — KHÔNG lấy file nhạc/giọng ref. SP AI vẽ lại từ ảnh neo — nhãn AI bắt buộc khi đăng. SP chưa có trên Shopify (HB-D, 1 trong 28 SP draft KAN-135) — bản nháp, chưa đăng. Amin duyệt v4 29/11 ~16:48.",
      "status": "Đã tạo",
      "title": "heartbond-150-04 · Your initial, your story — LOYALOVE initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-152-01",
+     "date": "2026-11-30",
+     "file": "heartbond-152-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedNecklace #GiftForHer #NecklaceForHer",
+     "id": "heartbond-152-01-YT",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-152-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-152-01/output/heartbond-152-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-152-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
+    },
+    {
+     "caption": "I wonder if your spouse would even see it 👀\n\nIt's so tiny… wait. There it is — a little gold heart, with his initial right beside it. 💛\n\nOkay, this might be the cutest Christmas gift ever. 🎄\n\nTurandoss golden heart initial necklace — polished gold heart + initial charm (A–Z, your choice). $13.99 at Nestbound Home.\n\nAI-generated visuals; product shown is illustrative.\n\nMusic: \"Carefree\" — Kevin MacLeod (incompetech.com), CC BY 4.0.\n\nVoiceover: AI-generated (Piper). No original audio used.",
+     "creative": "heartbond-153-01",
+     "date": "2026-11-30",
+     "file": "heartbond-153-01_muse_v1.mp4",
+     "format": "Video ngắn",
+     "hashtags": "#HeartBond #GoldNecklace #InitialNecklace #PersonalizedGift #ChristmasGift #GiftForHer",
+     "id": "heartbond-153-01-YT",
+     "kit": {
+      "character": [],
+      "extra": [
+       {
+        "label": "Folder creative",
+        "text": "1-dropship/stores/heartbond/3-creative/heartbond-153-01/"
+       }
+      ],
+      "product": [],
+      "referenceVideo": []
+     },
+     "media": [
+      "1-dropship/stores/heartbond/3-creative/heartbond-153-01/output/heartbond-153-01_muse_v1.mp4"
+     ],
+     "note": "30/11/2026: Muse soạn (KAN-145). Video 15 s, 720x1280, 24 fps, 1 cắt 7,5 s, nhạc 'Carefree' — Kevin MacLeod, CC BY 4.0 (ghi nguồn khi đăng) + giọng AI Piper (tiếng Anh) — KHÔNG lấy nhạc/giọng ref. SP vẽ lại từ ảnh neo SP thật — nhãn AI bắt buộc khi đăng. Bản nháp, CHƯA đăng; chờ Amin duyệt.",
+     "status": "Đã tạo",
+     "title": "heartbond-153-01 · I wonder if your spouse would see it — Turandoss golden heart initial necklace"
     }
    ],
    "status": "Đã đăng bài đầu",
