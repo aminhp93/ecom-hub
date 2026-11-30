@@ -1666,3 +1666,6 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 /* ID task mờ ở Summary, Brainstorm, Plan, Timeline: chỉ nổi bật tiêu đề/keyword (Amin 30/11/2026) */
 .td-brain .td-key, .td-yest .td-key, .td-plan .td-key { background: none !important; color: inherit !important; opacity: .45; padding: 0 !important; font-weight: 400 !important; font-size: calc(11px * var(--fs, 1)); border: 0 !important; }
 .td-brain .td-key:hover, .td-yest .td-key:hover, .td-plan .td-key:hover { opacity: .9; text-decoration: underline; }
+
+/* Popup chi tiết creative: ~90% chiều rộng */
+.cz-pop .dlg { width: 90vw; max-width: 90vw; max-height: 92vh; overflow: auto; }

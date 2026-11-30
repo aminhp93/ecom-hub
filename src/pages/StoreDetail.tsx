@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { Store } from '../data/types'
 import { StoreForm } from '../components/StoreForm'
 import { Modal } from '../components/Modal'
-import { StoreProducts } from '../components/StoreProducts'
 import { ProductInfoTable } from '../components/ProductInfoTable'
 import { CreativeBoard } from '../components/CreativeBoard'
 import { ChecklistPanel } from '../components/ChecklistPanel'
@@ -18,18 +17,17 @@ interface Props {
   onRemove: (id: string) => Promise<void>
 }
 
-type Tab = 'product' | 'mrsp' | 'research' | 'creative' | 'social' | 'shopify'
+type Tab = 'product' | 'mrsp' | 'creative' | 'social' | 'research'
 
 export function StoreDetail({ store, onBack, onSave, onRemove }: Props) {
   const [tab, setTab] = useState<Tab>('product')
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const tabs: Array<[Tab, string]> = [
-    ['product', 'Store info'],
-    ['mrsp', 'Sản phẩm (Market Research)'],
-    ['research', 'Nghiên cứu'],
-    ['creative', 'Creative'],
-    ['social', 'Social'],
-    ['shopify', 'Preview Shopify'],
+    ['product', '1. Store info'],
+    ['mrsp', '2. Sản phẩm'],
+    ['creative', '3. Creative'],
+    ['social', '4. Social'],
+    ['research', '5. Nghiên cứu & insight'],
   ]
 
   return (
@@ -59,12 +57,11 @@ export function StoreDetail({ store, onBack, onSave, onRemove }: Props) {
         ))}
       </div>
       <div className="stack">
-        {tab === 'product' && !!store.products?.length && <StoreProducts store={store} />}
         {tab === 'product' && <ProductInfoTable store={store} onChange={onSave} />}
+        {tab === 'product' && <ShopifyPreviewTab store={store} />}
         {tab === 'mrsp' && <StoreResearchProducts store={store} />}
         {tab === 'research' && <ResearchTab store={store} />}
         {tab === 'creative' && <CreativeBoard store={store} onChange={onSave} />}
-        {tab === 'shopify' && <ShopifyPreviewTab store={store} />}
         {tab === 'social' && <SocialChannels key={`${store.id}-${store.updated}`} store={store} onChange={onSave} />}
       </div>
 

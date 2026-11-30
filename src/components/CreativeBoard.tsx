@@ -5,14 +5,13 @@ import { Modal } from './Modal'
 import { Field, Media, Pill, DriveLink } from './ui'
 import type { GenKit, GateState, VideoFlow } from '../data/types'
 import { FlowGates } from './VideoFlowTab'
-import { CreativeRequestForm } from './CreativeRequestForm'
 import { groupCreatives } from '../data/creativeGroups'
 import type { CreativeGroup } from '../data/creativeGroups'
 import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
-import { ChecklistTable, ChecklistCount } from './ChecklistTable'
-import { checklistView, flowTextFix } from '../data/checklistView'
+import { ChecklistTable } from './ChecklistTable'
+import { flowTextFix } from '../data/checklistView'
 
 // Đối chiếu bài social với creative: post.creative, tiền tố tiêu đề "<ID> · ", tiền tố id bài, tên file media. Chỉ đọc, không ghi.
 const SOC_CH = [['FB', 'FB'], ['IG', 'IG'], ['TT', 'TikTok'], ['YT', 'YT']] as const
@@ -90,6 +89,7 @@ interface Props {
 
 export function CreativeBoard({ store, onChange }: Props) {
   const [editing, setEditing] = useState<Video | 'new' | null>(null)
+  const [popup, setPopup] = useState<Video | null>(null)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
 
@@ -99,9 +99,6 @@ export function CreativeBoard({ store, onChange }: Props) {
     setEditing(null)
   }
   const [filter, setFilter] = useState<'all' | 'draft' | 'video'>('all')
-  // Hàng gọn mặc định (1–2 dòng); bấm vào hàng để mở đầy đủ, bấm lần nữa để thu lại
-  const [open, setOpen] = useState<Set<string>>(() => new Set())
-  const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n })
   // Nhóm theo Creative ID: grid chỉ hiện version đang hiện (active) của mỗi ID; version khác nằm trong "Lịch sử phiên bản" của thẻ
   const groups = groupCreatives(store.creative)
   const gOf = new Map(groups.map((g) => [g.active.id, g]))
@@ -114,7 +111,6 @@ export function CreativeBoard({ store, onChange }: Props) {
 
   return (
     <>
-      <CreativeRequestForm store={store} onCreate={(v) => onChange({ ...store, creative: [v, ...store.creative] })} />
       <div className="bar">
         <h2>Creative</h2>
         <span className="sp" />
@@ -123,7 +119,6 @@ export function CreativeBoard({ store, onChange }: Props) {
         ))}
         <button className={view === 'card' ? 'btn pri' : 'btn'} aria-pressed={view === 'card'} aria-label="Xem dạng thẻ" title="Dạng thẻ" onClick={() => setView('card')}>▦</button>
         <button className={view === 'list' ? 'btn pri' : 'btn'} aria-pressed={view === 'list'} aria-label="Xem dạng danh sách" title="Dạng danh sách" onClick={() => setView('list')}>☰</button>
-        <button className="btn pri" onClick={() => setEditing('new')}>+ Tạo creative</button>
       </div>
       {store.creative.length === 0 ? (
         <div className="card"><p>Store này chưa có video. Thêm video hoặc angle đầu tiên để bắt đầu.</p></div>
@@ -132,18 +127,15 @@ export function CreativeBoard({ store, onChange }: Props) {
           {view === 'list' ? (
                 <div className="vlist-wrap">
                   <table className="vlist vl-fit">
-                    <colgroup><col style={{ width: '11%' }} /><col style={{ width: '5%' }} /><col style={{ width: '5%' }} /><col style={{ width: '14%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '11%' }} /><col style={{ width: '11%' }} /><col style={{ width: '10%' }} /><col style={{ width: '8%' }} /><col style={{ width: '8%' }} /></colgroup>
+                    <colgroup><col style={{ width: '18%' }} /><col style={{ width: '14%' }} /><col style={{ width: '40%' }} /><col style={{ width: '28%' }} /></colgroup>
                     <thead><tr>
-                      <th>ID</th><th>Video</th><th>Draft</th><th>Angle / hook</th><th>Prompt</th><th>Input</th><th>Checklist</th><th>Kết luận</th><th>Đánh giá</th><th>Social</th><th>Cập nhật</th>
+                      <th>ID</th><th>Video</th><th>Angle / hook</th><th>Social</th>
                     </tr></thead>
                     <tbody>
                       {shown.map((v) => {
-                        const isOpen = open.has(v.id)
-                        const onRemove = () => { if (window.confirm(`Xóa ${v.id}?`)) remove(v.id) }
                         return (
                           <Fragment key={v.id}>
-                            <CompactRow store={store} v={v} g={gOf.get(v.id)} isOpen={isOpen} onToggle={() => toggle(v.id)} />
-                            {isOpen && <DetailRow store={store} v={v} g={gOf.get(v.id)} onEdit={() => setEditing(v)} onRemove={onRemove} />}
+                            <CompactRow store={store} v={v} g={gOf.get(v.id)} onPopup={() => setPopup(v)} />
                           </Fragment>
                         )
                       })}
@@ -194,6 +186,7 @@ export function CreativeBoard({ store, onChange }: Props) {
           )}
         </>
       )}
+      {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={popup} g={gOf.get(popup.id)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
     </>
   )
@@ -423,36 +416,22 @@ function CostLine({ v, full }: { v: Video; full?: boolean }) {
 }
 
 // Hàng gọn: mỗi ô tối đa 1–2 dòng, chỉ tóm tắt; mở hàng để xem đủ.
-function CompactRow({ store, v, g, isOpen, onToggle }: { store: Store; v: Video; g?: CreativeGroup; isOpen: boolean; onToggle: () => void }) {
-  const ckBad = (checklistView(v)?.groups ?? []).flatMap((g) => g.rows).filter((r) => r.s === 'bad').map((r) => r.label)
-  const label = v.verdict?.label ?? '—'
-  const tone = label === 'Sẵn sàng' ? 'ok' : label === 'Chưa làm' || label === '—' ? 'idle' : 'bad'
+function CompactRow({ store, v, g, onPopup }: { store: Store; v: Video; g?: CreativeGroup; onPopup: () => void }) {
   const nMedia = v.media ? mediaList(v.media).length : 0
+  const nOld = (g?.history.length ?? 0) + (v.archive?.length ?? 0)
   return (
-    <tr className={isOpen ? 'vl-cz vl-open' : 'vl-cz'} id={`row-${v.id}`}>
-      <td className="vl-id"><button type="button" className={isOpen ? 'vl-tg open' : 'vl-tg'} onClick={onToggle} aria-expanded={isOpen} aria-controls={`detail-${v.id}`} aria-label={isOpen ? `Thu gọn chi tiết ${v.id}` : `Mở chi tiết ${v.id}`} title={isOpen ? 'Thu gọn chi tiết' : 'Mở chi tiết'}><span aria-hidden="true">{isOpen ? '▾' : '▸'}</span></button><b>{v.id}</b><div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{(g?.history.length ?? 0) + (v.archive?.length ?? 0) ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{(g?.history.length ?? 0) + (v.archive?.length ?? 0)} cũ</span> : null}</td>
+    <tr className="vl-cz" id={`row-${v.id}`}>
+      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{(v.draft ?? !v.media) ? <Pill tone="warn">Draft</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
       <td className="vl-media">{nMedia ? <Thumb list={mediaList(v.media!)} /> : <span className="note">Chưa có</span>}</td>
-      <td className="vl-draft">{(v.draft ?? !v.media) ? <Pill tone="warn">Draft</Pill> : <span className="note">—</span>}</td>
       <td className="vl-angle"><div className="cz-clamp">{v.angle || v.hook || v.title || '—'}</div></td>
-      <td className="vl-prompt"><PromptCell store={store} v={v} compact /></td>
-      <td className="vl-ref">{v.inputs ? <span className="note">{v.inputs.length} input</span> : <UsedInputs store={store} v={v} compact />}</td>
-      <td className="vl-gate vl-fck">{v.flowChecks ? (
-        <div className="cz-ck"><ChecklistCount v={v} />{ckBad.length ? <span className="cz-clamp1 note">Không đạt: {ckBad.slice(0, 3).join(' · ')}</span> : null}</div>
-      ) : <span className="note">{v.gates ? 'Cổng A/C/B cũ' : 'Chưa chấm'}</span>}</td>
-      <td className="vl-ready"><Pill tone={tone}>{label}</Pill>{v.verdict?.gen ? <span className="note cz-gen">Gen: {v.verdict.gen}</span> : null}<CostLine v={v} /></td>
-      <td className="vl-rv"><ReviewCell v={v} compact /></td>
       <td className="vl-soc"><SocialCell store={store} v={v} /></td>
-      <td className="vl-upd">{v.last_updated ?? <span className="note">—</span>}</td>
     </tr>
   )
-  void store
 }
 
-// Chi tiết đầy đủ nằm ở hàng riêng bên dưới hàng gọn, trải hết bề ngang bảng (bảng chính không phải cuộn ngang).
-function DetailRow({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void }) {
+// Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢).
+function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void }) {
   return (
-    <tr className="vl-detail" id={`detail-${v.id}`}>
-      <td colSpan={11}>
         <div className="vl-dgrid">
           <section><h4>Video</h4><div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div></section>
           <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div><VersionHistory store={store} g={g} /></section>
@@ -468,9 +447,8 @@ function DetailRow({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; 
           <section><h4>Kết luận</h4><ConclusionCell store={store} v={v} /></section>
           <section><h4>Đánh giá</h4><ReviewCell v={v} /></section>
           <section><h4>Social</h4><SocialCell store={store} v={v} /></section>
+          <section><h4>Cập nhật</h4><div>{v.last_updated ?? '—'}</div></section>
           <section className="vl-dact"><button className="link" onClick={onEdit}>Sửa</button><button className="link bad" onClick={onRemove}>Xóa</button></section>
         </div>
-      </td>
-    </tr>
   )
 }

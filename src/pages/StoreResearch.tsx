@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { COVERS } from './storeCovers'
-import { SOURCING, VND_PER_USD } from './storeSourcing'
-import { FASTMOSS_NOW, FM_ASOF } from './storeFastmoss'
-import type { FmVid } from './storeFastmoss'
-import type { Store as HubStore } from '../data/types'
+import { mr, useMr } from '../data/mrRepo'
+import type { FmVid, FmProd as FmProdT } from '../data/mrTypes'
+import type { Store as HubStore, StoreProduct } from '../data/types'
+import type { Listing } from '../data/mrRepo'
+import { Modal } from '../components/Modal'
 
 /**
  * Tab theo store của Market Research (KAN-135/P1, Amin 28/11/2026): mỗi store = tổng quan thị trường + đánh giá + SP đang chọn.
@@ -11,221 +11,17 @@ import type { Store as HubStore } from '../data/types'
  * 0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-<store>.md. Thông tin phụ (shop, id, GMV, chưa xác minh) nằm sau "Xem thêm".
  */
 export type StoreId = 'whiskerwall' | 'aquanest' | 'heartbond' | 'gracecanvas'
-interface Row { n: string; price: string; u28: number; u90: number; g28: number; g90: number; shop: string; id: string; note?: string }
-interface Pick { name: string; kind: 'cũ' | 'mới'; price: string; u28: number | null; u90: number | null; verdict: 'ok' | 'warn' | 'bad'; note: string; id?: string }
-interface Store { id: StoreId; label: string; sub: string; topTitle: string; top: Row[]; topAlt?: { title: string; rows: Row[] }; assess: string[]; picks: Pick[]; unverified: string[]; oldFile: string; asOf?: string; fullPath?: string }
+export interface Row { n: string; price: string; u28: number; u90: number; g28: number; g90: number; shop: string; id: string; note?: string }
+export interface Pick { name: string; kind: 'cũ' | 'mới'; price: string; u28: number | null; u90: number | null; verdict: 'ok' | 'warn' | 'bad'; note: string; id?: string }
+export interface Store { id: StoreId; label: string; sub: string; topTitle: string; top: Row[]; topAlt?: { title: string; rows: Row[] }; assess: string[]; picks: Pick[]; unverified: string[]; oldFile: string; asOf?: string; fullPath?: string }
 
-const r = (n: string, price: string, u28: number, u90: number, g28: number, g90: number, shop: string, id: string, note?: string): Row => ({ n, price, u28, u90, g28, g90, shop, id, note })
-
-const WW: Store = {
-  id: 'whiskerwall', label: 'WhiskerWall', sub: 'Đồ / nội thất mèo', oldFile: 'SAN-PHAM-WHISKERWALL.html',
-  topTitle: 'Top 15 đồ/nội thất mèo (đơn 28 ngày)',
-  top: [
-    r('CoziHaven cat sleeping bag (tunnel)', '12–18', 5642, 5642, 69282, 68556, 'CoziHaven', '1732803844555379042', 'ra mắt 01/11/2026'),
-    r('Sweetcrispy donut nest', '20–26', 3859, 5831, 75420, 126721, 'Sweetcrispy Official', '1730744682162393826', 'chung chó-mèo'),
-    r('WeCharmer Fluffy Cloud Pet Sofa [đấu giá]', '100–120', 3413, 4985, 341265, 491763, 'WeCharmer Store', '1732605726676062453', 'listing đấu giá, bất thường'),
-    r('Bedsure self-warming pet bed', '15–69', 2983, 7862, 61456, 165144, 'Lesure Pet', '1731704190200550034', 'chung chó-mèo'),
-    r('VAGASCAPE cardboard scratcher bed', '13', 2487, 3685, 34925, 88997, 'VagascapeUS', '1731746262341685265'),
-    r('Segawe 55in cat tree', '40–49', 2330, 2980, 94719, 125860, 'Segawe', '1730701715237868395'),
-    r('Lesure Fluffy Bubble cat&dog bed', '25–30', 1738, 1756, 44078, 44771, 'Lesure Pet', '1729524686068815506', 'chung chó-mèo; ra mắt 28/08'),
-    r('SmartWell 5D scratcher pad', '12–16', 1604, 3451, 19224, 45000, 'Smart-Well', '1731788606735487534'),
-    r('options foldable cat house', '23–35', 1540, 3826, 35420, 93338, 'options', '1732382107696730992'),
-    r('SHA CERLIN Christmas-tree cat tree', '61–100', 1467, 1534, 91548, 96003, 'SHA CERLIN', '1729538090629763424', 'mùa vụ'),
-    r('ComfortTail heated outdoor cat house', '90', 1225, 2596, 68365, 143427, 'ComfortTail', '1731424444221592017', 'mùa lạnh'),
-    r('Cozoon cardboard scratch pad & bed', '22–28', 1185, 2738, 26931, 63281, 'CoZoon', '1732479838815425155'),
-    r('PETITRIUN wooden scratcher lounge', '19–23', 1112, 3306, 20365, 65171, 'PetitRinu', '1732572136298353265'),
-    r('CheerPals foldable window perch', '28–32', 1046, 2121, 28558, 62074, 'CheerPals', '1732134318504841892'),
-    r('Bedsure heated outdoor cat house', '45–72', 1003, 1074, 44151, 47824, 'Lesure Pet', '1731924813622055570', 'mùa lạnh'),
-  ],
-  assess: [
-    'Nhu cầu lớn: 15 SP đầu cộng lại hàng chục nghìn đơn/28 ngày; SP số 1 gần 5.600 đơn.',
-    'Mạnh nhất: giường/ổ ấm và bảng cào/cây leo giá $12–100. Một nửa top là ổ chung chó-mèo hoặc mùa lạnh.',
-    'Wall shelf / võng treo tường (SP cũ A, B) gần như không có đơn (≤60/28 ngày); PAWZ Road (SP cũ C) đang giảm.',
-    'Gợi ý: ưu tiên scratcher/cây leo thuần mèo (VAGASCAPE, Segawe, SmartWell, Cozoon) làm SP mới; cân nhắc thay A và B.',
-  ],
-  picks: [
-    { name: 'A — Cat Hammock Bed Wall Mounted', kind: 'cũ', price: '≈29', u28: 59, u90: 60, verdict: 'bad', note: 'Không có listing trùng; gần nhất EverGlow wall shelves + hammock' },
-    { name: 'B — SucceBuy Wall Mounted Cat Shelves', kind: 'cũ', price: '29–49', u28: 38, u90: 122, verdict: 'bad', note: 'Không có SucceBuy trên FastMoss; gần nhất RIWENGO 6-piece' },
-    { name: 'C — PAWZ Road Cat Tree 5-tier', kind: 'cũ', price: '47–57', u28: 43, u90: 194, verdict: 'warn', note: 'Giảm: 194 đơn/90 ngày còn 43 trong 28 ngày', id: '1729415150536659403' },
-    { name: 'VAGASCAPE cardboard scratcher bed', kind: 'mới', price: '13', u28: 2487, u90: 3685, verdict: 'ok', note: 'Thuần mèo, giá thấp', id: '1731746262341685265' },
-    { name: 'Segawe 55in cat tree', kind: 'mới', price: '40–49', u28: 2330, u90: 2980, verdict: 'ok', note: 'GMV28 $94.7k', id: '1730701715237868395' },
-    { name: 'SmartWell 5D scratcher pad', kind: 'mới', price: '12–16', u28: 1604, u90: 3451, verdict: 'ok', note: '', id: '1731788606735487534' },
-    { name: 'options foldable cat house', kind: 'mới', price: '23–35', u28: 1540, u90: 3826, verdict: 'ok', note: '', id: '1732382107696730992' },
-    { name: 'SHA CERLIN Christmas-tree cat tree', kind: 'mới', price: '61–100', u28: 1467, u90: 1534, verdict: 'warn', note: 'Mùa vụ (Muse N9)', id: '1729538090629763424' },
-    { name: 'Cozoon cardboard scratch pad & bed', kind: 'mới', price: '22–28', u28: 1185, u90: 2738, verdict: 'ok', note: '', id: '1732479838815425155' },
-    { name: 'PETITRIUN wooden scratcher lounge', kind: 'mới', price: '19–23', u28: 1112, u90: 3306, verdict: 'ok', note: '', id: '1732572136298353265' },
-    { name: 'CheerPals foldable window perch', kind: 'mới', price: '28–32', u28: 1046, u90: 2121, verdict: 'ok', note: '', id: '1732134318504841892' },
-    { name: 'Sweetcrispy 54in scratcher shelf', kind: 'mới', price: '28–67', u28: 965, u90: 3891, verdict: 'ok', note: 'Hạng 16', id: '1730789164546953954' },
-    { name: 'HOOMIC 73in corner cat tree', kind: 'mới', price: '85', u28: 742, u90: 2096, verdict: 'ok', note: 'GMV28 $61k (Muse N11)', id: '1732165713619685617' },
-  ],
-  unverified: ['Muse N8 Esmlada 5-piece và N10 HAPAW fountain chưa tra FastMoss.', 'AliExpress (link, giá nhập) và margin chưa làm (P2).', '"Chung chó-mèo" xác định theo tiêu đề (Suy luận).'],
-}
-
-const AN: Store = {
-  id: 'aquanest', label: 'AquaNest', sub: 'Phụ kiện bể cá', oldFile: 'SAN-PHAM-AQUANEST.html',
-  topTitle: 'Top 15 phụ kiện bể cá (đơn 28 ngày)',
-  top: [
-    r('hygger Bio-Clarifier', '16–30', 866, 2361, 13590, 39739, 'hygger', '1732020645685465873'),
-    r('hygger 5-in-1 gravel cleaner kit', '33', 780, 2458, 26396, 103057, 'hygger', '1729637025350521617'),
-    r('hygger hang-on-back filter 5–40 gal', '43–50', 647, 1523, 27691, 67836, 'hygger', '1732440615537382161'),
-    r('HYGGER 3-in-1 vacuum cleaner', '19', 473, 1520, 8947, 37210, 'Hygger Aqua Store', '1731204016319729681'),
-    r('Marimo moss ball ecosystem', '14', 408, 682, 5794, 10071, 'Projoy', '1731450089375437758'),
-    r('hygger siphon + coral feeder kit', '16', 321, 805, 5323, 18828, 'hygger', '1729448749425136401'),
-    r('Water purification tablets 80g', '15–32', 315, 604, 4650, 9226, 'YUDD Lit', '1732382777806525279'),
-    r('Natural driftwood decor', '16–32', 292, 844, 4770, 15680, 'AquaBunny', '1731069168150418075'),
-    r('hygger clip-on LED 14W', '28–33', 281, 1171, 8137, 37132, 'hygger', '1729451585875776273'),
-    r('AQQA magnetic glass scraper', '13–20', 271, 695, 3420, 9853, 'AQQA Aquarium Store', '1729562925178655353'),
-    r('HYGGER aquascaping tool kit', '17', 233, 604, 3919, 11781, 'Hygger Aqua Store', '1731416627477909521'),
-    r('Floating feeding ring', '11', 223, 581, 2446, 6383, 'FingerPet Shop', '1732413518412747484'),
-    r('Craftsboys acrylic plant holder 4pcs', '8', 222, 596, 1816, 5221, 'Craftsboys Aqua', '1732043721950401527'),
-    r('hygger 3-in-1 circulation filter', '26', 214, 678, 5414, 19326, 'hygger', '1729445006647333649'),
-    r('AquaMiracle submersible filter', '15–26', 202, 754, 3192, 13417, 'AquaMiracle', '1729482484011733788'),
-  ],
-  assess: [
-    'Ngách nhỏ hơn hai store kia: SP số 1 chỉ 866 đơn/28 ngày, GMV 28 ngày cao nhất ≈ $27,7k (HOB filter).',
-    'hygger chiếm 7/15 (thương hiệu thống trị); giá thấp $8–50, không SP nào >$50.',
-    'Không có nắp bể (lid) hay jump guard trong top 15: tìm theo tên cho SP cũ ra 0 kết quả (Lifewithpets lid: 0 đơn). Cả 3 SP cũ chưa có số FastMoss.',
-    'Gợi ý: chuyển sang nhóm vệ sinh/xử lý nước/lọc (Bio-Clarifier, gravel cleaner, vacuum, siphon) thay vì nắp bể; cần xem cạnh tranh với hygger.',
-  ],
-  picks: [
-    { name: 'AN-01 Custom PC lid Red Sea Max (ClearView)', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'bad', note: 'Tìm tên "ClearView aquarium lid": 0 kết quả' },
-    { name: 'AN-02 TopLids Screen Top Lid Cube 20', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'bad', note: 'Chưa tra riêng; cả nhóm nắp bể gần như 0 đơn' },
-    { name: 'AN-04 DIY Mesh Jump Guard Kit', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'bad', note: 'Tìm tên: 0 kết quả' },
-    { name: 'hygger Bio-Clarifier', kind: 'mới', price: '16–30', u28: 866, u90: 2361, verdict: 'ok', note: 'Tiêu hao, mua lặp lại', id: '1732020645685465873' },
-    { name: 'hygger 5-in-1 gravel cleaner kit', kind: 'mới', price: '33', u28: 780, u90: 2458, verdict: 'ok', note: 'GMV90 $103k', id: '1729637025350521617' },
-    { name: 'hygger hang-on-back filter', kind: 'mới', price: '43–50', u28: 647, u90: 1523, verdict: 'ok', note: 'GMV28 $27.7k, giá cao nhất nhóm', id: '1732440615537382161' },
-    { name: 'HYGGER 3-in-1 vacuum cleaner', kind: 'mới', price: '19', u28: 473, u90: 1520, verdict: 'ok', note: '', id: '1731204016319729681' },
-    { name: 'Marimo moss ball ecosystem', kind: 'mới', price: '14', u28: 408, u90: 682, verdict: 'warn', note: 'Trang trí; đơn90 ít', id: '1731450089375437758' },
-    { name: 'hygger siphon + coral feeder kit', kind: 'mới', price: '16', u28: 321, u90: 805, verdict: 'ok', note: '', id: '1729448749425136401' },
-    { name: 'Natural driftwood decor', kind: 'mới', price: '16–32', u28: 292, u90: 844, verdict: 'warn', note: 'Trang trí', id: '1731069168150418075' },
-    { name: 'hygger clip-on LED 14W', kind: 'mới', price: '28–33', u28: 281, u90: 1171, verdict: 'ok', note: '', id: '1729451585875776273' },
-    { name: 'AQQA magnetic glass scraper', kind: 'mới', price: '13–20', u28: 271, u90: 695, verdict: 'ok', note: '', id: '1729562925178655353' },
-    { name: 'HYGGER aquascaping tool kit', kind: 'mới', price: '17', u28: 233, u90: 604, verdict: 'ok', note: '', id: '1731416627477909521' },
-  ],
-  unverified: ['AN-02 TopLids chưa tra riêng; AN-12 "máy sục khí AQQA" không có trong top 20 (Chưa xác minh).', 'AliExpress và margin chưa làm (P3).', 'Nhu cầu nắp bể ở kênh khác (Shopify, Amazon) Chưa xác minh.'],
-}
-
-const HB_ALT: Row[] = [
-  r('TEWIKY (Kris) 14K gold plated necklace', '18', 19973, 42813, 359314, 777828, 'Tewiky', '1732446702632473355'),
-  r('Tewiky tennis necklace CZ', '11–12', 11944, 19341, 352755, 531429, 'Tewiky US', '1732460009203733141'),
-  r('TEWIKY gold tennis necklace 2mm', '11–30', 11074, 14782, 122451, 168265, 'Tewiky US', '1732643214822773397'),
-  r('Tewiky tennis necklace 14K', '15', 8305, 24196, 118563, 353813, 'Tewiky US', '1731273465953751701'),
-  r('Tewiky Necklace EG-26', '30', 7539, 23938, 226094, 716636, 'Tewiky US', '1732496157964145301'),
-  r('Pancert floral CZ choker', '14', 6105, 10603, 85470, 157718, 'pancert', '1731745536842436667'),
-  r('HappyNest snake chain choker', '10', 5165, 5165, 55798, 55799, 'HappyNest Mart', '1732793366548419219'),
-  r('SR Pearl real pearl random pull', '37', 4677, 8074, 173002, 309528, 'SR Pearl Jewelry', '1732473445049406117'),
-  r('Tewiky (K) necklace 14K', '18', 4583, 12410, 82448, 206962, 'Tewiky', '1732411927147221771'),
-  r('Tewiky Cuban link chain', '12–14', 3804, 9980, 47108, 131538, 'Tewiky', '1731574210997490443'),
-  r('LOYALOVE 925 initial pendant A-Z', '12', 3676, 9357, 44112, 130410, 'Loyalove.', '1732416655625916562', 'cá nhân hóa'),
-  r('Tewiky 14K gold cross necklace', '10', 3196, 7995, 28258, 76589, 'Tewiky US', '1731475659970941589'),
-  r('Hermah men curb chain', '11–24', 2991, 4536, 30427, 49798, 'Hermah store', '1729436777327203318'),
-  r('TEWIKY (Au) 14K gold plated', '18–50', 2982, 10027, 53646, 180386, 'Tewiky', '1732465551103070987'),
-  r('Tewiky crown cross necklace', '10–12', 2863, 6291, 28012, 66168, 'Tewiky', '1729460580021605131'),
-]
-const HB: Store = {
-  id: 'heartbond', label: 'HeartBond', sub: 'Trang sức quà tặng cá nhân hóa', oldFile: 'SAN-PHAM-HEARTBOND.html',
-  topTitle: 'Top 15 dây chuyền cá nhân hóa (tên / chữ cái / mẹ-con)',
-  top: [
-    r('LOYALOVE 925 silver initial necklace', '12', 3676, 9357, 44112, 130410, 'Loyalove.', '1732416655625916562'),
-    r('Turandoss golden heart initial necklace', '14–16', 2689, 10969, 40242, 185607, 'Turandoss-Jewelry', '1731158885662232626'),
-    r('AS099 multi-name bead bracelet (vòng tay)', '14–31', 2502, 3470, 33777, 48281, 'Alicia Sonrisas', '1731219705737024378', 'vòng tay'),
-    r('GANIA personalized name letter necklace', '12', 2473, 6336, 30732, 86969, 'GANIA', '1730523418556338421'),
-    r('AS025 mom jewelry kids names necklace', '15–28', 2167, 8054, 32494, 156204, 'Alicia Sonrisas', '1729720631321072506'),
-    r('AS063 love double-layer name necklace', '17', 2165, 5946, 36972, 124596, 'Alicia Sonrisas', '1730914364610286458'),
-    r('GGIRL 18K heart-shaped name necklace', '16', 2063, 2413, 33008, 37947, 'GGIRL Custom', '1732614604808885083', 'ra mắt 05/09'),
-    r('Seasons Jewel 14K shell letter A-Z', '7', 2021, 2367, 13338, 15620, 'Seasons Jewel', '1732502204691157282'),
-    r('DFN western initial necklace', '25', 1815, 1919, 46561, 49798, 'DFN INC', '1732727954143220623', 'ra mắt 08/10'),
-    r('AS520 multiple names custom necklace', '15–31', 1349, 5777, 19859, 95415, 'Alicia Sonrisas', '1730675643784926074'),
-    r('Treasure Bazaar1 personalized initial gold', '40', 1234, 1279, 49236, 51032, 'Treasure Bazaar1', '1732779775401103910'),
-    r('Tomorrow Jewellery custom name necklace', '59', 1003, 1353, 59177, 80467, 'Tomorrow Jewellery', '1732404617082802339', 'GMV28 cao nhất nhóm'),
-    r('Seasons Jewel A-Z letter pendant', '7–8', 884, 946, 6188, 6620, 'Seasons Jewel', '1732603535960805666'),
-    r('Happy Homes1 personalized initial necklace', '30', 813, 1432, 32438, 57137, 'Happy Homes1', '1732747346165731365'),
-    r('Turandoss minimalist initial necklace set', '18', 757, 2703, 13540, 50750, 'Turandoss-Jewelry', '1731159655991054386'),
-  ],
-  topAlt: { title: 'Top 15 dây chuyền theo ngành (không riêng cá nhân hóa; bị Tewiky chiếm ~10/15)', rows: HB_ALT },
-  assess: [
-    'Top theo ngành dây chuyền bị một thương hiệu thời trang (Tewiky) chiếm, không phải quà cá nhân hóa. Dùng bảng cá nhân hóa để quyết định.',
-    'Cá nhân hóa bán chạy ở $7–30 (initial/name necklace): nhiều đơn nhưng lợi nhuận tuyệt đối thấp. SP $40–59 (Treasure Bazaar1, Tomorrow) GMV cao dù đơn ít.',
-    'SP cũ: 2 dây chuyền "granddaughter" gần như 0 đơn trên TikTok Shop US. Hug ring mới nổi (101 đơn, ra mắt 19/11) nhưng quá mới để kết luận.',
-    'Hạng bảng cá nhân hóa ghép từ từ khóa + category nên chỉ là Suy luận.',
-  ],
-  picks: [
-    { name: 'HB-A Infinity Love Knot To My Granddaughter', kind: 'cũ', price: '3–25', u28: 0, u90: 0, verdict: 'bad', note: 'Không có SP trùng; gần nhất 0 đơn' },
-    { name: 'HB-B Forever Love To My Granddaughter', kind: 'cũ', price: '6', u28: 41, u90: 85, verdict: 'bad', note: 'Không trùng; gần nhất "Book Necklace" MABEL ROW' },
-    { name: 'HB-C Dad & Daughter Hug Ring', kind: 'cũ', price: '11', u28: 101, u90: 101, verdict: 'warn', note: 'Veyra Jewelry, ra mắt 19/11/2026: quá mới', id: '1732742705486336924' },
-    { name: 'LOYALOVE 925 initial necklace', kind: 'mới', price: '12', u28: 3676, u90: 9357, verdict: 'ok', note: '', id: '1732416655625916562' },
-    { name: 'Turandoss golden heart initial', kind: 'mới', price: '14–16', u28: 2689, u90: 10969, verdict: 'ok', note: 'GMV90 $186k', id: '1731158885662232626' },
-    { name: 'GANIA personalized name necklace', kind: 'mới', price: '12', u28: 2473, u90: 6336, verdict: 'ok', note: '', id: '1730523418556338421' },
-    { name: 'AS025 mom jewelry kids names', kind: 'mới', price: '15–28', u28: 2167, u90: 8054, verdict: 'ok', note: 'Hợp quà mẹ-con', id: '1729720631321072506' },
-    { name: 'AS063 love double-layer name', kind: 'mới', price: '17', u28: 2165, u90: 5946, verdict: 'ok', note: '', id: '1730914364610286458' },
-    { name: 'GGIRL 18K heart name necklace', kind: 'mới', price: '16', u28: 2063, u90: 2413, verdict: 'warn', note: 'Mới (ra mắt 05/09)', id: '1732614604808885083' },
-    { name: 'AS520 multiple names custom', kind: 'mới', price: '15–31', u28: 1349, u90: 5777, verdict: 'ok', note: '', id: '1730675643784926074' },
-    { name: 'Treasure Bazaar1 personalized initial', kind: 'mới', price: '40', u28: 1234, u90: 1279, verdict: 'warn', note: 'Giá cao hơn, GMV28 $49k', id: '1732779775401103910' },
-    { name: 'Tomorrow Jewellery custom name', kind: 'mới', price: '59', u28: 1003, u90: 1353, verdict: 'warn', note: 'GMV28 $59k (Muse HB-D)', id: '1732404617082802339' },
-  ],
-  unverified: ['Muse HB-E…HB-O (trừ HB-D) chưa tra riêng.', 'Nguồn nhập (ShineOn/AliExpress) và margin chưa làm (P4).', 'Hạng bảng cá nhân hóa là Suy luận (ghép từ khóa + category).'],
-}
-const FC: Store = {
-  id: 'gracecanvas', label: 'GraceCanvas', sub: 'Canvas tranh Chúa (Jesus canvas)', oldFile: '', asOf: '29/11/2026',
-  fullPath: '1-dropship/stores/gracecanvas/1-info/market-research-2026-11-29.md',
-  topTitle: 'Top 15 canvas Chúa trên TikTok Shop US (đơn 28 ngày)',
-  top: [
-    r('Jesus & Woman unframed 20x30 (HappyWalls Studio)', '9–47', 220, 551, 2088, 5765, 'HappyWalls Studio', '1732308836731753328', 'lũy kế 1.564 đơn / $16,2k; 14 creator'),
-    r('Mark 9:23 Believe Nothing Is Impossible (đặt riêng)', '85–310', 20, 22, 1760, 1975, 'TailoredCanvases', '1732720461777048237', 'giá cao, 13 đơn trong 7 ngày'),
-    r('Glowing Cross – Night Road', '6–84', 258, 892, 1570, 5982, 'Eternal Faith Art', '1732538522872287594', 'đang tăng: 106 đơn/7 ngày; rating 3,9'),
-    r('Last Supper 3 tấm khung gỗ', '22–67', 29, 29, 837, 838, 'Fiftynine Wall Art', '1732676805440410027', 'mới 13/11 (Black Friday); kho trong nước'),
-    r('Last Supper Jesus & Apostles khung', '6–75', 114, 198, 732, 1282, 'Canvas & Comfort', '1732440932590981459', 'rating 3,4'),
-    r('Jesus Walking on Water khung đen', '10–76', 61, 108, 595, 1060, 'HappyWalls Studio', '1732376380846871408', 'cùng artwork với FC-06'),
-    r('Framed Last Supper watercolor', '9–75', 63, 121, 560, 1078, 'WallArt Hub', '1732525831376769422'),
-    r('Black Christian Girl, Bible verse', '6–137', 79, 128, 472, 768, 'Canvas & Comfort', '1732532993441567059', '6 creator, 16 video'),
-    r("Lord's Prayer framed canvas", '19–62', 15, 15, 283, 283, "Tom's Art Gallery", '1732244952831791775'),
-    r('Glowing Cross (Crush)', '5–65', 57, 81, 282, 427, 'Crush Wall Art', '1732678510757909112', 'mới 22/09'),
-    r('Framed 1-piece Black Last Supper', '9–75', 30, 54, 267, 459, 'WallArt Hub', '1732486651391742350', 'rating 1,5'),
-    r('Glowing Cross – Crown of Thorns', '4–81', 52, 59, 224, 255, 'WallArt Hub', '1732711389104542094', 'mới 31/10'),
-    r('Jesus & Woman made-to-order framed', '10–76', 22, 36, 213, 349, 'HappyWalls Studio', '1732376342574109552'),
-    r('Jesus Hugging Girl', '5–86', 28, 119, 154, 654, 'VibeCraft Design', '1732101061083173586', 'cùng chủ đề FC-09; lũy kế 833 đơn / $6,1k; 19 creator'),
-    r('Jesus Christ minimalist canvas', '6–132', 25, 26, 142, 148, 'Crush Wall Art', '1732737044962579064', 'mới 22/10'),
-  ],
-  topAlt: { title: 'Bán chạy lũy kế nhưng đang tàn (28 ngày rất thấp)', rows: [
-    r('NBHYK Jesus Embracing Woman', '4–71', 19, 75, 76, 393, 'Kwust Decor', '1731264045589958818', 'lũy kế 4.715 đơn / $53,0k; 310 creator, 731 video'),
-    r('Jesus Walking on Water Canvas Poster', '5–65', 24, 91, 115, 532, 'Wall Decor Professor', '1731538569083065242', 'lũy kế 1.572 đơn / $19,3k; 197 creator, 291 video'),
-  ] },
-  assess: [
-    'Ngách nhỏ trên TikTok Shop: top 15 cộng lại ≈ 1.073 đơn và $10,2k GMV trong 28 ngày (≈ $9,5/đơn). Mẫu tìm theo từ khóa, không phải toàn ngách.',
-    'Hai chủ đề từng bán rất chạy (Jesus ôm người phụ nữ, Jesus đi trên mặt nước) đã qua đỉnh: hàng nghìn đơn lũy kế nhưng chỉ còn 19–24 đơn/28 ngày. Hai hero FC-09 và FC-06 trùng đúng hai chủ đề này.',
-    'Đang lên: Glowing Cross và Last Supper (theo mùa lễ). Chủ đề cừu / Good Shepherd và Hand of God gần như 0 đơn trong 28 ngày.',
-    'Giá thực trên TikTok chỉ ≈$4–15 cho bản nhỏ; ladder đến $269 của jesuscanvas.co là web riêng + Meta Ads, không so trực tiếp được.',
-  ],
-  picks: [
-    { name: 'FC-01 Jesus Prays With You II', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: chỉ cùng chủ đề (1005013548545237, 156.119₫)' },
-    { name: 'FC-02 Hand of God', kind: 'cũ', price: '9–46', u28: 0, u90: 2, verdict: 'bad', note: 'Listing Hand of God gần nhất: 0 đơn/28 ngày (lũy kế 13–38). AliExpress đúng artwork: 1005012128013604 (274.837₫ ≈ $10,8, 21 đã bán)' },
-    { name: 'FC-03 Jesus Protecting Lamb from Wolves', kind: 'cũ', price: '—', u28: 0, u90: 0, verdict: 'bad', note: 'Chủ đề cừu: 4 listing, 0 đơn/28 ngày. AliExpress đúng artwork: 1005007534679783 (155.467₫ ≈ $6,1, 11 đã bán)' },
-    { name: 'FC-04 Jesus Saved Me', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: đúng artwork nhưng là biển kim loại 1005013628016240 (170.428₫, 232 đã bán), không phải canvas' },
-    { name: 'FC-05 The Face of Jesus II', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: chỉ cùng chủ đề 1005008522158814 (198.668₫)' },
-    { name: 'FC-06 Jesus Walking on Water I (hero phụ)', kind: 'cũ', price: '10–76', u28: 61, u90: 108, verdict: 'warn', note: 'Chủ đề bán chạy nhưng đã qua đỉnh. AliExpress đúng artwork: 1005008772645031 (≈ $6,8, 111 đã bán)', id: '1732376380846871408' },
-    { name: 'FC-07 Girl Crying with Jesus', kind: 'cũ', price: '9–47', u28: 220, u90: 551, verdict: 'ok', note: 'Số của chủ đề Jesus & Woman (HappyWalls). AliExpress đúng artwork: 1005012538687609 (≈ $8,2)', id: '1732308836731753328' },
-    { name: 'FC-08 Jesus Running after a Lost Lamb', kind: 'cũ', price: '—', u28: 0, u90: 0, verdict: 'bad', note: 'Chủ đề cừu: 0 đơn/28 ngày. AliExpress đúng artwork: 1005006349596301 (≈ $4,5, 4 đã bán)' },
-    { name: 'FC-09 Jesus Hugging a Woman (hero chính)', kind: 'cũ', price: '5–86', u28: 28, u90: 119, verdict: 'warn', note: 'Lũy kế VibeCraft 833 đơn, NBHYK 4.715 đơn nhưng 28 ngày thấp. AliExpress: 1005012128013604 (≈ $10,8, 21 đã bán); mở đúng biến thể trước khi chốt', id: '1732101061083173586' },
-    { name: 'FC-10 Jesus Praying Over Soldier', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'bad', note: 'FastMoss: chưa tra riêng. AliExpress: không có nguồn gần đúng' },
-    { name: 'FC-11 The Risen Christ', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress: biến thể rất gần 1005013474375319 (≈ $6,4, 174 đã bán)' },
-    { name: 'FC-12 Jesus Heals Woman', kind: 'cũ', price: '9–47', u28: 220, u90: 551, verdict: 'ok', note: 'Số của chủ đề Jesus & Woman. AliExpress đúng artwork: 1005013013490227 (≈ $11,4)', id: '1732308836731753328' },
-    { name: 'FC-13 Jesus Carried Me', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'bad', note: 'FastMoss: không tìm thấy listing Footprints. AliExpress: chỉ cùng chủ đề 1005010635664982' },
-    { name: 'FC-14 Love of Christ', kind: 'cũ', price: '—', u28: null, u90: null, verdict: 'warn', note: 'FastMoss: chưa tra riêng. AliExpress đúng artwork: 1005012996249331 (≈ $12,0, canvas không khung)' },
-    { name: 'FC-15 Jesus Found Me', kind: 'cũ', price: '—', u28: 0, u90: 0, verdict: 'bad', note: 'Chủ đề cừu: 0 đơn/28 ngày. AliExpress: 1005013233708104 (≈ $6,9); artwork đúng nằm ở một biến thể' },
-  ],
-  unverified: [
-    'AliExpress: bảng tra sáng 29/11, kiểm lại bằng trình duyệt tích hợp thất bại (trang không tải); giá VND chưa gồm ship, chưa liên hệ NCC.',
-    'FastMoss chưa tra riêng FC-01, 04, 05, 10, 11, 14; các dòng khác dùng số của chủ đề gần nhất (không khớp 1-1 artwork).',
-    'Bản quyền artwork và chính sách ads tôn giáo chưa verify. jesuscanvas.co không có trên TikTok Shop nên không đo được doanh số của đối thủ.',
-    'Chưa có verify độc lập.',
-  ],
-}
-export const STORES: Store[] = [WW, AN, HB, FC]
+/** Danh sách store Market Research: nạp từ Supabase (bảng mr_stores) bởi data/mrRepo.ts, sửa tại chỗ khi nạp xong. */
+export const STORES: Store[] = mr.stores
 
 /* ───────── Tổng quan thị trường (số liệu từ bản KAN-125 cũ, thiết kế lại; nhãn: ok = Đã xác minh, e = Ước tính) ───────── */
-interface Bar { l: string; sub?: string; v: number; txt: string; e?: boolean }
-interface Fc { l: string; from: string; to: string; a: number; b: number; cagr: string }
-interface Ov {
+export interface Bar { l: string; sub?: string; v: number; txt: string; e?: boolean }
+export interface Fc { l: string; from: string; to: string; a: number; b: number; cagr: string }
+export interface Ov {
   lead: string
   kpis: { v: string; l: string; e?: boolean }[]
   sizes: { title: string; bars: Bar[]; note: string }
@@ -241,125 +37,9 @@ interface Ov {
   more: string[]
 }
 
-const OV: Record<StoreId, Ov> = {
-  gracecanvas: {
-    lead: 'Ngách canvas Chúa trên TikTok Shop US nhỏ và theo mùa lễ; hai chủ đề bán chạy nhất (ôm người phụ nữ, đi trên mặt nước) đã qua đỉnh. Đối thủ chính bán ở web riêng nên FastMoss không đo được doanh số của họ.',
-    kpis: [
-      { v: '≈1.073', l: 'đơn/28 ngày của top 15 canvas Chúa' }, { v: '≈$10,2k', l: 'GMV 28 ngày của top 15' }, { v: '≈$9,5', l: 'giá trung bình mỗi đơn' },
-      { v: '+63%', l: 'GMV Home Supplies US T10/2026 so cùng kỳ' }, { v: '$125,6 triệu', l: 'GMV Home Supplies US T10/2026' }, { v: '0', l: 'canvas trong top bán chạy Religious Decorations T10' },
-    ],
-    sizes: { title: 'Đơn bán so với đồ lễ Giáng sinh (FastMoss US)', bars: [
-      { l: 'Hang đá mini (SP #1 Religious Decor, T10)', v: 6972, txt: '6.972' }, { l: 'Thánh giá gỗ bỏ túi (T10)', v: 1786, txt: '1.786' }, { l: 'Top 15 canvas Chúa cộng lại (28 ngày)', v: 1073, txt: '1.073' },
-    ], note: 'Khác kỳ (tháng 10 và 28 ngày gần nhất); chỉ để so cỡ. Danh mục cấp 1 Home Supplies không tách riêng ngách tranh.' },
-    forecast: [],
-    trend: { title: '', bars: [], note: '' },
-    people: { title: '', bars: [] },
-    score: [],
-    avg: '',
-    fitTitle: '',
-    fit: [],
-    orders: { title: 'Đơn 28 ngày theo chủ đề (top 15, FastMoss US, 29/11)', bars: [
-      { l: 'Glowing Cross (3 shop)', v: 367, txt: '367' }, { l: 'Jesus & Woman / Hugging Girl (HappyWalls, VibeCraft)', v: 270, txt: '270' }, { l: 'Last Supper (4 listing)', v: 236, txt: '236' },
-      { l: 'Black Christian Girl', v: 79, txt: '79' }, { l: 'Walking on Water', v: 61, txt: '61' }, { l: 'Jesus Christ minimalist', v: 25, txt: '25' }, { l: 'Mark 9:23 (đặt riêng $85–310)', v: 20, txt: '20' }, { l: "Lord's Prayer", v: 15, txt: '15' },
-    ], note: 'Gộp theo chủ đề từ top 15; không phải tổng ngách (Ước tính).' },
-    reco: ['Hero FC-09 và FC-06 trùng hai chủ đề đã qua đỉnh trên TikTok: giữ vì đối thủ đang chạy ad cho FC-09, nhưng đừng coi doanh số TikTok là bằng chứng nhu cầu.', 'Cân nhắc đưa Glowing Cross / Last Supper vào danh sách xem xét (đang lên, theo mùa lễ).', 'Chủ đề cừu (FC-03, 08, 15) gần 0 đơn trên TikTok: đặt ưu tiên thấp.'],
-    more: ['Nguồn: FastMoss MCP, US, tra 29/11/2026. Số ước tính của FastMoss, không phải số của shop.', 'Danh mục Home Supplies T10/2026: 6,19 triệu đơn; GMV +19,8% so tháng trước, +63,5% so cùng kỳ năm trước.', 'Chưa làm: quy mô thị trường theo hãng nghiên cứu, Google Trends, dự báo CAGR, điểm ngành 8 tiêu chí.', 'Bản đầy đủ: 1-dropship/stores/gracecanvas/1-info/market-research-2026-11-29.md.'],
-  },
-  whiskerwall: {
-    lead: 'Mèo: nhiều hộ nuôi, chi tiêu tăng đều. Đồ chơi nhỏ và giá thấp; cây leo/giường/máng nước hợp khung $50–150 hơn. Kệ leo tường gần như không có cầu.',
-    kpis: [
-      { v: '$1,1–1,2 tỷ', l: 'đồ chơi mèo toàn cầu' }, { v: '≈6%', l: 'CAGR đồ chơi mèo' }, { v: '53 triệu', l: 'hộ nuôi mèo US 2025 (39%)' },
-      { v: '$4,07 tỷ', l: 'nội thất + cào móng toàn cầu' }, { v: '3,0 / 5', l: 'điểm ngành (đồ chơi)', e: true }, { v: '483', l: 'đơn/28 ngày top 5 kệ leo tường' },
-    ],
-    sizes: { title: 'Quy mô theo ngách mèo (tỷ USD, toàn cầu)', bars: [
-      { l: 'Thức ăn mèo', sub: 'Mordor 2025', v: 62.76, txt: '$62,8 tỷ' }, { l: 'Cát vệ sinh', sub: 'Grand View 2025', v: 17.2, txt: '$17,2 tỷ' },
-      { l: 'Nội thất + cào móng', sub: 'MRFR 2025', v: 4.07, txt: '$4,07 tỷ' }, { l: 'Đồ chơi mèo', sub: 'Reanin 2025', v: 1.12, txt: '$1,12 tỷ' }, { l: 'Hộp cát tự động', sub: 'IMARC 2025', v: 0.702, txt: '$0,70 tỷ' },
-    ], note: 'Các hãng định nghĩa khác nhau nên không cộng/so trực tiếp.' },
-    forecast: [
-      { l: 'Nội thất + cào móng (MRFR)', from: '2025', to: '2035', a: 4.07, b: 6.94, cagr: '5,48%' },
-      { l: 'Đồ chơi mèo (market.us)', from: '2024', to: '2034', a: 1.2, b: 2.1, cagr: '5,9%' },
-      { l: 'Đồ chơi mèo (Reanin)', from: '2025', to: '2032', a: 1.12, b: 1.68, cagr: '6,0%' },
-    ],
-    trend: { title: 'Google Trends US, trung bình năm gần nhất (0–100)', bars: [
-      { l: 'cat tree', v: 63, txt: '63 (năm đầu ≈40)', e: true }, { l: 'cat toys', v: 29.2, txt: '29,2', e: true }, { l: 'interactive cat toy', v: 4.9, txt: '4,9', e: true },
-      { l: 'cat wall shelves', v: 4.1, txt: '4,1', e: true }, { l: 'cat climbing shelves', v: 2.3, txt: '2,3', e: true },
-    ], note: 'Cây leo tăng đều, lớn gấp ≈15–25 lần kệ leo tường. Mọi từ khóa lên ở tháng 11–12: cần hàng từ tháng 9–10.' },
-    people: { title: 'Hộ nuôi mèo US (triệu hộ, APPA)', bars: [{ l: '2023', v: 40, txt: '40' }, { l: '2024', v: 49, txt: '49 (37%)' }, { l: '2025', v: 53, txt: '53 (39%)' }] },
-    score: [{ v: 4, name: 'Hoàn hàng' }, { v: 4, name: 'Quy định / an toàn' }, { v: 3, name: 'Quy mô' }, { v: 3, name: 'Tăng trưởng' }, { v: 3, name: 'Mùa vụ', e: true }, { v: 3, name: 'Phụ thuộc quảng cáo', e: true }, { v: 2, name: 'Cạnh tranh' }, { v: 2, name: 'Biên lợi nhuận', e: true }],
-    avg: 'Trung bình 3,0/5 (24/8 tiêu chí). Điểm là đánh giá của tôi, không phải số công bố.',
-    fitTitle: 'Điểm hợp WhiskerWall (1–5)',
-    fit: [
-      { l: 'Cây leo / nội thất / cào móng', v: 4, txt: '4/5' }, { l: 'Máng nước thông minh', v: 4, txt: '4/5' }, { l: 'Hộp cát tự động', v: 3, txt: '3/5' }, { l: 'Đồ chơi', v: 2, txt: '2/5' },
-      { l: 'Kệ leo tường (SP cũ)', v: 2, txt: '2/5' }, { l: 'Chải chuốt', v: 2, txt: '2/5' }, { l: 'Cát / đồ ăn / bổ sung', v: 1, txt: '1/5' },
-    ],
-    orders: { title: 'Đơn 28 ngày, mẫu đầu bảng mỗi ngách (FastMoss US, 25/11)', bars: [
-      { l: 'Đồ chơi (top 5)', v: 30849, txt: '30.849' }, { l: 'Cây leo / nội thất (top 5)', v: 14820, txt: '14.820' }, { l: 'Đồ ăn / treat', v: 10451, txt: '10.451' }, { l: 'Máng nước (4 listing)', v: 10099, txt: '10.099' },
-      { l: 'Hộp cát tự động (3 đầu)', v: 9121, txt: '9.121' }, { l: 'Chải chuốt', v: 4567, txt: '4.567' }, { l: 'Bổ sung', v: 1358, txt: '1.358' }, { l: 'Kệ leo tường (top 5)', v: 483, txt: '483' },
-    ], note: 'Mẫu đầu bảng, không phải tổng ngách (Ước tính).' },
-    reco: ['Đi tiếp cây leo/cat tree $60–100 (cùng khách với kệ, Trends tăng); thử máng nước $55–70.', 'Hộp cát tự động: cầu lớn nhất nhưng hàng điện, giá trên khung, thương hiệu mạnh. Chỉ khi có nguồn đạt chuẩn.', 'Số mới (FastMoss 27/11): scratcher/cây leo thuần mèo là nhóm bán mạnh; kệ/võng treo tường (SP cũ A, B) gần 0 đơn.'],
-    more: ['Hãng thị trường: market.us, Reanin, MRFR, Grand View, Mordor, IMARC, APPA (Đã xác minh); Statista/Euromonitor/GMI không đọc được, không dùng.', 'Chi tiêu thú cưng US 2025 $158 tỷ (+3,7%), dự báo $165 tỷ 2026; supplies+OTC $34,4 tỷ (APPA).', 'Máng ăn tự động: không có số riêng (từ khóa trả về máng nước).', 'Bản đầy đủ: KAN-125/output/SAN-PHAM-WHISKERWALL.html.'],
-  },
-  aquanest: {
-    lead: 'Aquarium tăng đều ≈6,5%/năm nhưng nắp bể không bán trên TikTok Shop. Đồ tiêu hao $14–50 bán chạy, dưới khung $50–150.',
-    kpis: [
-      { v: '$4,0–4,1 tỷ', l: 'aquarium toàn cầu 2025' }, { v: '≈6,4–6,5%', l: 'CAGR aquarium' }, { v: '≈10 triệu', l: 'hộ cá nước ngọt US 2025' },
-      { v: '3,1 / 5', l: 'điểm ngành', e: true }, { v: '3.174', l: 'đơn/28 ngày top 5 phụ kiện ($14–50)' }, { v: '0', l: 'đơn/28 ngày top 5 nắp bể (78 listing)' },
-    ],
-    sizes: { title: 'Quy mô theo phạm vi (tỷ USD, toàn cầu)', bars: [
-      { l: 'Phụ kiện bể cá', sub: 'IMARC 2025', v: 5.1, txt: '$5,1 tỷ' }, { l: 'Lọc bể cá', sub: 'Marketintelo 2025', v: 4.2, txt: '$4,2 tỷ', e: true }, { l: 'Aquarium', sub: 'market.us 2025', v: 4.1, txt: '$4,1 tỷ' },
-      { l: 'Aquarium', sub: 'Fortune 2025', v: 4.0, txt: '$4,0 tỷ' }, { l: 'Mỹ (aquarium)', sub: 'Fortune 2026', v: 1.36, txt: '$1,36 tỷ' }, { l: 'Đèn LED', sub: 'Marketintelo', v: 1.2, txt: '$1,2 tỷ', e: true },
-    ], note: 'Không nguồn nào tách riêng nắp/hood: quy mô ngách nắp = Chưa xác minh.' },
-    forecast: [
-      { l: 'Aquarium (Fortune)', from: '2025', to: '2034', a: 4.0, b: 7.0, cagr: '6,5%' },
-      { l: 'Aquarium (market.us)', from: '2025', to: '2035', a: 4.1, b: 7.7, cagr: '6,4%' },
-      { l: 'Phụ kiện (IMARC)', from: '2025', to: '2034', a: 5.1, b: 7.4, cagr: '3,98%' },
-    ],
-    trend: { title: 'Google Trends US, 12 tháng (0–100)', bars: [{ l: 'reef tank', v: 76, txt: '76', e: true }, { l: 'aquarium lid', v: 17, txt: '17', e: true }, { l: 'aquarium mesh cover', v: 1, txt: '≈1', e: true }], note: 'Chỉ có ảnh chụp 12 tháng (24/11), không có chuỗi 5 năm.' },
-    people: { title: 'Người nuôi cá US (APPA 2025)', bars: [
-      { l: 'Nuôi ≥2 con', v: 77, txt: '77%' }, { l: 'Có đèn · nước mặn', v: 79, txt: '79%' }, { l: 'Có đèn · nước ngọt', v: 70, txt: '70%' }, { l: 'Có bể acrylic', v: 50, txt: '50%' }, { l: 'Mua ở cửa hàng cá', v: 38, txt: '38%' }, { l: 'Mua ở siêu thị thú cưng', v: 30, txt: '30%' },
-    ] },
-    score: [{ v: 4, name: 'Quy mô' }, { v: 4, name: 'Quy định / an toàn', e: true }, { v: 4, name: 'Mùa vụ', e: true }, { v: 3, name: 'Tăng trưởng' }, { v: 3, name: 'Hoàn hàng', e: true }, { v: 3, name: 'Biên lợi nhuận', e: true }, { v: 2, name: 'Phụ thuộc quảng cáo', e: true }, { v: 2, name: 'Cạnh tranh' }],
-    avg: 'Trung bình 3,1/5 (25/8 tiêu chí). Điểm là đánh giá của tôi (Ước tính).',
-    fitTitle: 'Điểm hợp AquaNest (1–5, Ước tính)',
-    fit: [{ l: 'Nắp / lid rimless', v: 3, txt: '3/5' }, { l: 'Lọc / bơm', v: 3, txt: '3/5' }, { l: 'Đèn LED', v: 2, txt: '2/5' }, { l: 'Máy sục khí', v: 1, txt: '1/5' }, { l: 'Trang trí / cây', v: 1, txt: '1/5' }],
-    orders: { title: 'Đơn 28 ngày, SP đầu bảng mỗi ngách (FastMoss US, 27/11)', bars: [
-      { l: 'Chăm sóc nước ($16–30)', v: 866, txt: '866' }, { l: 'Dụng cụ vệ sinh ($33)', v: 780, txt: '780' }, { l: 'Lọc / bơm ($43–50)', v: 647, txt: '647' }, { l: 'Trang trí / cây ($14)', v: 408, txt: '408' }, { l: 'Đèn LED ($28–33)', v: 281, txt: '281' }, { l: 'Bể / nano ($8)', v: 222, txt: '222' }, { l: 'Nắp bể (top 5 / 78)', v: 0, txt: '0' },
-    ], note: 'Một listing đầu bảng mỗi ngách, không phải tổng ngách. Lọc HOB có GMV cao nhất ($27,7k).' },
-    reco: ['Giữ nắp rimless custom ở quy mô thử nhỏ qua search/ads, không trông chờ TikTok organic.', 'Bán kèm đồ tiêu hao + lọc HOB để nâng giỏ; loại đèn, trang trí, bể nano giá thấp.', 'Số mới (FastMoss 27/11): hygger chiếm phần lớn top phụ kiện, giá $14–50.'],
-    more: ['Hộ nuôi cá nước ngọt 11,1 → 10 triệu (2023–24 → 2025, Ước tính); nước mặn ≈2 triệu.', 'Bắc Mỹ ≈37,8% aquarium toàn cầu (Fortune); nước ngọt 70%, bể 31% (market.us).', 'Cạnh tranh nắp: ClearView, TopLids; Amazon $22–33.', 'Bản đầy đủ: KAN-125/output/SAN-PHAM-AQUANEST.html.'],
-  },
-  heartbond: {
-    lead: 'Trang sức quà tặng rất lớn nhưng ngách hug ring / love knot nhỏ và theo mùa. Cá nhân hóa tên / birthstone có cầu thật và là nhóm duy nhất có bằng chứng bán giá ≈$59.',
-    kpis: [
-      { v: '$71,5–76,5 tỷ', l: 'trang sức US 2025–26' }, { v: '$243 tỷ', l: 'trang sức toàn cầu 2025' }, { v: '$33,5 tỷ', l: 'cá nhân hóa toàn cầu 2025' },
-      { v: '39 vs 1–2', l: 'Trends: name necklace vs hug ring / love knot' }, { v: '2,9 / 5', l: 'điểm ngành', e: true }, { v: '1.003', l: 'đơn/28 ngày name necklace $59', e: true },
-    ],
-    sizes: { title: 'Quy mô theo định nghĩa từng nguồn (tỷ USD)', bars: [
-      { l: 'Toàn cầu (GVR)', sub: 'đoạn trích 2025', v: 381.54, txt: '$381,5 tỷ', e: true }, { l: 'Toàn cầu (Fortune BI)', sub: '2025', v: 242.79, txt: '$242,8 tỷ' }, { l: 'US (GVR)', sub: '2025', v: 71.5, txt: '$71,5 tỷ' },
-      { l: 'Cá nhân hóa (Dataintelo)', sub: '2025', v: 33.5, txt: '$33,5 tỷ' }, { l: 'Trang sức thời trang', sub: 'GVR 2024', v: 31.1, txt: '$31,1 tỷ' }, { l: 'Cá nhân hóa (Verified)', sub: 'đoạn trích', v: 3.79, txt: '$3,79 tỷ', e: true },
-    ], note: 'Số cá nhân hóa lệch 10 lần giữa các hãng. Phần quà cá nhân hóa $50–150 không có số mở riêng (Chưa xác minh).' },
-    forecast: [
-      { l: 'Toàn cầu (Fortune BI)', from: '2025', to: '2034', a: 242.79, b: 387.36, cagr: '5,41%' },
-      { l: 'US (GVR)', from: '2026', to: '2033', a: 75.9, b: 108.9, cagr: '5,3%' },
-      { l: 'Cá nhân hóa (Dataintelo)', from: '2025', to: '2034', a: 33.5, b: 54.2, cagr: '5,5%' },
-    ],
-    trend: { title: 'Google Trends US, trung bình năm 5 (0–100); nhãn: tăng so với năm 1', bars: [
-      { l: 'name necklace', v: 46.2, txt: '46,2 (×1,05)' }, { l: 'birthstone necklace', v: 34, txt: '34,0 (×2,0)' }, { l: 'personalized necklace', v: 18.9, txt: '18,9 (×4,4)' }, { l: 'infinity necklace', v: 5.4, txt: '5,4 (×1,5)' },
-      { l: 'hug ring', v: 2.3, txt: '2,3 (×0,77)' }, { l: 'mother daughter necklace', v: 1.6, txt: '1,6 (×0,8)' }, { l: 'love knot necklace', v: 1.2, txt: '1,2' },
-    ], note: 'Đã xác minh (262 điểm tuần/từ khóa). Hai lô Trends có thang riêng, chỉ so cùng lô. Đỉnh mùa: T4–5 và T11–12.' },
-    people: { title: 'Khách hàng và kênh (% )', bars: [
-      { l: 'Nữ · trang sức US (GVR)', v: 72.1, txt: '72,1%' }, { l: 'Nữ · toàn cầu (Fortune BI)', v: 63.7, txt: '63,7%' }, { l: 'Bán tại cửa hàng · US', v: 72.2, txt: '72,2%' }, { l: 'Mặt dây/dây chuyền · cá nhân hóa', v: 34.5, txt: '34,5%' },
-    ] },
-    score: [{ v: 4, name: 'Quy mô' }, { v: 3, name: 'Tăng trưởng' }, { v: 3, name: 'Biên lợi nhuận', e: true }, { v: 3, name: 'Mùa vụ' }, { v: 3, name: 'Hoàn hàng', e: true }, { v: 3, name: 'Quy định / claim', e: true }, { v: 2, name: 'Cạnh tranh', e: true }, { v: 2, name: 'Phụ thuộc quảng cáo', e: true }],
-    avg: 'Trung bình 2,9/5. Điểm là đánh giá của tôi; 4 trong 8 tiêu chí là Ước tính.',
-    fitTitle: 'Điểm hợp HeartBond (1–5, Ước tính)',
-    fit: [{ l: 'Name / personalized (tên, initial)', v: 4, txt: '4/5' }, { l: 'Birthstone / family', v: 4, txt: '4/5' }, { l: 'Mother–daughter', v: 3, txt: '3/5' }, { l: 'Love knot / infinity', v: 2, txt: '2/5' }, { l: 'Hug ring', v: 2, txt: '2/5' }],
-    orders: { title: 'Đơn 28 ngày của listing đầu mỗi ngách (FastMoss US, 27/11)', bars: [
-      { l: 'Celtic knot $15,5 (không phải love knot đúng nghĩa)', v: 1260, txt: '1.260' }, { l: 'Name necklace $59', v: 1003, txt: '1.003', e: true }, { l: 'Birthstone $11–25', v: 30, txt: '30' }, { l: 'Mother–daughter $7,7', v: 29, txt: '29' }, { l: 'Hug ring $12,8', v: 2, txt: '2' },
-    ], note: 'Mỗi ngách chỉ 1 listing đầu theo từ khóa. TikTok: chỉ 15,4% đơn ở giá ≥$40 nhưng 55,6% doanh thu.' },
-    reco: ['Giữ HB-A/HB-B (love knot, forever love) như thử nhỏ qua Meta/site; bổ sung cá nhân hóa tên/birthstone $50–80.', 'Hug ring vermeil $119,99 chỉ thử sau khi có nguồn đúng SKU.', 'Số mới (FastMoss 27/11): cá nhân hóa bán nhiều ở $7–30; $40–59 ít đơn hơn nhưng GMV cao.'],
-    more: ['Nữ chiếm đa số; offline còn ≈72–74% nhưng online tăng 7,4%/năm (US, GVR).', 'Giá DTC HopeRings $60–119,99 (P19); TikTok hug ring/love knot bán $1–20.', 'Larvincy/CherishBond: Chưa xác minh (HTTP 522/429).', 'Bản đầy đủ: KAN-125/output/SAN-PHAM-HEARTBOND.html.'],
-  },
+/** Chờ nạp Market Research từ Supabase; lỗi thì báo rõ, không dùng số cũ. */
+export function MrGate({ g }: { g: { state: string; err: string } }) {
+  return <p className="note">{g.state === 'error' ? `Không đọc được dữ liệu Market Research từ Supabase: ${g.err}` : 'Đang tải dữ liệu Market Research từ Supabase…'}</p>
 }
 
 /* ───────── helpers ───────── */
@@ -368,29 +48,12 @@ const usd = (n: number) => (n < 0 ? '—' : '$' + (n >= 1000 ? (n / 1000).toFixe
 const VERDICT = { ok: ['Giữ / chọn', 'ok'], warn: ['Cân nhắc', 'warn'], bad: ['Yếu', 'lb-q'] } as const
 const fmDetail = (id: string) => `https://www.fastmoss.com/e-commerce/detail/${id}`
 const detailOf = (id: string) => (/^\d+$/.test(id) ? fmDetail(id) : `https://jesuscanvas.co/products/${id}`)
-const FCIMG: Record<string, string> = {
-  'jesus-prays-with-you-ii-canvas': 'https://jesuscanvas.co/cdn/shop/files/67_751aeddb-3e43-47db-a35c-e4f42e0f4e98.jpg?v=1782271741&width=533',
-  'hand-of-god-canvas': 'https://jesuscanvas.co/cdn/shop/files/1_8d2e7ea0-fcb7-4005-a008-66d82f5369f4.jpg?v=1782293645&width=533',
-  'jesus-protecting-lamb-from-wolves-canvas': 'https://jesuscanvas.co/cdn/shop/files/38_43f65a17-37a4-4142-b6e8-1d9ef8743948.jpg?v=1782295068&width=533',
-  'jesus-saved-me-canvas': 'https://jesuscanvas.co/cdn/shop/files/78_843853f6-a0d4-4ff7-a81c-700921da9cd6.jpg?v=1782271775&width=533',
-  'the-face-of-jesus-ii-canvas': 'https://jesuscanvas.co/cdn/shop/files/144_7e7de34c-aa9a-44ca-a44a-aa3da0f1fec5.jpg?v=1782271980&width=533',
-  'jesus-walking-on-water-i-canvas': 'https://jesuscanvas.co/cdn/shop/files/169.jpg?v=1783152923&width=533',
-  'girl-crying-with-jesus-canvas': 'https://jesuscanvas.co/cdn/shop/files/12_1fb3db85-5c59-4779-851d-ff5da8216122.jpg?v=1782293663&width=533',
-  'jesus-running-after-a-lost-lamb-canvas': 'https://jesuscanvas.co/cdn/shop/files/34_f553cf83-adaa-413e-ba31-baf20111e3e7.jpg?v=1782292703&width=533',
-  'jesus-hugging-a-woman-canvas': 'https://jesuscanvas.co/cdn/shop/files/23_2f46ff41-6136-43ae-b05d-e04b82b334fa.jpg?v=1782293673&width=533',
-  'jesus-praying-over-soldier-canvas': 'https://jesuscanvas.co/cdn/shop/files/111_a005a0c3-998f-41cf-ac6f-f17560a198f7.jpg?v=1790423745&width=533',
-  'the-risen-christ-canvas': 'https://jesuscanvas.co/cdn/shop/files/15SetJesusCanvas_b4d569f4-4d84-4965-9519-154de92a2b7a.jpg?v=1782425218&width=533',
-  'jesus-heals-woman-canvas': 'https://jesuscanvas.co/cdn/shop/files/56_1582b3be-15a2-4a42-9ca8-814befddf5bf.jpg?v=1782271721&width=533',
-  'jesus-carried-me-canvas': 'https://jesuscanvas.co/cdn/shop/files/67_dbe0011f-c4c7-4564-96f8-7b86197d3f1d.jpg?v=1782270809&width=533',
-  'love-of-christ-canvas': 'https://jesuscanvas.co/cdn/shop/files/78_84300c11-d733-42a4-8f9e-abe70cacfcf3.jpg?v=1782270833&width=533',
-  'jesus-found-me-canvas': 'https://jesuscanvas.co/cdn/shop/files/45_5dacc042-9a95-4dbc-a7fb-cef59edd3f4e.jpg?v=1782271696&width=533'
-}
-const imgOf = (id: string) => (COVERS[id] ? `https://s.500fd.com/tt_product/${COVERS[id]}` : (FCIMG[id] ?? ''))
+const imgOf = (id: string) => mr.covers[id] ?? ''
 
 function Thumb({ id, size = 44 }: { id: string; size?: number }) {
   const [bad, setBad] = useState(false)
   const src = imgOf(id)
-  if (!src || bad) return <span className="sr-img sr-img-none" style={{ width: size, height: size }} title="Chưa có ảnh (hết credit FastMoss)">—</span>
+  if (!src || bad) return <span className="sr-img sr-img-none" style={{ width: size, height: size }} title="Chưa có ảnh bìa trong dữ liệu FastMoss">—</span>
   return <img className="sr-img" style={{ width: size, height: size }} src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} />
 }
 
@@ -413,8 +76,8 @@ function Bars({ title, bars, note }: { title: string; bars: Bar[]; note?: string
 
 const mid = (p: string) => { const n = p.split('–').map(Number).filter((x) => !isNaN(x)); return n.length ? n.reduce((a, b) => a + b, 0) / n.length : NaN }
 function Margins({ s }: { s: Store }) {
-  const rows = s.picks.filter((p) => p.kind === 'mới' && p.id && SOURCING[p.id]?.items.length).map((p) => {
-    const v = SOURCING[p.id as string].items.map((i) => i.vnd / VND_PER_USD).sort((a, b) => a - b)
+  const rows = s.picks.filter((p) => p.kind === 'mới' && p.id && mr.sourcing[p.id]?.items.length).map((p) => {
+    const v = mr.sourcing[p.id as string].items.map((i) => i.vnd / mr.vnd).sort((a, b) => a - b)
     const lo = v[0], hi = v[v.length - 1], md = v[Math.floor((v.length - 1) / 2)], sell = mid(p.price)
     return { p, lo, hi, md, sell, gap: sell - md }
   })
@@ -440,7 +103,7 @@ function Margins({ s }: { s: Store }) {
 }
 
 function Overview({ s }: { s: Store }) {
-  const o = OV[s.id]
+  const o = mr.ov[s.id]
   const [more, setMore] = useState(false)
   const t28 = s.top.reduce((a, x) => a + x.u28, 0)
   const g28 = s.top.reduce((a, x) => a + x.g28, 0)
@@ -603,9 +266,9 @@ function Overview({ s }: { s: Store }) {
 }
 
 /* ───────── Sản phẩm ───────── */
-const usd1 = (v: number) => (v / VND_PER_USD).toFixed(1).replace('.', ',')
+const usd1 = (v: number) => (v / mr.vnd).toFixed(1).replace('.', ',')
 function Sourced({ id }: { id: string }) {
-  const g = SOURCING[id]
+  const g = mr.sourcing[id]
   if (!g) return <span className="note">chưa tìm</span>
   if (!g.items.length) return <span className="note" title={g.note}>không thấy</span>
   const v = g.items.map((i) => i.vnd)
@@ -618,14 +281,54 @@ function Sourced({ id }: { id: string }) {
   )
 }
 
-function ProdTable({ rows, chosen, mx, na }: { rows: Row[]; chosen: Set<string>; mx: number; na?: boolean }) {
+const topRow = (x: Row, set: (r: Row) => void) => ({
+  style: { cursor: 'pointer' }, tabIndex: 0, title: 'Bấm để xem chi tiết FastMoss + video liên quan',
+  onClick: (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('a,button')) set(x) },
+  onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' && e.target === e.currentTarget) set(x) },
+})
+
+/** Chi tiết SP trong bảng top TikTok Shop US: chỉ trường lấy được từ FastMoss MCP + video liên quan. */
+function TopDetail({ x, sk, onClose }: { x: Row; sk: string; onClose: () => void }) {
+  const mine = (mr.fm[sk] ?? []).find((f) => f.pid === x.id)
+  const vids = mine?.vids?.length ? mine.vids : mr.topVids[`${sk}:${x.id}`] ?? []
   return (
+    <Modal title={x.n} onClose={onClose} wide>
+      <div className="stack">
+        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}><Thumb id={x.id} size={120} /><p className="note">Nguồn: FastMoss MCP (TikTok Shop US). Chỉ gồm các trường FastMoss trả về.</p></div>
+        <table className="sr-table"><tbody>
+          <KV k="Tên sản phẩm">{x.n}</KV>
+          <KV k="product_id">{x.id} · <a href={`https://www.fastmoss.com/e-commerce/detail/${x.id}`} target="_blank" rel="noreferrer">FastMoss</a></KV>
+          <KV k="Shop">{x.shop || '—'}</KV>
+          <KV k="Giá bán TikTok Shop">{x.price}</KV>
+          <KV k="Đơn 28 / 90 ngày">{fmt(x.u28)} / {fmt(x.u90)}</KV>
+          <KV k="GMV 28 / 90 ngày">{usd(x.g28)} / {usd(x.g90)}</KV>
+          {x.note ? <KV k="Ghi chú FastMoss">{x.note}</KV> : null}
+          {mine ? <KV k="Tổng cộng (cả đời)">{mine.to !== null ? `${fmt(mine.to)} đơn` : '—'}{mine.tg !== null ? ` · GMV ${usd(mine.tg)}` : ''}{mine.rating !== null ? ` · ★${mine.rating} (${fmt(mine.rev ?? 0)} đánh giá)` : ''}</KV> : null}
+        </tbody></table>
+        <h4 style={{ margin: '4px 0' }}>Video liên quan (top GMV)</h4>
+        {vids.length ? (
+          <div className="sr-tw"><table className="sr-table">
+            <thead><tr><th>#</th><th>Creator</th><th>Caption</th><th>Đơn</th><th>GMV</th><th>Views</th><th>Like</th><th>Giây</th><th>QC</th><th>Ngày</th><th>Link</th></tr></thead>
+            <tbody>{vids.map((y, i) => (
+              <tr key={y.v}><td>{i + 1}</td><td>@{y.h}</td><td className="note">{y.cap}</td><td><b>{fmt(y.u)}</b></td><td>{usd(y.gmv)}</td><td>{fmt(y.plays)}</td><td>{fmt(y.likes)}</td><td>{y.dur}</td><td>{y.ad ? 'có' : 'không'}</td><td>{y.pub}</td><td><a href={`https://www.tiktok.com/@${y.h}/video/${y.v}`} target="_blank" rel="noreferrer">TikTok</a> · <a href={`https://www.fastmoss.com/media-source/video/${y.v}`} target="_blank" rel="noreferrer">FastMoss</a></td></tr>
+            ))}</tbody>
+          </table></div>
+        ) : <p className="note">FastMoss chưa có video bán sản phẩm này (hoặc chưa lấy).</p>}
+      </div>
+    </Modal>
+  )
+}
+
+function ProdTable({ rows, chosen, mx, na, sk }: { rows: Row[]; chosen: Set<string>; mx: number; na?: boolean; sk: string }) {
+  const [det, setDet] = useState<Row | null>(null)
+  return (
+    <>
     <div className="sr-tw">
       <table className="sr-table">
         <thead><tr><th>#</th><th>Ảnh</th><th>Sản phẩm</th><th>Giá bán $</th><th>Giá nhập AliExpress</th><th>Đơn 28 ngày</th><th>Đơn 90 ngày</th><th>GMV 28</th><th>GMV 90</th><th>Shop</th><th>product_id</th><th>Ghi chú</th></tr></thead>
         <tbody>
           {rows.map((x, i) => (
-            <tr key={x.id} className={chosen.has(x.id) ? 'sr-chosen' : ''}>
+            <tr key={x.id} className={chosen.has(x.id) ? 'sr-chosen' : ''} {...topRow(x, setDet)}>
               <td>{i + 1}</td>
               <td><Thumb id={x.id} /></td>
               <td className="sr-pn"><b>{x.n}</b>{chosen.has(x.id) && <span className="badge lb-s">Ứng viên</span>}</td>
@@ -643,18 +346,20 @@ function ProdTable({ rows, chosen, mx, na }: { rows: Row[]; chosen: Set<string>;
         </tbody>
       </table>
     </div>
+    {det && <TopDetail x={det} sk={sk} onClose={() => setDet(null)} />}
+    </>
   )
 }
 
 /** KAN-148/P1: SP hiện tại của store, số FastMoss mới + video liên quan (sắp theo đơn bán 90 ngày giảm dần). "—" = chưa lấy được. */
 function FmNow({ storeId }: { storeId: string }) {
   const [open, setOpen] = useState<string | null>(null)
-  const list = FASTMOSS_NOW[storeId]
+  const list = mr.fm[storeId]
   const v = (x: number | null) => (x === null ? '—' : fmt(x))
-  if (!list) return <div className="stack"><h3>SP hiện tại: FastMoss {FM_ASOF}</h3><p className="note">Store chưa có danh sách sản phẩm nên chưa có dữ liệu FastMoss và video.</p></div>
+  if (!list) return <div className="stack"><h3>SP hiện tại: FastMoss {mr.asof}</h3><p className="note">Store chưa có danh sách sản phẩm nên chưa có dữ liệu FastMoss và video.</p></div>
   return (
     <div className="stack">
-      <h3>SP hiện tại của store: FastMoss {FM_ASOF} + video liên quan</h3>
+      <h3>SP hiện tại của store: FastMoss {mr.asof} + video liên quan</h3>
       <p className="note">FastMoss MCP, US. Ô "—" = chưa lấy được (hết credit hoặc không có listing khớp). Đơn 28/90 ngày mới chỉ có cho một số SP; số trong ngoặc = KAN-135 ngày 27/11 (cửa sổ khác). Video: 10 video đầu của FastMoss (top theo GMV), xếp theo đơn bán 90 ngày giảm dần; chỉ link, không tải.</p>
       <div className="sr-tw">
         <table className="sr-table">
@@ -704,8 +409,8 @@ function Products({ s }: { s: Store }) {
   return (
     <div className="stack">
       <div><h3>{s.topTitle}</h3><p className="note">FastMoss MCP, US, {s.asOf ?? '27/11/2026'}. Đơn/GMV 28 ngày (≈30) và 90 ngày. Hàng tô màu = SP ứng viên đang chọn. Ảnh lấy từ FastMoss; ô "—" = chưa có ảnh (hết credit). Giá nhập AliExpress là giá tham khảo của listing gần giống (không cùng SKU), chưa gồm ship, Chưa xác minh.</p></div>
-      <ProdTable rows={s.top} chosen={chosen} mx={mx} />
-      {extras.length > 0 && (<div className="stack"><h3>Ứng viên ngoài top 15</h3><ProdTable rows={extras} chosen={chosen} mx={mx} /></div>)}
+      <ProdTable rows={s.top} chosen={chosen} mx={mx} sk={s.id} />
+      {extras.length > 0 && (<div className="stack"><h3>Ứng viên ngoài top 15</h3><ProdTable rows={extras} chosen={chosen} mx={mx} sk={s.id} /></div>)}
       <div className="stack">
         <h3>SP cũ đang có ({olds.length}) <span className="note">· tra FastMoss, không có SP trùng khớp</span></h3>
         <div className="sr-tw">
@@ -720,7 +425,7 @@ function Products({ s }: { s: Store }) {
       {s.topAlt && (
         <>
           <button type="button" className="mr-fold" aria-expanded={more} onClick={() => setMore((v) => !v)}><span className="mr-chev" aria-hidden="true">{more ? '▾' : '▸'}</span><b>Xem thêm</b><span className="note">bảng theo ngành (không riêng cá nhân hóa)</span></button>
-          {more && <div className="stack"><h3>{s.topAlt.title}</h3><ProdTable rows={s.topAlt.rows} chosen={chosen} mx={Math.max(...s.topAlt.rows.map((x) => x.u28))} /></div>}
+          {more && <div className="stack"><h3>{s.topAlt.title}</h3><ProdTable rows={s.topAlt.rows} chosen={chosen} mx={Math.max(...s.topAlt.rows.map((x) => x.u28))} sk={s.id} /></div>}
         </>
       )}
       <FmNow storeId={s.id} />
@@ -730,8 +435,10 @@ function Products({ s }: { s: Store }) {
 }
 
 export function StoreResearch({ id }: { id: StoreId }) {
-  const s = STORES.find((x) => x.id === id) ?? STORES[0]
+  const g = useMr()
   const [sub, setSub] = useState<'ov' | 'pr'>('ov')
+  if (g.state !== 'ready') return <MrGate g={g} />
+  const s = STORES.find((x) => x.id === id) ?? STORES[0]
   return (
     <div className="stack">
       <div><h2>{s.label} <span className="note">· {s.sub}</span></h2></div>
@@ -775,18 +482,106 @@ function vidReason(y: FmVid, _i: number, _n: number, _f: VidFilter = 'all'): str
   return `${num(y.u)} đơn / 90 ngày · GMV ${usd(y.gmv)} · ${convOf(y).toFixed(1)} đơn/1.000 view · ${num(y.plays)} view`
 }
 
+
+
+/** Bản public tiếng Anh (bảng product_listings): đúng nội dung sẽ hiện cho khách. */
+function PublicListing({ l }: { l?: Listing }) {
+  if (!l) return <><h4 style={{ margin: '12px 0 4px' }}>B. Bản public (English)</h4><p className="note">Chưa có bản English cho sản phẩm này.</p></>
+  const ul = (a?: string[]) => (a && a.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{a.map((x, i) => <li key={i}>{x}</li>)}</ul> : '—')
+  return (
+    <>
+      <h4 style={{ margin: '12px 0 4px' }}>B. Bản public (English) — final listing <span className="note">· {l.status} · bảng product_listings</span></h4>
+      <table className="sr-table"><tbody>
+        <KV k="Title"><b>{l.title}</b></KV>
+        <KV k="Subtitle">{l.subtitle ?? '—'}</KV>
+        <KV k="Short description">{l.short_description ?? '—'}</KV>
+        <KV k="Description">{l.description ?? '—'}</KV>
+        <KV k="Features">{ul(l.features)}</KV>
+        <KV k="How to use">{ul(l.how_to_use)}</KV>
+        <KV k="Specifications">{l.specs?.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{l.specs.map((c, i) => <li key={i}><b>{c.k}:</b> {c.v}</li>)}</ul> : '—'}</KV>
+        <KV k="Care">{ul(l.care)}</KV>
+        <KV k="Notices">{ul(l.notices)}</KV>
+        <KV k="Images (file · alt · source)">{l.images?.length ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{l.images.map((im) => (
+          <figure key={im.path} style={{ margin: 0, width: 140 }}>
+            <img className="sr-img" style={{ width: 140, height: 140 }} src={/^https?:/.test(im.path) ? im.path : mediaSrc(im.path)} alt={im.alt} loading="lazy" />
+            <figcaption className="note" style={{ wordBreak: 'break-all' }}>{im.role} · {im.file}<br />alt: {im.alt}<br />nguồn: {im.source}</figcaption>
+          </figure>))}</div> : <span className="note">Chưa có ảnh (cần ảnh riêng/được duyệt)</span>}</KV>
+      </tbody></table>
+      {l.source_note ? <p className="note">{l.source_note}</p> : null}
+    </>
+  )
+}
+
+/** Pop-up chi tiết đầy đủ một SP đã chốt: mọi trường của SP + listing FastMoss tương ứng. Mở khi bấm vào một dòng. */
+function KV({ k, children }: { k: string; children: React.ReactNode }) {
+  return <tr><th style={{ width: 190, textAlign: 'left', verticalAlign: 'top' }}>{k}</th><td>{children}</td></tr>
+}
+const lst = (a?: string[]) => (a && a.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{a.map((x, i) => <li key={i}>{x}</li>)}</ul> : '—')
+function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT; onClose: () => void }) {
+  const m = p.margin
+  return (
+    <Modal title={`${p.code}. ${p.name}`} onClose={onClose} wide>
+      <div className="stack">
+        {p.images?.length > 0 && (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {p.images.map((im) => (
+              <figure key={im.path} style={{ margin: 0, width: 120 }}>
+                <img className="sr-img" style={{ width: 120, height: 120 }} src={mediaSrc(im.path)} alt={im.label} loading="lazy" />
+                <figcaption className="note">{im.role}{im.label ? ` · ${im.label}` : ''}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        <h4 style={{ margin: '4px 0' }}>A. Thông tin xem nội bộ (Tiếng Việt)</h4>
+        <table className="sr-table"><tbody>
+          <KV k="ID / mã">{p.id} · {p.code}{p.slug ? ` · ${p.slug}` : ''}</KV>
+          <KV k="Giá bán chốt"><b>{usdS(p.price_sell_usd)}</b></KV>
+          <KV k="Lý do giá">{p.price_rationale ?? '—'}</KV>
+          <KV k="Giá nhập ref">{usdS(p.cost_ref_usd)}{p.cost_note ? <div className="note">{p.cost_note}</div> : null}</KV>
+          <KV k="Biên">US${m?.usd} ({m?.pct}% trên giá nhập){m?.formula ? <div className="note">{m.formula}</div> : null}{m?.labels?.length ? lst(m.labels) : null}</KV>
+          {m?.cpa_scenarios?.length ? <KV k="Kịch bản CPA">{lst(m.cpa_scenarios.map((c) => `${c.label}: CPA $${c.cpa_usd} → lãi sau ads $${c.profit_after_ads_usd}`))}</KV> : null}
+          <KV k="Tóm tắt">{p.summary ?? '—'}</KV>
+          <KV k="Mô tả">{p.description ?? '—'}</KV>
+          <KV k="Khách hàng">{p.audience ?? '—'}</KV>
+          <KV k="Cách dùng">{lst(p.usage)}</KV>
+          <KV k="Claim được dùng">{lst(p.claims_ok)}</KV>
+          <KV k="Claim không dùng">{lst(p.claims_no)}</KV>
+          <KV k="Thông số">{p.specs?.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{p.specs.map((c, i) => <li key={i}><b>{c.k}:</b> {c.v}{c.label ? <span className="note"> ({c.label})</span> : null}</li>)}</ul> : '—'}</KV>
+          <KV k="Nguồn AliExpress">{p.reference ? <>
+            {p.reference.ali_url ? <a href={p.reference.ali_url} target="_blank" rel="noreferrer">{p.reference.ali_url}</a> : '—'}
+            {p.reference.ali_item_id ? <div className="note">Item {p.reference.ali_item_id}</div> : null}
+            {p.reference.seller ? <div className="note">Seller: {p.reference.seller}</div> : null}
+            {p.reference.status ? <div className="note">Trạng thái: {p.reference.status}</div> : null}
+            {p.reference.supplier_price_note ? <div className="note">{p.reference.supplier_price_note}</div> : null}
+          </> : '—'}</KV>
+          <KV k="Rủi ro">{lst(p.risks)}</KV>
+          <KV k="Trạng thái ảnh">{p.image_status ?? '—'}</KV>
+          {p.detail_path ? <KV k="File chi tiết"><code>{p.detail_path}</code></KV> : null}
+          <KV k={`FastMoss ${mr.asof}`}>{x?.pid ? <>
+            {x.ft ?? x.name} · {x.shop ?? '—'} · <a href={detailOf(x.pid)} target="_blank" rel="noreferrer"><code>{x.pid}</code></a>
+            <div className="note">Giá ${x.price ?? '—'} · đơn 28/90 ngày {x.u28 ?? '—'}/{x.u90 ?? '—'} · GMV 90 {x.g90 === null ? '—' : usd(x.g90)} · đơn tổng {x.to ?? '—'} · rating {x.rating ?? '—'} · video/creator {x.lv ?? '—'}/{x.lc ?? '—'} · ra mắt {x.launch ?? '—'}</div>
+          </> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</KV>
+        </tbody></table>
+        <PublicListing l={mr.listings[p.id]} />
+        <div className="rowact"><button className="btn" onClick={onClose}>Đóng</button></div>
+      </div>
+    </Modal>
+  )
+}
+
 /** Bảng mapping (chỉ tham chiếu, không gộp): SP đã chốt của store (ảnh, tên, giá bán chốt) ↔ SP tìm được trên FastMoss (giá thị trường, video related). */
 function StoreMapping({ store }: { store: HubStore }) {
   const [open, setOpen] = useState<string | null>(null)
   const [flt, setFlt] = useState<VidFilter>('all')
-  const fm = FASTMOSS_NOW[store.id] ?? []
+  const [detail, setDetail] = useState<StoreProduct | null>(null)
+  const fm = mr.fm[store.id] ?? []
   const list = store.products ?? []
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
     <div className="stack">
       <div>
         <h3>Sản phẩm đã chốt ↔ FastMoss ({list.length})</h3>
-        <p className="note">Hai nguồn đặt cạnh nhau, không gộp: trái = SP của store (ảnh, tên, giá bán chốt từ products.json); phải = SP tìm được trên FastMoss {FM_ASOF} (giá thị trường đề xuất tham chiếu, video related). Video xếp theo đơn bán 90 ngày giảm dần, cột "Lý do" giải thích vì sao video ở vị trí đó. "—" = chưa lấy được hoặc không có listing khớp.</p>
+        <p className="note">Hai nguồn đặt cạnh nhau, không gộp: trái = SP của store (ảnh, tên, giá bán chốt từ products.json); phải = SP tìm được trên FastMoss {mr.asof} (giá thị trường đề xuất tham chiếu, video related). Video xếp theo đơn bán 90 ngày giảm dần, cột "Lý do" giải thích vì sao video ở vị trí đó. "—" = chưa lấy được hoặc không có listing khớp.</p>
       </div>
       <div className="tabs" role="group" aria-label="Lọc video highlight">
         <span className="note">Lọc video highlight:</span>
@@ -806,7 +601,7 @@ function StoreMapping({ store }: { store: HubStore }) {
               const shown = x ? pickVids(x.vids, flt) : []
               const isOpen = flt !== 'all' ? shown.length > 0 : open === p.id
               return [
-                <tr key={p.id}>
+                <tr key={p.id} style={{ cursor: 'pointer' }} tabIndex={0} title="Bấm để xem đầy đủ thông tin sản phẩm" onClick={(e) => { if (!(e.target as HTMLElement).closest('a,button')) setDetail(p) }} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) setDetail(p) }}>
                   <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
                   <td className="sr-pn"><b>{p.code}. {p.name}</b></td>
                   <td><b>{usdS(p.price_sell_usd)}</b></td>
@@ -830,13 +625,15 @@ function StoreMapping({ store }: { store: HubStore }) {
           </tbody>
         </table>
       </div>
+      {detail && <ProductDetail p={detail} x={fm.find((f) => f.id === detail.id)} onClose={() => setDetail(null)} />}
     </div>
   )
 }
 
 /** Top 15 từ Market Research, chỉ các cột cần: ảnh, tên, giá thị trường, đơn bán. */
 function StoreTop15({ s }: { s: Store }) {
-  const mine = new Set((FASTMOSS_NOW[s.id] ?? []).map((x) => x.pid).filter(Boolean) as string[])
+  const mine = new Set((mr.fm[s.id] ?? []).map((x) => x.pid).filter(Boolean) as string[])
+  const [det, setDet] = useState<Row | null>(null)
   return (
     <div className="stack">
       <div><h3>{s.topTitle}</h3><p className="note">Lấy từ Market Research (FastMoss MCP, US, {s.asOf ?? '27/11/2026'}). Dòng có nhãn "Đã chốt" là SP đang nằm trong danh sách của store.</p></div>
@@ -844,7 +641,7 @@ function StoreTop15({ s }: { s: Store }) {
         <table className="sr-table">
           <thead><tr><th>#</th><th>Ảnh</th><th>Sản phẩm</th><th>Giá thị trường $</th><th>Đơn 28 ngày</th><th>Đơn 90 ngày</th></tr></thead>
           <tbody>{s.top.map((x, i) => (
-            <tr key={x.id} className={mine.has(x.id) ? 'sr-chosen' : ''}>
+            <tr key={x.id} className={mine.has(x.id) ? 'sr-chosen' : ''} {...topRow(x, setDet)}>
               <td>{i + 1}</td><td><Thumb id={x.id} /></td>
               <td className="sr-pn"><b>{x.n}</b>{mine.has(x.id) && <span className="badge lb-s">Đã chốt</span>}{x.note && <div className="note">{x.note}</div>}</td>
               <td>{x.price}</td><td><b>{num(x.u28)}</b></td><td>{num(x.u90)}</td>
@@ -852,12 +649,15 @@ function StoreTop15({ s }: { s: Store }) {
           ))}</tbody>
         </table>
       </div>
+      {det && <TopDetail x={det} sk={s.id} onClose={() => setDet(null)} />}
     </div>
   )
 }
 
 /** Dùng ở trang store/<id>: danh sách SP từ Market Research (top 15 + ứng viên + giá nhập AliExpress), cùng dữ liệu với tab Sản phẩm. */
 export function StoreResearchProducts({ store }: { store: HubStore }) {
+  const g = useMr()
+  if (g.state !== 'ready') return <MrGate g={g} />
   const s = STORES.find((x) => x.id === store.id)
   return (
     <div className="stack">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MarketSeen } from './MarketProducts'
-import { StoreResearch, STORES, type StoreId } from './StoreResearch'
+import { StoreResearch, STORES, MrGate, type StoreId } from './StoreResearch'
+import { useMr } from '../data/mrRepo'
 import { Modal } from '../components/Modal'
 import { imageFor, imageUrl } from '../data/industryImages'
 
@@ -231,8 +232,8 @@ const BASE = '#/market-research'
 // Route cũ: /tranh → tab Ngành; /run, /ket-qua, /quy-trinh → tab Sản phẩm đã xem
 const tabOf = (): Tab => {
   const h = window.location.hash
-  const st = STORES.find((x) => h.startsWith(`${BASE}/${x.id}`))
-  if (st) return st.id
+  const st = (['whiskerwall', 'aquanest', 'heartbond', 'gracecanvas'] as const).find((x) => h.startsWith(`${BASE}/${x}`))
+  if (st) return st
   if (h.startsWith(`${BASE}/nganh`) || h.startsWith(`${BASE}/tranh`)) return 'industry'
   if (h.startsWith(`${BASE}/da-xem`) || h.startsWith(`${BASE}/run`) || h.startsWith(`${BASE}/ket-qua`) || h.startsWith(`${BASE}/quy-trinh`)) return 'seen'
   return 'whiskerwall'
@@ -241,12 +242,14 @@ const tabOf = (): Tab => {
 export function MarketResearch() {
   const [tab, setTab] = useState(tabOf)
   const { doc, err } = useDoc()
+  const g = useMr()
   useEffect(() => {
     const on = () => setTab(tabOf())
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
   const go = (t: Tab) => { window.location.hash = t === 'seen' ? `${BASE}/da-xem` : t === 'industry' ? `${BASE}/nganh` : `${BASE}/${t}` }
+  if (g.state !== 'ready') return <MrGate g={g} />
   return (
     <div className="stack">
       <div className="db-top">
