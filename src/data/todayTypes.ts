@@ -29,5 +29,5 @@ export interface TodayDay {
   overview?: { note?: string; todayPlan: TodayItem[]; activeSnapshot: TodayItem[]; catchup: TodayItem[]; weekly: TodayItem[]; recentlyDone: TodayItem[] }
 }
 
-export interface TimelineTask { key: string; s: string; kw: string; prio?: boolean; state: 'doing' | 'waiting' | 'blocked' | 'todo' | 'parked'; done?: string[]; remaining: string[]; next?: string; due?: string; note?: string }
+export interface TimelineTask { key: string; s: string; kw: string; st?: string; prio?: boolean; state: 'doing' | 'waiting' | 'blocked' | 'todo' | 'parked'; done?: string[]; remaining: string[]; next?: string; due?: string; note?: string }
 export interface TodayTimeline { note?: string; tasks: TimelineTask[]; recentlyDone: { key: string; s: string; kw?: string; date: string }[] }

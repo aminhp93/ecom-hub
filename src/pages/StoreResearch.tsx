@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { COVERS } from './storeCovers'
 import { SOURCING, VND_PER_USD } from './storeSourcing'
+import { FASTMOSS_NOW, FM_ASOF } from './storeFastmoss'
+import type { FmVid } from './storeFastmoss'
+import type { Store as HubStore } from '../data/types'
 
 /**
  * Tab theo store của Market Research (KAN-135/P1, Amin 28/11/2026): mỗi store = tổng quan thị trường + đánh giá + SP đang chọn.
@@ -643,6 +646,54 @@ function ProdTable({ rows, chosen, mx, na }: { rows: Row[]; chosen: Set<string>;
   )
 }
 
+/** KAN-148/P1: SP hiện tại của store, số FastMoss mới + video liên quan (sắp theo đơn bán 90 ngày giảm dần). "—" = chưa lấy được. */
+function FmNow({ storeId }: { storeId: string }) {
+  const [open, setOpen] = useState<string | null>(null)
+  const list = FASTMOSS_NOW[storeId]
+  const v = (x: number | null) => (x === null ? '—' : fmt(x))
+  if (!list) return <div className="stack"><h3>SP hiện tại: FastMoss {FM_ASOF}</h3><p className="note">Store chưa có danh sách sản phẩm nên chưa có dữ liệu FastMoss và video.</p></div>
+  return (
+    <div className="stack">
+      <h3>SP hiện tại của store: FastMoss {FM_ASOF} + video liên quan</h3>
+      <p className="note">FastMoss MCP, US. Ô "—" = chưa lấy được (hết credit hoặc không có listing khớp). Đơn 28/90 ngày mới chỉ có cho một số SP; số trong ngoặc = KAN-135 ngày 27/11 (cửa sổ khác). Video: 10 video đầu của FastMoss (top theo GMV), xếp theo đơn bán 90 ngày giảm dần; chỉ link, không tải.</p>
+      <div className="sr-tw">
+        <table className="sr-table">
+          <thead><tr><th>SP</th><th>Giá $</th><th>Đơn 28 (cũ)</th><th>Đơn 90 (cũ)</th><th>GMV 90</th><th>Đơn tổng</th><th>Rating</th><th>Shop</th><th>Video / creator</th><th>Giá nhập ref</th><th>Video</th></tr></thead>
+          <tbody>
+            {list.map((x) => [
+              <tr key={x.id}>
+                <td className="sr-pn"><b>{x.name}</b>{x.pid ? <> <a href={detailOf(x.pid)} target="_blank" rel="noreferrer"><code>{x.pid}</code></a></> : <div className="note">{x.note}</div>}</td>
+                <td>{x.price ?? '—'}</td>
+                <td>{v(x.u28)}{x.o28 !== null && <span className="note"> ({fmt(x.o28)})</span>}</td>
+                <td>{v(x.u90)}{x.o90 !== null && <span className="note"> ({fmt(x.o90)})</span>}</td>
+                <td>{x.g90 === null ? '—' : usd(x.g90)}</td>
+                <td>{v(x.to)}</td>
+                <td>{x.rating === null ? '—' : `${x.rating} (${v(x.rev)})`}</td>
+                <td>{x.shop ?? '—'}</td>
+                <td>{v(x.lv)} / {v(x.lc)}</td>
+                <td>{x.cost === null ? '—' : `$${x.cost}`}</td>
+                <td>{x.vids.length ? <button type="button" className="mr-fold" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}><span className="mr-chev" aria-hidden="true">{open === x.id ? '▾' : '▸'}</span><b>{x.vids.length}</b>{x.vt !== null && x.vt > x.vids.length && <span className="note">/{fmt(x.vt)}</span>}</button> : '—'}</td>
+              </tr>,
+              open === x.id && (
+                <tr key={x.id + '-v'}><td colSpan={11}>
+                  <table className="sr-table">
+                    <thead><tr><th>#</th><th>Creator</th><th>Caption</th><th>Đơn 90 ▼</th><th>GMV 90</th><th>Views</th><th>Like</th><th>Giây</th><th>QC</th><th>Ngày</th><th>Link</th></tr></thead>
+                    <tbody>{x.vids.map((y, i) => (
+                      <tr key={y.v}><td>{i + 1}</td><td>@{y.h}</td><td className="note">{y.cap}</td><td><b>{fmt(y.u)}</b></td><td>{usd(y.gmv)}</td><td>{fmt(y.plays)}</td><td>{fmt(y.likes)}</td><td>{y.dur}</td><td>{y.ad ? 'có' : 'không'}</td><td>{y.pub}</td><td><a href={`https://www.tiktok.com/@${y.h}/video/${y.v}`} target="_blank" rel="noreferrer">TikTok</a> · <a href={`https://www.fastmoss.com/media-source/video/${y.v}`} target="_blank" rel="noreferrer">FastMoss</a></td></tr>
+                    ))}</tbody>
+                  </table>
+                  {x.vt !== null && x.vt > x.vids.length && <p className="note">Còn trang 2+ chưa lấy (tổng {fmt(x.vt)} video).</p>}
+                </td></tr>
+              ),
+            ])}
+          </tbody>
+        </table>
+      </div>
+      <p className="note">Nguồn: <code>0-dashboard/task-hub/KAN-148/output/</code> (BANG-SAN-PHAM-FASTMOSS, VIDEO-RELATED, VERIFY-DU-LIEU-HIEN-TAI).</p>
+    </div>
+  )
+}
+
 function Products({ s }: { s: Store }) {
   const [more, setMore] = useState(false)
   const chosen = new Set(s.picks.filter((p) => p.kind === 'mới' && p.id).map((p) => p.id as string))
@@ -672,6 +723,7 @@ function Products({ s }: { s: Store }) {
           {more && <div className="stack"><h3>{s.topAlt.title}</h3><ProdTable rows={s.topAlt.rows} chosen={chosen} mx={Math.max(...s.topAlt.rows.map((x) => x.u28))} /></div>}
         </>
       )}
+      <FmNow storeId={s.id} />
       <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>
     </div>
   )
@@ -692,9 +744,125 @@ export function StoreResearch({ id }: { id: StoreId }) {
   )
 }
 
+const num = (x: number) => x.toLocaleString('en-US')
+const mediaSrc = (path: string) => (path.startsWith('http') ? path : `/media/${path}`)
+const usdS = (n: number) => `$${n.toFixed(2).replace(/\.00$/, '')}`
+function priceCmp(sell: number, price: string | null): { text: string; tone: string } | null {
+  if (!price) return null
+  const n = price.split('–').map(Number).filter((x) => !Number.isNaN(x))
+  if (!n.length) return null
+  const lo = Math.min(...n), hi = Math.max(...n)
+  if (sell < lo) return { text: `thấp hơn thị trường (${Math.round((100 * (lo - sell)) / lo)}%)`, tone: 'warn' }
+  if (sell > hi) return { text: `cao hơn thị trường (+${Math.round((100 * (sell - hi)) / hi)}%)`, tone: 'warn' }
+  return { text: 'trong khung giá thị trường', tone: 'ok' }
+}
+/** Lý do video được liệt kê ở vị trí đó: video đã xếp theo đơn bán 90 ngày giảm dần, nên thứ tự = mức ưu tiên làm ref. */
+type VidFilter = 'all' | 'orders' | 'conv' | 'views'
+const FILTERS: Array<[VidFilter, string]> = [
+  ['all', 'Tất cả (10 video đầu)'],
+  ['orders', 'Top 3 nhiều đơn nhất'],
+  ['conv', 'Top 3 đơn / 1.000 view cao nhất'],
+  ['views', 'Top 3 nhiều view nhất'],
+]
+const convOf = (y: FmVid) => (y.plays > 0 ? (y.u / y.plays) * 1000 : 0)
+/** Lọc video của một sản phẩm: mỗi kiểu lấy tối đa 3 video đứng đầu theo tiêu chí; 'all' giữ nguyên thứ tự (đơn bán giảm dần). */
+function pickVids(v: FmVid[], f: VidFilter): FmVid[] {
+  if (f === 'all') return v
+  const key = f === 'orders' ? (y: FmVid) => y.u : f === 'conv' ? convOf : (y: FmVid) => y.plays
+  return v.slice().sort((a, b) => key(b) - key(a) || b.u - a.u).slice(0, 3)
+}
+function vidReason(y: FmVid, _i: number, _n: number, _f: VidFilter = 'all'): string {
+  return `${num(y.u)} đơn / 90 ngày · GMV ${usd(y.gmv)} · ${convOf(y).toFixed(1)} đơn/1.000 view · ${num(y.plays)} view`
+}
+
+/** Bảng mapping (chỉ tham chiếu, không gộp): SP đã chốt của store (ảnh, tên, giá bán chốt) ↔ SP tìm được trên FastMoss (giá thị trường, video related). */
+function StoreMapping({ store }: { store: HubStore }) {
+  const [open, setOpen] = useState<string | null>(null)
+  const [flt, setFlt] = useState<VidFilter>('all')
+  const fm = FASTMOSS_NOW[store.id] ?? []
+  const list = store.products ?? []
+  if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
+  return (
+    <div className="stack">
+      <div>
+        <h3>Sản phẩm đã chốt ↔ FastMoss ({list.length})</h3>
+        <p className="note">Hai nguồn đặt cạnh nhau, không gộp: trái = SP của store (ảnh, tên, giá bán chốt từ products.json); phải = SP tìm được trên FastMoss {FM_ASOF} (giá thị trường đề xuất tham chiếu, video related). Video xếp theo đơn bán 90 ngày giảm dần, cột "Lý do" giải thích vì sao video ở vị trí đó. "—" = chưa lấy được hoặc không có listing khớp.</p>
+      </div>
+      <div className="tabs" role="group" aria-label="Lọc video highlight">
+        <span className="note">Lọc video highlight:</span>
+        {FILTERS.map(([k, label]) => (
+          <button key={k} type="button" className={`tab${flt === k ? ' active' : ''}`} aria-pressed={flt === k} onClick={() => setFlt(k)}>{label}</button>
+        ))}
+      </div>
+      {flt !== 'all' && <p className="note">Đang lọc: mỗi sản phẩm chỉ hiện tối đa 3 video đứng đầu theo tiêu chí đã chọn (trong 10 video lấy được), danh sách tự mở cho tất cả sản phẩm. Chọn "Tất cả" để quay lại xem từng sản phẩm.</p>}
+      <div className="sr-tw">
+        <table className="sr-table">
+          <thead><tr><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th><th>Giá FastMoss (đề xuất tham chiếu)</th><th>Listing FastMoss tương ứng</th><th>Video related</th></tr></thead>
+          <tbody>
+            {list.map((p) => {
+              const x = fm.find((f) => f.id === p.id)
+              const im = p.images.find((i) => i.role === 'main') ?? p.images[0]
+              const cmp = x ? priceCmp(p.price_sell_usd, x.price) : null
+              const shown = x ? pickVids(x.vids, flt) : []
+              const isOpen = flt !== 'all' ? shown.length > 0 : open === p.id
+              return [
+                <tr key={p.id}>
+                  <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
+                  <td className="sr-pn"><b>{p.code}. {p.name}</b></td>
+                  <td><b>{usdS(p.price_sell_usd)}</b></td>
+                  <td>{x?.price ? <>${x.price}{cmp && <div><span className={`badge ${cmp.tone === 'ok' ? 'ok' : 'warn'}`}>{cmp.text}</span></div>}</> : '—'}</td>
+                  <td className="sr-pn">{x?.pid ? <><span>{x.ft}</span><div className="note">{x.shop} · <a href={detailOf(x.pid)} target="_blank" rel="noreferrer"><code>{x.pid}</code></a></div></> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</td>
+                  <td>{x && x.vids.length ? <button type="button" className="mr-fold" aria-expanded={isOpen} onClick={() => flt === 'all' && setOpen(open === p.id ? null : p.id)}><span className="mr-chev" aria-hidden="true">{isOpen ? '▾' : '▸'}</span><b>{shown.length}</b>{x.vt !== null && x.vt > x.vids.length && <span className="note">/{num(x.vt)}</span>}</button> : '—'}</td>
+                </tr>,
+                isOpen && x && (
+                  <tr key={p.id + '-v'}><td colSpan={6}>
+                    <table className="sr-table">
+                      <thead><tr><th>#</th><th>Creator</th><th>Caption</th><th>Lý do video ở vị trí này</th><th>Link</th></tr></thead>
+                      <tbody>{shown.map((y, i) => (
+                        <tr key={y.v}><td>{i + 1}</td><td>@{y.h}</td><td className="note">{y.cap}</td><td>{vidReason(y, i, shown.length, flt)}</td><td><a href={`https://www.tiktok.com/@${y.h}/video/${y.v}`} target="_blank" rel="noreferrer">TikTok</a> · <a href={`https://www.fastmoss.com/media-source/video/${y.v}`} target="_blank" rel="noreferrer">FastMoss</a></td></tr>
+                      ))}</tbody>
+                    </table>
+                    {x.vt !== null && x.vt > x.vids.length && <p className="note">Còn trang 2+ chưa lấy (tổng {num(x.vt)} video).</p>}
+                  </td></tr>
+                ),
+              ]
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+/** Top 15 từ Market Research, chỉ các cột cần: ảnh, tên, giá thị trường, đơn bán. */
+function StoreTop15({ s }: { s: Store }) {
+  const mine = new Set((FASTMOSS_NOW[s.id] ?? []).map((x) => x.pid).filter(Boolean) as string[])
+  return (
+    <div className="stack">
+      <div><h3>{s.topTitle}</h3><p className="note">Lấy từ Market Research (FastMoss MCP, US, {s.asOf ?? '27/11/2026'}). Dòng có nhãn "Đã chốt" là SP đang nằm trong danh sách của store.</p></div>
+      <div className="sr-tw">
+        <table className="sr-table">
+          <thead><tr><th>#</th><th>Ảnh</th><th>Sản phẩm</th><th>Giá thị trường $</th><th>Đơn 28 ngày</th><th>Đơn 90 ngày</th></tr></thead>
+          <tbody>{s.top.map((x, i) => (
+            <tr key={x.id} className={mine.has(x.id) ? 'sr-chosen' : ''}>
+              <td>{i + 1}</td><td><Thumb id={x.id} /></td>
+              <td className="sr-pn"><b>{x.n}</b>{mine.has(x.id) && <span className="badge lb-s">Đã chốt</span>}{x.note && <div className="note">{x.note}</div>}</td>
+              <td>{x.price}</td><td><b>{num(x.u28)}</b></td><td>{num(x.u90)}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
 /** Dùng ở trang store/<id>: danh sách SP từ Market Research (top 15 + ứng viên + giá nhập AliExpress), cùng dữ liệu với tab Sản phẩm. */
-export function StoreResearchProducts({ storeId }: { storeId: string }) {
-  const s = STORES.find((x) => x.id === storeId)
-  if (!s) return <p className="note">Store này chưa có danh sách sản phẩm từ Market Research.</p>
-  return <Products s={s} />
+export function StoreResearchProducts({ store }: { store: HubStore }) {
+  const s = STORES.find((x) => x.id === store.id)
+  return (
+    <div className="stack">
+      <StoreMapping store={store} />
+      {s ? <StoreTop15 s={s} /> : <p className="note">Store này chưa có top 15 từ Market Research.</p>}
+    </div>
+  )
 }

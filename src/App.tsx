@@ -7,6 +7,7 @@ import { Dashboard } from './pages/Dashboard'
 import { TikTok } from './pages/TikTok'
 import { Docs, DOC_PAGES, docSlug } from './pages/Docs'
 import { Today } from './pages/Today'
+import { Tasks } from './pages/Tasks'
 import { FocusDock } from './focusTimer'
 import { WorklogPanel, SessionDock, useWorklogRoute, useWorklogSection } from './components/WorklogPanel'
 import { effectiveHash } from './worklogNav'
@@ -24,6 +25,8 @@ legacyProducts()
 
 const isToday = (): boolean => effectiveHash() === '#/today' || effectiveHash().startsWith('#/today/')
 
+const isTasks = (): boolean => effectiveHash() === '#/tasks' || effectiveHash().startsWith('#/tasks/')
+
 const isDash = (): boolean => effectiveHash() === '#/dashboard'
 
 const isTiktok = (): boolean => effectiveHash() === '#/tiktok'
@@ -37,12 +40,14 @@ const ICON = {
   today: 'M8 2v2M8 12v2M2 8h2M12 8h2M4 4l1.2 1.2M10.8 10.8L12 12M12 4l-1.2 1.2M5.2 10.8L4 12M8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
   dash: 'M2 2h5v6H2zM9 2h5v3H9zM9 7h5v7H9zM2 10h5v4H2z',
   tiktok: 'M3 3v10M3 3h8l-2 3 2 3H3',
+  tasks: 'M2 3h3v10H2zM6.5 3h3v6h-3zM11 3h3v8h-3z',
   docs: 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5',
 }
 // Thứ tự menu (KAN-131): Hôm nay, Bảng điều khiển, Dropship (Store, Market Research), TikTok Shop US, Tài liệu. Route giữ nguyên.
 const NAV: (NavItem | { group: string; items: NavItem[] })[] = [
   { href: '#/today', label: 'Hôm nay', icon: ICON.today },
   { href: '#/dashboard', label: 'Bảng điều khiển', icon: ICON.dash },
+  { href: '#/tasks', label: 'Task', icon: ICON.tasks },
   { group: 'Dropship', items: [
     { href: '#/', label: 'Store', icon: ICON.store },
     { href: MR, label: 'Market Research', icon: ICON.mr },
@@ -71,6 +76,7 @@ export default function App() {
   const [products, setProducts] = useState(isProducts)
   const [today, setToday] = useState(isToday)
   const [dash, setDash] = useState(isDash)
+  const [tasksPage, setTasksPage] = useState(isTasks)
   const [tiktok, setTiktok] = useState(isTiktok)
   const [docs, setDocs] = useState(isDocs)
   const [, setTick] = useState(0)
@@ -81,7 +87,7 @@ export default function App() {
   })
 
   useEffect(() => {
-    const on = () => { legacyProducts(); setId(parse()); setProducts(isProducts()); setToday(isToday()); setDash(isDash()); setTiktok(isTiktok()); setDocs(isDocs()); setTick((t) => t + 1) }
+    const on = () => { legacyProducts(); setId(parse()); setProducts(isProducts()); setToday(isToday()); setDash(isDash()); setTasksPage(isTasks()); setTiktok(isTiktok()); setDocs(isDocs()); setTick((t) => t + 1) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -89,7 +95,7 @@ export default function App() {
   const open = (sid: string) => { window.location.hash = `#/store/${encodeURIComponent(sid)}` }
   const back = () => { window.location.hash = '' }
   const store = id ? stores.find((s) => s.id === id) : undefined
-  const current = docs ? '#/docs' : tiktok ? '#/tiktok' : today ? '#/today' : dash ? '#/dashboard' : products ? MR : '#/'
+  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : tiktok ? '#/tiktok' : today ? '#/today' : dash ? '#/dashboard' : products ? MR : '#/'
   const toggle = () => {
     setCollapsed((c) => {
       try { localStorage.setItem('sh-side-collapsed', c ? '0' : '1') } catch { /* không lưu được thì bỏ qua */ }
@@ -137,6 +143,8 @@ export default function App() {
     <div className="wrap">
       {docs ? (
         <Docs />
+      ) : tasksPage ? (
+        <Tasks />
       ) : tiktok ? (
         <TikTok />
       ) : today ? (

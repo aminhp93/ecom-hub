@@ -332,9 +332,81 @@ function jiraSections(desc: Adf | null | undefined) {
   }
   return Object.keys(sec).length ? sec : null
 }
+
+// Task Management đọc từ Jira (Amin 2026-11-29: task dùng Jira, Supabase chỉ backup). CHỈ ĐỌC, token đọc ở server.
+//   GET /jira/all            -> mọi task KAN/GA/GEN (phân trang JQL đến hết): key, summary, status, assignee, issuetype, parent, updated, url
+//   GET /jira/task?key=KAN-1 -> chi tiết: các mục mô tả theo heading, link Drive/ngoài, comment
+const TASK_HEADS: Record<string, string> = {
+  'mục tiêu': 'objective', 'mục tiêu / mô tả': 'objective', 'tình hình': 'status', 'còn mở': 'open', input: 'input', requirement: 'requirement', requirements: 'requirement', 'yêu cầu': 'requirement',
+  progress: 'progress', output: 'output', verify: 'verify', 'kiểm tra': 'verify', worklog: 'worklog', next: 'next', blocker: 'blocker', done: 'done', 'đã xong': 'done',
+}
+function jiraTaskSections(desc: Adf | null | undefined) {
+  const lines: Parameters<typeof adfLines>[1] = []
+  if (desc) adfLines(desc, lines)
+  const sec: Record<string, { head: string; text: string[]; links: { label: string; url: string }[] }> = {}
+  const other: string[] = []
+  let cur = ''
+  for (const l of lines) {
+    if (l.head !== undefined) { cur = TASK_HEADS[l.head.replace(/\s*[(（].*$/, '').trim().toLowerCase()] ?? ''; if (cur) sec[cur] ??= { head: l.head, text: [], links: [] }; else other.push(l.head); continue }
+    if (!cur) { if (l.text.trim()) other.push(l.text.trim()); continue }
+    if (l.text.trim()) sec[cur].text.push(l.text.trim())
+    sec[cur].links.push(...l.links)
+  }
+  return { sections: sec, unparsed: other }
+}
+async function jiraTaskApi(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) {
+  const send = (code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
+  const env = loadEnv('development', import.meta.dirname, '')
+  const site = (env['JIRA_SITE'] ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const email = env['JIRA_EMAIL'] ?? '', token = env['JIRA_API_TOKEN'] ?? ''
+  if (!site || !email || !token) return send(500, { error: 'Thiếu JIRA_SITE, JIRA_EMAIL hoặc JIRA_API_TOKEN trong .env.local' })
+  const headers = { Authorization: 'Basic ' + Buffer.from(`${email}:${token}`).toString('base64'), Accept: 'application/json' }
+  const u = new URL(req.url ?? '', 'http://x')
+  const get = async (url: string) => {
+    for (let i = 0; ; i++) { // 429: chờ theo Retry-After rồi thử lại (tối đa 3 lần)
+      const r = await fetch(url, { headers })
+      if (r.status === 429 && i < 3) { await new Promise((ok) => setTimeout(ok, (Number(r.headers.get('retry-after')) || 2) * 1000)); continue }
+      return { ok: r.ok, status: r.status, json: (await r.json().catch(() => ({}))) as any }
+    }
+  }
+  const plain = (x: Adf): string => (x.text ?? '') + (x.content ?? []).map(plain).join('')
+  const slim = (i: any) => ({ key: i.key, summary: i.fields.summary, status: i.fields.status?.name ?? null, statusCategory: i.fields.status?.statusCategory?.key ?? null, assignee: i.fields.assignee?.displayName ?? null, issuetype: i.fields.issuetype?.name ?? null, parent: i.fields.parent?.key ?? null, created: i.fields.created ?? null, updated: i.fields.updated ?? null, url: `https://${site}/browse/${i.key}` })
+  try {
+    if (u.pathname === '/jira/all') {
+      const issues: ReturnType<typeof slim>[] = []
+      let pageToken = '', pages = 0
+      do {
+        const q = new URLSearchParams({ jql: 'project in (KAN, GA, GEN) ORDER BY key ASC', fields: 'summary,status,assignee,issuetype,parent,created,updated', maxResults: '100' })
+        if (pageToken) q.set('nextPageToken', pageToken)
+        const r = await get(`https://${site}/rest/api/3/search/jql?${q}`)
+        if (!r.ok) return send(r.status, { error: r.json.errorMessages?.join('; ') || `Jira trả ${r.status}` })
+        issues.push(...(r.json.issues ?? []).map(slim))
+        pageToken = r.json.nextPageToken ?? ''
+        pages++
+      } while (pageToken && pages < 30)
+      return send(200, { issues, pages, truncated: !!pageToken, fetchedAt: new Date().toISOString() })
+    }
+    const key = u.searchParams.get('key') ?? ''
+    if (!/^(KAN|GA|GEN)-\d+$/.test(key)) return send(400, { error: 'key không hợp lệ' })
+    const r = await get(`https://${site}/rest/api/3/issue/${key}?fields=summary,status,assignee,issuetype,parent,created,updated,description`)
+    if (!r.ok) return send(r.status, { error: r.json.errorMessages?.join('; ') || `Jira trả ${r.status}` })
+    const c = await get(`https://${site}/rest/api/3/issue/${key}/comment?orderBy=-created&maxResults=100`)
+    const comments = ((c.json.comments ?? []) as any[]).map((x) => ({ id: x.id, created: x.created, author: x.author?.displayName ?? '', text: x.body ? plain(x.body) : '', ...jiraTaskSections(x.body) }))
+    const d = jiraTaskSections(r.json.fields.description)
+    // Link: gom từ mục Input/Output/Worklog/Progress của mô tả và của comment (bản cũ nhất không trùng url được giữ)
+    const links: { section: string; label: string; url: string; drive: boolean; from: string }[] = []
+    const seen = new Set<string>()
+    const add = (secs: typeof d.sections, from: string) => { for (const k of ['input', 'requirement', 'progress', 'output', 'verify', 'worklog']) for (const l of secs[k]?.links ?? []) if (!seen.has(k + l.url)) { seen.add(k + l.url); links.push({ section: k, label: l.label, url: l.url, drive: /drive\.google\.com|docs\.google\.com/.test(l.url), from }) } }
+    add(d.sections, 'description')
+    for (const x of comments) add(x.sections, `comment ${x.id}`)
+    return send(200, { ...slim(r.json), sections: d.sections, unparsed: d.unparsed, links, comments: comments.map(({ id, created, author, text }) => ({ id, created, author, text: text.slice(0, 2000) })), commentTotal: c.json.total ?? comments.length, fetchedAt: new Date().toISOString() })
+  } catch (e) { send(500, { error: String(e) }) }
+}
 function jiraPlugin(): Plugin {
   const handler = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => void) => {
-    if (req.url?.split('?')[0] !== '/jira/tasks') return next()
+    const route = req.url?.split('?')[0]
+    if (route === '/jira/all' || route === '/jira/task') return jiraTaskApi(req, res)
+    if (route !== '/jira/tasks') return next()
     const send = (code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
     const env = loadEnv('development', import.meta.dirname, '')
     const site = (env['JIRA_SITE'] ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '')

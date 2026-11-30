@@ -61,7 +61,7 @@ export function StoreDetail({ store, onBack, onSave, onRemove }: Props) {
       <div className="stack">
         {tab === 'product' && !!store.products?.length && <StoreProducts store={store} />}
         {tab === 'product' && <ProductInfoTable store={store} onChange={onSave} />}
-        {tab === 'mrsp' && <StoreResearchProducts storeId={store.id} />}
+        {tab === 'mrsp' && <StoreResearchProducts store={store} />}
         {tab === 'research' && <ResearchTab store={store} />}
         {tab === 'creative' && <CreativeBoard store={store} onChange={onSave} />}
         {tab === 'shopify' && <ShopifyPreviewTab store={store} />}

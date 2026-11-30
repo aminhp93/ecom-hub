@@ -1608,3 +1608,61 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .jr-wl li:first-child{border-top:0}
 .jr-h,.jr-st{color:var(--muted);font-size:12px}
 .jr-more summary{cursor:pointer;font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Trang Task (Jira board) */
+.tk-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; align-items: start; padding-bottom: 8px; }
+.tk-col { background: var(--soft); border-radius: 10px; padding: 10px; display: grid; gap: 8px; min-width: 0; }
+.tk-h { font-size: calc(14px * var(--fs)); display: flex; gap: 8px; align-items: baseline; }
+.tk-card { display: grid; gap: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; color: var(--ink); text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.tk-card:hover { border-color: var(--accent); }
+.tk-card b { font-weight: 600; font-size: calc(13px * var(--fs)); }
+.tk-meta { font-size: calc(12px * var(--fs)); color: var(--muted); }
+.tk-q { font: calc(13px * var(--fs)) var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 7px; padding: 6px 10px; min-width: 0; }
+.tk-err { color: var(--bad); overflow-wrap: anywhere; }
+.tk-links, .tk-wl { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.tk-wl li { border-top: 1px solid var(--line); padding-top: 6px; display: grid; gap: 3px; }
+@media (max-width: 720px) { .tk-board { grid-auto-flow: row; grid-auto-columns: auto; overflow-x: visible; } }
+.tk-wscroll { overflow-x: auto; max-width: 100%; }
+.tk-wt { min-width: 1100px; width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs)); }
+.tk-wt th { text-align: left; padding: 6px 10px; border-bottom: 2px solid var(--line); color: var(--muted); font-size: calc(12px * var(--fs)); white-space: nowrap; }
+.tk-wt td { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.tk-wt td { vertical-align: top; }
+.tk-wt td:first-child { min-width: 260px; max-width: 360px; overflow-wrap: anywhere; }
+.tk-act { font-weight: 600; font-size: calc(13px * var(--fs)); }
+.tk-th { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; white-space: nowrap; }
+.tk-clip summary { cursor: pointer; list-style: none; }
+.tk-clip[open] summary { display: none; }
+.tk-ev { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; overflow-wrap: anywhere; }
+
+/* Hôm nay (Amin 30/11/2026): 4 thẻ số 0–3 một hàng; Timeline là một hàng riêng bên dưới, không đánh số. */
+.td-phases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.td-phase.td-ph4 { grid-column: 1 / -1; grid-template-columns: 1fr; }
+.td-phase.td-ph4 .td-phb, .td-sec.td-ph4 .td-phb { display: none; }
+.td-phase.td-ph4 .td-phs { grid-column: auto; }
+.tl-kwtxt { color: var(--muted); margin-left: 8px; font-size: calc(12px * var(--fs)); }
+@media (max-width: 640px) { .td-phases { grid-template-columns: 1fr; } }
+/* Timeline dạng 3 cột trạng thái Jira (Amin 30/11/2026) */
+.tlb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.tlb-col { background: var(--surface-2, rgba(127,127,127,.07)); border-radius: 12px; padding: 10px; border-top: 3px solid var(--c, #888); }
+.tlb-doing { --c: #2f9e44; } .tlb-todo { --c: #e8a317; } .tlb-idea { --c: #8a6fd1; }
+.tlb-col h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: calc(13px * var(--fs, 1)); }
+.tlb-col h3 em { font-style: normal; background: var(--c); color: #fff; border-radius: 999px; padding: 0 8px; font-size: calc(12px * var(--fs, 1)); }
+.tlb-card { background: var(--card, var(--bg, #fff)); border: 1px solid rgba(127,127,127,.25); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; display: grid; gap: 6px; }
+.tlb-card.blocked { border-color: #d64545; }
+.tlb-card b { font-size: calc(13.5px * var(--fs, 1)); line-height: 1.3; }
+.tlb-top { display: flex; justify-content: space-between; align-items: center; }
+.tlb-flag { background: #d64545; color: #fff; border-radius: 6px; padding: 0 6px; font-size: calc(11px * var(--fs, 1)); }
+.tlb-kws { display: flex; flex-wrap: wrap; gap: 4px; }
+.tlb-kws span { background: rgba(127,127,127,.15); border-radius: 6px; padding: 1px 7px; font-size: calc(11.5px * var(--fs, 1)); }
+.tlb-empty { opacity: .6; margin: 0; font-size: calc(12px * var(--fs, 1)); }
+@media (max-width: 900px) { .tlb { grid-template-columns: 1fr; } }
+/* Timeline: ID task mờ, chỉ nổi bật tên (Amin 30/11/2026) */
+.tlb-card .td-key.solid { background: none; color: inherit; opacity: .45; padding: 0; font-weight: 400; font-size: calc(11px * var(--fs, 1)); }
+.tlb-card .td-key.solid:hover { opacity: .9; text-decoration: underline; }
+.tlb-card b { font-size: calc(14.5px * var(--fs, 1)); font-weight: 650; }
+/* Brainstorm: ô ý không được tràn khỏi khung (nội dung dài làm track grid rộng hơn thẻ) */
+.td-idea { grid-template-columns: minmax(0, 1fr); }
+.td-idea > *, .td-idea li, .td-idea ul { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+/* ID task mờ ở Summary, Brainstorm, Plan, Timeline: chỉ nổi bật tiêu đề/keyword (Amin 30/11/2026) */
+.td-brain .td-key, .td-yest .td-key, .td-plan .td-key { background: none !important; color: inherit !important; opacity: .45; padding: 0 !important; font-weight: 400 !important; font-size: calc(11px * var(--fs, 1)); border: 0 !important; }
+.td-brain .td-key:hover, .td-yest .td-key:hover, .td-plan .td-key:hover { opacity: .9; text-decoration: underline; }

@@ -360,6 +360,13 @@ const SECTIONS: { slug: string; group: string; title: string; short: string; ren
     render: () => <AccountsDoc />,
   },
   {
+    slug: 'agent-setup',
+    group: 'Hệ thống web',
+    title: 'Agent setup: connector từng agent',
+    short: 'Agent setup (connector)',
+    render: () => <AgentSetupDoc />,
+  },
+  {
     slug: 'market-research',
     group: 'Dropship và thị trường',
     title: 'Market Research',
@@ -400,6 +407,19 @@ function AccountsDoc() {
     <Block title="Tài khoản AI hiện tại" note="Email, gói, % đã dùng và còn lại, ngày reset, connector. Mật khẩu không lưu ở đây.">
       <p><code>{ACCOUNTS_DOC}</code></p>
       {open ? <Preview path={ACCOUNTS_DOC} title="TAI-KHOAN-AI.md" onClose={() => setOpen(false)} />
+        : <button className="link" onClick={() => setOpen(true)}>Xem nội dung</button>}
+    </Block>
+  )
+}
+
+const AGENT_SETUP_DOC = '0-dashboard/agent-setup/AGENT-SETUP.md'
+/** Bảng kết nối connector của từng agent (KAN-130, 30/11/2026). Nguồn: agent-setup/AGENT-SETUP.md sinh từ agents.json bằng setup.py. Không lưu mật khẩu/token. */
+function AgentSetupDoc() {
+  const [open, setOpen] = useState(true)
+  return (
+    <Block title="Agent setup: connector từng agent" note="Agent nào đã nối github, drive, jira, shopify, vercel; agent thiếu connector thì không đủ điều kiện bắt đầu task. Không lưu mật khẩu hay token.">
+      <p><code>{AGENT_SETUP_DOC}</code></p>
+      {open ? <Preview path={AGENT_SETUP_DOC} title="AGENT-SETUP.md" onClose={() => setOpen(false)} />
         : <button className="link" onClick={() => setOpen(true)}>Xem nội dung</button>}
     </Block>
   )

@@ -89,8 +89,8 @@ function PhaseNav({ day, active, onPick }: { day: TodayDay; active: Tab | null; 
       stats: day.plan.eval ? [{ v: day.ideas.length, l: 'ý của Amin' }] : [{ v: day.ideas.length, l: 'ý' }, { v: day.ideas.filter((x) => x.kind === 'no-task').length, l: 'chưa có task' }] },
     { n: 3, id: 'td-plan', title: 'Plan', sub: 'Kế hoạch theo ngày: việc sẽ làm hôm nay',
       stats: [{ v: day.plan.top.length, l: 'việc hôm nay', tone: 'now' }, { v: day.plan.intoTasks.length, l: 'vào task' }, { v: day.plan.parking.length, l: 'để sau' }] },
-    { n: 4, id: 'td-timeline', title: 'Timeline', sub: 'Tổng quan các task còn lại',
-      stats: [{ v: day.timeline?.tasks.length ?? 0, l: 'task còn lại' }, { v: day.timeline?.recentlyDone.length ?? 0, l: 'vừa xong', tone: 'ok' }] },
+    { n: 4, id: 'td-timeline', title: 'Timeline', sub: 'Tổng quan task Jira đang làm, chưa làm, idea',
+      stats: [{ v: day.timeline?.tasks.length ?? 0, l: 'task' }, { v: day.timeline?.recentlyDone.length ?? 0, l: 'vừa xong', tone: 'ok' }] },
   ]
   return (
     <nav className="td-phases" role="tablist" aria-label="Các phần của trang: Chú ý, Summary, Brainstorm, Plan, Timeline">
@@ -168,7 +168,7 @@ export function Today() {
       <button className="btn" onClick={() => prev && setSel(prev)} disabled={!prev} aria-label="Ngày trước">←</button>
       <label className="td-pick"><span className="td-sr">Chọn ngày</span>
         <select value={sel} onChange={(e) => setSel(e.target.value)} aria-label="Chọn ngày">
-          {[...dates].reverse().map((dt) => { const d = days.find((x) => x.date === dt); return <option key={dt} value={dt}>{fmtDate(dt)}{dt === todayIso() ? ' · hôm nay' : ''}{!d ? ' (chưa có dữ liệu)' : d.status === 'draft' ? ' · nháp' : ''}</option> })}
+          {[...dates].reverse().map((dt) => { const d = days.find((x) => x.date === dt); return <option key={dt} value={dt}>{fmtDate(dt)}{dt === todayIso() ? ' · hôm nay' : ''}{!d ? ' (chưa có dữ liệu)' : ''}</option> })}
         </select>
       </label>
       <button className="btn" onClick={() => next && setSel(next)} disabled={!next} aria-label="Ngày sau">→</button>
@@ -185,7 +185,6 @@ export function Today() {
         {nav}
       </header>
       {!found && <p className="banner"><b>Chưa có dữ liệu ngày này.</b> 5 thẻ để trống; Nhật ký bên dưới là của ngày {fmtDate(sel)}.</p>}
-      {found && day.status === 'draft' && <p className="banner"><b>Bản nháp, chưa duyệt.</b> Chỉ hiện ở máy cục bộ; chưa publish.</p>}
       <PhaseNav day={day} active={tab} onPick={pickTab} />
       <div className="td-grid">
         {tab === 0 && <Sec id="td-attn" phase={0} title="Chú ý & lịch" hint="Cần chú ý và lịch hạn từ Bảng điều khiển." className="td-attn">
@@ -257,7 +256,7 @@ export function Today() {
           </Sec>
         )}
         {tab === 4 && day.timeline && (
-          <Sec id="td-timeline" phase={4} title="Timeline · tổng quan các task còn lại" hint="Kế hoạch tổng quan, cập nhật theo ngày: task đang chạy còn lại, việc đã xong và việc còn phải làm." count={day.timeline.tasks.length} className="td-plan td-tl">
+          <Sec id="td-timeline" phase={4} title="Timeline · tổng quan task Jira" hint="Task đang làm, To Do và Idea trên Jira: chỉ tên và keyword chính." count={day.timeline.tasks.length} className="td-plan td-tl">
             <TimelinePlan tl={day.timeline} />
           </Sec>
         )}
