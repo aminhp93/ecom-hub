@@ -1,11 +1,12 @@
-import type { Store } from './types'
+import type { Store, Post, ChannelKey } from './types'
 import type { StoreRepo } from './repo'
 import { buildStores, type SupabaseRows } from './supabaseMap'
 
 /**
  * Đọc Store từ Supabase (project ecom-hub) bằng khóa công khai, qua REST (không thêm thư viện).
  * Biến môi trường (.env.local): VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY.
- * Web CHỈ ĐỌC Supabase. create/update/remove chỉ lưu ở trình duyệt này (localStorage, ghi đè theo seedRev như localRepo), không ghi lên Supabase.
+ * Bài social (bảng social_posts) được ghi NGƯỢC lên Supabase mỗi khi lưu (trạng thái, link, ngày, Zernio id, caption…); trigger trong DB ghi nhật ký vào social_post_events.
+ * Phần còn lại của Store vẫn chỉ lưu ở trình duyệt này (localStorage, ghi đè theo seedRev như localRepo).
  * Quay lại nguồn cũ: đổi một dòng ở data/index.ts về localRepo.
  */
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -35,6 +36,7 @@ function writeEdits(e: Record<string, Store>): void {
   try { localStorage.setItem(EDITS, JSON.stringify(e)) } catch { /* không lưu được: giữ trong phiên */ }
 }
 
+const CODES: Record<string, string> = {}
 let cache: Store[] | null = null
 let loading: Promise<Store[]> | null = null
 async function all(): Promise<Store[]> {
@@ -42,11 +44,13 @@ async function all(): Promise<Store[]> {
   loading ??= (async () => {
     const got = await Promise.all(TABLES.map((t) => fetchTable(t)))
     const rows = Object.fromEntries(TABLES.map((t, i) => [t, got[i]])) as unknown as SupabaseRows
+    for (const r of rows.stores as any[]) CODES[r.legacy_id ?? r.id] = r.code
     const edits = readEdits()
     // Bản sửa trong trình duyệt chỉ dùng khi seedRev trên Supabase chưa mới hơn (giống localRepo)
     const stores = buildStores(rows).map((s) => {
       const e = edits[s.id]
-      return e && (s.seedRev ?? 0) <= (e.seedRev ?? 0) ? e : s
+      // Bài social luôn lấy từ Supabase (nguồn thật), không dùng bản cũ trong trình duyệt
+      return e && (s.seedRev ?? 0) <= (e.seedRev ?? 0) ? { ...e, social: s.social } : s
     })
     const have = new Set(stores.map((s) => s.id))
     for (const e of Object.values(edits)) if (!have.has(e.id)) stores.push(e)
@@ -54,6 +58,53 @@ async function all(): Promise<Store[]> {
     return stores
   })().finally(() => { loading = null })
   return loading
+}
+
+const hdr = () => ({ apikey: KEY_!, Authorization: `Bearer ${KEY_!}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' })
+async function rest(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<void> {
+  if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY')
+  const r = await fetch(`${URL_}/rest/v1/${path}`, { method, headers: hdr(), body: body === undefined ? undefined : JSON.stringify(body) })
+  if (!r.ok) throw new Error(`Supabase ${method} ${path}: ${r.status} ${await r.text()}`)
+}
+// id creative hiển thị (whiskerwall-80-01) → id trong DB (WW-80-01)
+const dbCreative = (ui: string | undefined, storeId: string): string | null => {
+  const code = CODES[storeId]
+  const m = ui?.match(new RegExp('^' + storeId + '-(\\d+-\\d+)$'))
+  return m && code ? `${code}-${m[1]}` : ui && /^[A-Z]{2}-\d+-\d+$/.test(ui) ? ui : null
+}
+const dayOf = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null)
+function postRow(p: Post): Record<string, unknown> {
+  const row: Record<string, unknown> = {
+    title: p.title, format: p.format, status: p.status, url: p.url || null, caption: p.caption ?? null, hashtags: p.hashtags ?? null,
+    yt_title: p.ytTitle ?? null, zernio_id: p.zernioId ?? null, note: p.note ?? null,
+  }
+  if (p.status === 'Đã đăng') row.posted_at = dayOf(p.date)
+  if (p.status === 'Đã lên lịch') row.scheduled_at = dayOf(p.date)
+  return row
+}
+const same = (a: Post, b: Post) => JSON.stringify([a.title, a.format, a.status, a.url, a.caption, a.hashtags, a.ytTitle, a.zernioId, a.note, a.date]) === JSON.stringify([b.title, b.format, b.status, b.url, b.caption, b.hashtags, b.ytTitle, b.zernioId, b.note, b.date])
+/** So bài social của bản mới với bản đang có, ghi phần khác về Supabase (sửa / thêm / xóa). */
+async function persistSocial(prev: Store | undefined, next: Store, storeDb: string): Promise<void> {
+  if (!prev) return
+  for (const k of ['FB', 'IG', 'TT', 'YT'] as ChannelKey[]) {
+    const before = new Map((prev.social?.[k]?.posts ?? []).map((p) => [p.dbId ?? p.id, p]))
+    const now = next.social?.[k]?.posts ?? []
+    const seen = new Set<string>()
+    for (const p of now) {
+      const key = p.dbId ?? p.id
+      seen.add(key)
+      const old = before.get(key)
+      if (old && p.dbId) { if (!same(old, p)) await rest('PATCH', `social_posts?id=eq.${encodeURIComponent(p.dbId)}`, postRow(p)) }
+      else if (!old) {
+        const cid = dbCreative(p.creative, next.id)
+        const id = p.dbId ?? (cid ? `${cid}-${k}` : `${storeDb}-P-${Date.now().toString(36)}-${k}`)
+        const row = { ...postRow(p), id, store_id: storeDb, platform: k, creative_id: cid }
+        await rest('POST', 'social_posts', row)
+        p.dbId = id
+      }
+    }
+    for (const [key, old] of before) if (!seen.has(key) && old.dbId) await rest('DELETE', `social_posts?id=eq.${encodeURIComponent(old.dbId)}`)
+  }
 }
 const save = (next: Store[]): void => {
   cache = next
@@ -72,7 +123,15 @@ export const supabaseRepo: StoreRepo = {
     save([...cur, created])
     return structuredClone(created)
   },
-  async update(store) { save((await all()).map((s) => (s.id === store.id ? store : s))); return structuredClone(store) },
+  async update(store) {
+    const cur = await all()
+    const prev = cur.find((s) => s.id === store.id)
+    const storeDb = CODES[store.id] ?? store.id
+    const next = structuredClone(store)
+    await persistSocial(prev, next, storeDb)
+    save(cur.map((s) => (s.id === store.id ? next : s)))
+    return structuredClone(next)
+  },
   async remove(id) { save((await all()).filter((s) => s.id !== id)) },
   async reset() { try { localStorage.removeItem(EDITS) } catch { /* bỏ qua */ } cache = null },
 }

@@ -6,6 +6,7 @@ import { Modal } from './Modal'
 import { Field, Media, Pill } from './ui'
 import { Kit } from './CreativeBoard'
 import { postInput } from '../data/postInputs'
+import { takePendingPost } from '../socialNav'
 
 
 interface Props {
@@ -18,8 +19,12 @@ export function SocialChannels({ store, onChange }: Props) {
   const [email, setEmail] = useState(store.email)
   const [domain, setDomain] = useState(store.domain)
   const [adding, setAdding] = useState<ChannelKey | null>(null)
-  const [filter, setFilter] = useState<ChannelKey | 'all'>('FB')
+  const [filter, setFilterRaw] = useState<ChannelKey | 'all'>('FB')
+  const [page, setPage] = useState(1)
+  const PAGE = 10
+  const setFilter = (f: ChannelKey | 'all') => { setFilterRaw(f); setPage(1) }
   const [openId, setOpenId] = useState<string | null>(null)
+  useEffect(() => { const t = takePendingPost(); if (t) { setFilterRaw(t.k as ChannelKey); setOpenId(t.k + t.id) } }, [])
   const [more, setMore] = useState<Record<string, boolean>>({})
   const [syncMsg, setSyncMsg] = useState('')
 
@@ -64,7 +69,19 @@ export function SocialChannels({ store, onChange }: Props) {
     setAdding(null)
   }
 
-  const shown = filter === 'all' ? allPosts : allPosts.filter(([k]) => k === filter)
+  // Mới nhất lên đầu: theo số Creative ID giảm dần (…-87-01 trước …-80-01), rồi version; bài chưa gắn creative nằm cuối
+  const keyOf = (c?: string) => { const m = c?.match(/-(\d+)-(\d+)$/); return m ? Number(m[1]) * 100 + Number(m[2]) : -1 }
+  const filtered = (filter === 'all' ? allPosts : allPosts.filter(([k]) => k === filter)).slice().sort((a, b) => keyOf(b[1].creative) - keyOf(a[1].creative))
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE))
+  const cur = Math.min(page, pages)
+  const shown = filtered.slice((cur - 1) * PAGE, cur * PAGE)
+  const pager = filtered.length > PAGE ? (
+    <div className="bar" style={{ justifyContent: 'center', margin: '10px 0' }}>
+      <button className="btn" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>‹ Trước</button>
+      <span className="note">Trang {cur}/{pages} · {(cur - 1) * PAGE + 1}–{Math.min(cur * PAGE, filtered.length)} / {filtered.length}</span>
+      <button className="btn" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Sau ›</button>
+    </div>
+  ) : null
   const opened = openId ? allPosts.find(([k, p]) => k + p.id === openId) : undefined
   const patchPost = (k: ChannelKey, id: string, patch: Partial<Post>) =>
     setChannel(k, { posts: store.social[k].posts.map((x) => (x.id === id ? { ...x, ...patch } : x)) })
@@ -129,7 +146,7 @@ export function SocialChannels({ store, onChange }: Props) {
         </div>
       </div>
       <div className="card">
-        <h2>Tổng hợp bài ({shown.length}{filter !== 'all' ? `/${allPosts.length}` : ''})</h2>
+        <h2>Tổng hợp bài ({filtered.length}{filter !== 'all' ? `/${allPosts.length}` : ''})</h2>
         <div className="chips" role="group" aria-label="Lọc theo kênh">
           {(Object.keys(CHANNELS) as ChannelKey[]).map((k) => (
             <button key={k} className={'chip' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>
@@ -141,9 +158,9 @@ export function SocialChannels({ store, onChange }: Props) {
         </div>
         {syncMsg && <p className="note" role="status">{syncMsg}</p>}
         {filter !== 'all' && channelCard(filter)}
-        {shown.length === 0 ? <p className="note">Chưa có bài nào.</p> : (
+        {filtered.length === 0 ? <p className="note">Chưa có bài nào.</p> : (
           <div className="scroll">
-            <p className="sp-sum"><b>{shown.filter(([, p]) => p.status === 'Đã đăng').length}</b> / {shown.length} bài đã đăng</p>
+            <p className="sp-sum"><b>{filtered.filter(([, p]) => p.status === 'Đã đăng').length}</b> / {filtered.length} bài đã đăng</p>
             <table className="sp">
               <thead><tr><th>Bài (ngày)</th>{filter === 'all' && <th>Kênh</th>}<th>Trạng thái</th><th>Creative</th><th>Thao tác</th></tr></thead>
               <tbody>
@@ -176,6 +193,7 @@ export function SocialChannels({ store, onChange }: Props) {
                 ))}
               </tbody>
             </table>
+            {pager}
           </div>
         )}
       </div>
@@ -225,7 +243,7 @@ export function SocialChannels({ store, onChange }: Props) {
                 <h3>3 · Action <span className="note">đăng và quản lý</span></h3>
                 <Field label="Trạng thái">
                   <select value={p.status} onChange={(e) => patchPost(k, p.id, { status: e.target.value as PostStatus })}>
-                    <option>Chưa đăng</option><option>Đã lên lịch</option><option>Đã đăng</option>
+                    <option>Chưa đăng</option><option>Đã tạo</option><option>Đã lên lịch</option><option>Đã đăng</option>
                   </select>
                 </Field>
                 <Field label="Ngày (đăng hoặc dự kiến)"><input type="date" defaultValue={p.date ?? ''} onBlur={(e) => edit('date', e.target.value)} /></Field>
@@ -286,7 +304,7 @@ function PostForm({ channel, onSave, onClose }: { channel: ChannelKey; onSave: (
         </Field>
         <Field label="Trạng thái">
           <select id="p-status" value={status} onChange={(e) => setStatus(e.target.value as PostStatus)}>
-            <option>Chưa đăng</option><option>Đã lên lịch</option><option>Đã đăng</option>
+            <option>Chưa đăng</option><option>Đã tạo</option><option>Đã lên lịch</option><option>Đã đăng</option>
           </select>
         </Field>
       </div>

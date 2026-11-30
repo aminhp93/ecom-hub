@@ -13,7 +13,7 @@ import { Modal } from '../components/Modal'
 export type StoreId = 'whiskerwall' | 'aquanest' | 'heartbond' | 'gracecanvas'
 export interface Row { n: string; price: string; u28: number; u90: number; g28: number; g90: number; shop: string; id: string; note?: string }
 export interface Pick { name: string; kind: 'cũ' | 'mới'; price: string; u28: number | null; u90: number | null; verdict: 'ok' | 'warn' | 'bad'; note: string; id?: string }
-export interface Store { id: StoreId; label: string; sub: string; topTitle: string; top: Row[]; topAlt?: { title: string; rows: Row[] }; assess: string[]; picks: Pick[]; unverified: string[]; oldFile: string; asOf?: string; fullPath?: string }
+export interface Store { id: StoreId; label: string; sub: string; topTitle: string; top: Row[]; topAlt?: { title: string; rows: Row[] }; topAlts?: { title: string; rows: Row[] }[]; assess: string[]; picks: Pick[]; unverified: string[]; oldFile: string; asOf?: string; fullPath?: string }
 
 /** Danh sách store Market Research: nạp từ Supabase (bảng mr_stores) bởi data/mrRepo.ts, sửa tại chỗ khi nạp xong. */
 export const STORES: Store[] = mr.stores
@@ -422,12 +422,13 @@ function Products({ s }: { s: Store }) {
           </table>
         </div>
       </div>
-      {s.topAlt && (
+      {(s.topAlt?.rows.length || s.topAlts?.length) ? (
         <>
-          <button type="button" className="mr-fold" aria-expanded={more} onClick={() => setMore((v) => !v)}><span className="mr-chev" aria-hidden="true">{more ? '▾' : '▸'}</span><b>Xem thêm</b><span className="note">bảng theo ngành (không riêng cá nhân hóa)</span></button>
-          {more && <div className="stack"><h3>{s.topAlt.title}</h3><ProdTable rows={s.topAlt.rows} chosen={chosen} mx={Math.max(...s.topAlt.rows.map((x) => x.u28))} sk={s.id} /></div>}
+          <button type="button" className="mr-fold" aria-expanded={more} onClick={() => setMore((v) => !v)}><span className="mr-chev" aria-hidden="true">{more ? '▾' : '▸'}</span><b>Xem thêm</b><span className="note">{s.topAlts?.length ? `${s.topAlts.length} danh sách top 50` : 'bảng theo ngành (không riêng cá nhân hóa)'}</span></button>
+          {more && s.topAlt && s.topAlt.rows.length > 0 && <div className="stack"><h3>{s.topAlt.title}</h3><ProdTable rows={s.topAlt.rows} chosen={chosen} mx={Math.max(...s.topAlt.rows.map((x) => x.u28))} sk={s.id} /></div>}
+          {more && s.topAlts?.map((a) => <div className="stack" key={a.title}><h3>{a.title}</h3><ProdTable rows={a.rows} chosen={chosen} mx={Math.max(...a.rows.map((x) => x.u28))} sk={s.id} /></div>)}
         </>
-      )}
+      ) : null}
       <FmNow storeId={s.id} />
       <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>
     </div>

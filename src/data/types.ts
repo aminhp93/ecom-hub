@@ -3,7 +3,7 @@ export type StoreStatus = 'Đang làm' | 'Tạm dừng' | 'Đã dừng'
 export type Market = 'US' | 'AU' | 'UK'
 export type ChannelKey = 'FB' | 'IG' | 'TT' | 'YT'
 export type ChannelStatus = 'Chưa tạo' | 'Đã tạo' | 'Đã đăng bài đầu'
-export type PostStatus = 'Chưa đăng' | 'Đã lên lịch' | 'Đã đăng'
+export type PostStatus = 'Chưa đăng' | 'Đã tạo' | 'Đã lên lịch' | 'Đã đăng'
 export type PostFormat = 'Video ngắn' | 'Video dài' | 'Ảnh' | 'Bài viết'
 export type Gate = 'A' | 'B' | 'C'
 export type VideoStatus = 'Chưa qua cổng' | 'Đã qua cổng'
@@ -189,6 +189,8 @@ export interface Post {
   zernioId?: string
   // Đầu vào đã dùng để gen video (tham chiếu, nhân vật, sản phẩm, config, prompt)
   kit?: GenKit
+  /** Id dòng trong Supabase (social_posts.id); có thì web ghi trạng thái ngược về đúng dòng đó */
+  dbId?: string
 }
 
 export interface Channel {
@@ -248,6 +250,8 @@ export interface Store {
   /** Danh sách sản phẩm (WhiskerWall: 3 SP A/B/C). Tab Store info hiện danh sách này nếu có. */
   products?: StoreProduct[]
   creative: Video[]
+  /** Bản cũ đã ngưng hiện (is_active = false) của các creative; hiện trong Lịch sử phiên bản */
+  creativeArchive?: Video[]
   social: Record<ChannelKey, Channel>
   // Task Jira liên quan và các agent (Claude, Muse, Amin...) đang làm từng task
   tasks?: TaskLink[]

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { SOCIAL_NAV } from '../socialNav'
 import type { Store } from '../data/types'
 import { StoreForm } from '../components/StoreForm'
 import { Modal } from '../components/Modal'
@@ -21,6 +22,7 @@ type Tab = 'product' | 'mrsp' | 'creative' | 'social' | 'research'
 
 export function StoreDetail({ store, onBack, onSave, onRemove }: Props) {
   const [tab, setTab] = useState<Tab>('product')
+  useEffect(() => { const h = () => setTab('social'); window.addEventListener(SOCIAL_NAV, h); return () => window.removeEventListener(SOCIAL_NAV, h) }, [])
   const [dialog, setDialog] = useState<'edit' | 'delete' | null>(null)
   const tabs: Array<[Tab, string]> = [
     ['product', '1. Store info'],

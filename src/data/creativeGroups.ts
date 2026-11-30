@@ -6,7 +6,7 @@ import type { Video } from './types'
  * Active = version có số lớn nhất hiện có, trừ khi một version trong nhóm có `activeVersion` (số hoặc "02") ghi đè.
  * Chỉ đổi cách hiển thị: không xoá, không ghi đè dữ liệu version cũ. ID không theo mẫu (R7-V15, PT1-A1...) = nhóm riêng 1 phần tử, không nhãn version.
  */
-const RE = /^(.+-\d{3})-(\d{2})$/
+const RE = /^(.+-\d+)-(\d{2})$/
 
 export interface CreativeGroup {
   /** Creative ID (vd aquanest-135); ID cũ không theo mẫu thì = id video */

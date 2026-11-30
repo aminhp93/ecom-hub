@@ -108,7 +108,7 @@ export function buildStores(rows: SupabaseRows): Store[] {
           const e = p.extra ?? {}
           return clean({
             id: postId(p.id, s.code, sid), title: p.title, format: p.format, status: p.status, url: nn(p.url),
-            date: e.date_raw ?? undefined, note: nn(p.note), file: nn(e.file), media: nn(e.media), caption: nn(p.caption), hashtags: nn(p.hashtags),
+            date: (p.posted_at ?? p.scheduled_at ? String(p.posted_at ?? p.scheduled_at).slice(0, 10) : undefined) ?? e.date_raw ?? undefined, dbId: p.id, note: nn(p.note), file: nn(e.file), media: nn(e.media), caption: nn(p.caption), hashtags: nn(p.hashtags),
             creative: p.creative_id ? cid(p.creative_id) : nn(e.creative_old), ytTitle: nn(p.yt_title), zernioId: nn(p.zernio_id), kit: nn(p.kit),
             legacy_id: nn(e.legacy_id), draft: nn(e.draft),
           }) as unknown as Post

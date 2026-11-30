@@ -67,7 +67,8 @@ async function load(): Promise<void> {
     mr.stores.push({
       id: k, label: s.label, sub: s.sub, topTitle: s.top_title,
       top: top.filter((x) => x.store_key === k && !x.is_alt).map(row),
-      ...(alt.length ? { topAlt: { title: s.top_alt_title, rows: alt.map(row) } } : {}),
+      ...(alt.length ? { topAlt: { title: s.top_alt_title, rows: alt.filter((x) => !x.grp).map(row) } } : {}),
+      ...(alt.some((x) => x.grp) ? { topAlts: [...new Set(alt.filter((x) => x.grp).map((x) => x.grp as string))].map((g) => ({ title: g, rows: alt.filter((x) => x.grp === g).sort((a, b) => a.rank - b.rank).map(row) })).sort((a, b) => b.rows.reduce((t, r) => t + r.g28, 0) - a.rows.reduce((t, r) => t + r.g28, 0)) } : {}),
       assess: s.assess, unverified: s.unverified, oldFile: s.old_file ?? '',
       ...(s.as_of ? { asOf: s.as_of } : {}), ...(s.full_path ? { fullPath: s.full_path } : {}),
       picks: picks.filter((x) => x.store_key === k).map((x) => ({

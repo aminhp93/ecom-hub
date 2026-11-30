@@ -5,7 +5,8 @@ import { Modal } from './Modal'
 import { Field, Media, Pill, DriveLink } from './ui'
 import type { GenKit, GateState, VideoFlow } from '../data/types'
 import { FlowGates } from './VideoFlowTab'
-import { groupCreatives } from '../data/creativeGroups'
+import { groupCreatives, parseVid } from '../data/creativeGroups'
+import { requestOpenPost } from '../socialNav'
 import type { CreativeGroup } from '../data/creativeGroups'
 import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
@@ -15,31 +16,32 @@ import { flowTextFix } from '../data/checklistView'
 
 // Đối chiếu bài social với creative: post.creative, tiền tố tiêu đề "<ID> · ", tiền tố id bài, tên file media. Chỉ đọc, không ghi.
 const SOC_CH = [['FB', 'FB'], ['IG', 'IG'], ['TT', 'TikTok'], ['YT', 'YT']] as const
-type SocState = { state: 'posted' | 'created'; url?: string; postId: string }
+type SocState = { state: 'posted' | 'scheduled' | 'created'; url?: string; postId: string }
 export function socialOf(store: Store, v: Video): Partial<Record<'FB' | 'IG' | 'TT' | 'YT', SocState>> {
   const ids = new Set(store.creative.map((c) => c.id))
-  const base = (x: string) => x.split('/').pop() ?? x
+  const base = (x: string) => String(x).split('/').pop() ?? String(x)
   const mine = new Set((Array.isArray(v.media) ? v.media : v.media ? [v.media] : []).map(base))
   const out: Partial<Record<'FB' | 'IG' | 'TT' | 'YT', SocState>> = {}
   for (const [k] of SOC_CH) {
     for (const p of store.social?.[k]?.posts ?? []) {
       const head = (p.title ?? '').split(' · ')[0].trim()
-      const hit = p.creative === v.id || (v.archive ?? []).some((a) => a.id === p.creative) || (!ids.has(p.creative ?? '') && (head === v.id || (p.id.startsWith(v.id + '-') && !store.creative.some((c) => c.id !== v.id && c.id.length > v.id.length && p.id.startsWith(c.id + '-'))) || (p.media && mine.has(base(p.media)))))
+      const hit = p.creative === v.id || (v.archive ?? []).some((a) => a.id === p.creative) || (!ids.has(p.creative ?? '') && (head === v.id || (p.id.startsWith(v.id + '-') && !store.creative.some((c) => c.id !== v.id && c.id.length > v.id.length && p.id.startsWith(c.id + '-'))) || ((Array.isArray(p.media) ? (p.media as string[]) : p.media ? [p.media] : []).some((m) => mine.has(base(m))))))
       if (!hit) continue
-      const posted = p.status === 'Đã đăng'
-      if (!out[k] || (posted && out[k]!.state !== 'posted')) out[k] = { state: posted ? 'posted' : 'created', url: p.url || undefined, postId: p.id }
+      const st: SocState['state'] = p.status === 'Đã đăng' ? 'posted' : p.status === 'Đã lên lịch' ? 'scheduled' : 'created'
+      const rank = { posted: 3, scheduled: 2, created: 1 } as const
+      if (!out[k] || rank[st] > rank[out[k]!.state]) out[k] = { state: st, url: p.url || undefined, postId: p.id }
     }
   }
   return out
 }
 
 /** Lịch sử phiên bản của một Creative ID: các version khác (và archive lồng sẵn) chỉ để tham chiếu; bản đang hiện nằm trên thẻ. */
-function VersionHistory({ store, g }: { store: Store; g?: CreativeGroup }) {
+function VersionHistory({ store, g, open = false }: { store: Store; g?: CreativeGroup; open?: boolean }) {
   if (!g) return null
   const items = [...g.history.flatMap((h) => [h, ...(h.archive ?? [])]), ...(g.active.archive ?? [])]
   if (!items.length) return null
   return (
-    <details className="arch vh" open={false}>
+    <details className="arch vh" open={open}>
       <summary>Lịch sử phiên bản: {items.length} bản ({items.map((a) => `v${a.id.split('-').pop()}`).join(', ')}) · đang hiện {g.label || g.active.id}</summary>
       {items.map((a) => (
         <div key={a.id} className="arch-it">
@@ -76,7 +78,11 @@ function SocialCell({ store, v }: { store: Store; v: Video }) {
   return (
     <div className="soc-cell">
       {SOC_CH.map(([k, label]) => { const x = m[k]; return x ? (
-        <span key={k} className={`soc-chip ${x.state}`} title={`${x.state === 'posted' ? 'Đã đăng' : 'Đã tạo post (chưa đăng)'} · ${x.postId}`}>{x.url ? <a href={x.url} target="_blank" rel="noreferrer">{label}</a> : label}{x.state === 'posted' ? ' ✓' : ' ·tạo'}</span>
+        <span key={k} className={`soc-chip ${x.state === 'scheduled' ? 'created' : x.state}`} title={`${x.state === 'posted' ? 'Đã đăng' : x.state === 'scheduled' ? 'Đã lên lịch' : 'Đã tạo post (chưa đăng)'} · ${x.postId} · bấm để mở bài ở tab Social`}>
+          <button type="button" className="link" style={{ padding: 0, font: 'inherit' }} onClick={() => requestOpenPost(k, x.postId)}>{label}</button>
+          {x.state === 'posted' ? ' ✓' : x.state === 'scheduled' ? ' ⏰hẹn' : ' ·tạo'}
+          {x.url ? <> <a href={x.url} target="_blank" rel="noreferrer" title="Mở bài đã đăng">↗</a></> : null}
+        </span>
       ) : <span key={k} className="soc-chip none" title="Chưa tạo post">{label} –</span> })}
     </div>
   )
@@ -98,15 +104,32 @@ export function CreativeBoard({ store, onChange }: Props) {
     onChange({ ...store, creative: exists ? store.creative.map((x) => (x.id === v.id ? v : x)) : [...store.creative, v] })
     setEditing(null)
   }
-  const [filter, setFilter] = useState<'all' | 'draft' | 'video'>('all')
+  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'video'>('all')
+  const [page, setPage] = useState(1)
+  const PAGE = 10
+  const setFilter = (f: 'all' | 'draft' | 'video') => { setFilterRaw(f); setPage(1) }
   // Nhóm theo Creative ID: grid chỉ hiện version đang hiện (active) của mỗi ID; version khác nằm trong "Lịch sử phiên bản" của thẻ
-  const groups = groupCreatives(store.creative)
+  const groups = groupCreatives(store.creative).map((g) => {
+    // Bản cũ đã ngưng hiện (is_active = false) cùng Creative ID thì đưa vào Lịch sử phiên bản của nhóm
+    const old = (store.creativeArchive ?? []).filter((a) => parseVid(a.id)?.key === g.key && !g.history.some((h) => h.id === a.id))
+    return old.length ? { ...g, history: [...g.history, ...old].sort((a, b) => (parseVid(a.id)?.ver ?? 0) - (parseVid(b.id)?.ver ?? 0)), total: g.total + old.length } : g
+  })
   const gOf = new Map(groups.map((g) => [g.active.id, g]))
   const actives = groups.map((g) => g.active)
   const isDraft = (v: Video) => v.draft ?? !v.media
   const drafts = actives.filter(isDraft).length
   // Draft (chưa có video) lên đầu, giữ nguyên thứ tự còn lại
-  const shown = [...actives.filter((v) => (filter === 'video' ? !!v.media : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (Number(b.id.match(/-(\d+)-\d+$/)?.[1] ?? 0) - Number(a.id.match(/-(\d+)-\d+$/)?.[1] ?? 0)) || b.id.localeCompare(a.id))
+  const allShown = [...actives.filter((v) => (filter === 'video' ? !!v.media : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (Number(b.id.match(/-(\d+)-\d+$/)?.[1] ?? 0) - Number(a.id.match(/-(\d+)-\d+$/)?.[1] ?? 0)) || b.id.localeCompare(a.id))
+  const pages = Math.max(1, Math.ceil(allShown.length / PAGE))
+  const cur = Math.min(page, pages)
+  const shown = allShown.slice((cur - 1) * PAGE, cur * PAGE)
+  const pager = allShown.length > PAGE ? (
+    <div className="bar" style={{ justifyContent: 'center', margin: '10px 0' }}>
+      <button className="btn" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>‹ Trước</button>
+      <span className="note">Trang {cur}/{pages} · {(cur - 1) * PAGE + 1}–{Math.min(cur * PAGE, allShown.length)} / {allShown.length}</span>
+      <button className="btn" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Sau ›</button>
+    </div>
+  ) : null
   const remove = (id: string) => onChange({ ...store, creative: store.creative.filter((x) => x.id !== id) })
 
   return (
@@ -184,6 +207,7 @@ export function CreativeBoard({ store, onChange }: Props) {
           ))}
             </>
           )}
+          {pager}
         </>
       )}
       {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={popup} g={gOf.get(popup.id)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
@@ -434,7 +458,8 @@ function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video;
   return (
         <div className="vl-dgrid">
           <section><h4>Video</h4><div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div></section>
-          <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div><VersionHistory store={store} g={g} /></section>
+          <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
+          {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
           <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
           <section><h4>Input</h4>{v.inputs ? <InputList v={v} /> : <UsedInputs store={store} v={v} />}</section>
           <section className="wide"><h4>Checklist</h4>{v.flowChecks ? <ChecklistTable v={v} /> : (

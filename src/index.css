@@ -1667,5 +1667,9 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .td-brain .td-key, .td-yest .td-key, .td-plan .td-key { background: none !important; color: inherit !important; opacity: .45; padding: 0 !important; font-weight: 400 !important; font-size: calc(11px * var(--fs, 1)); border: 0 !important; }
 .td-brain .td-key:hover, .td-yest .td-key:hover, .td-plan .td-key:hover { opacity: .9; text-decoration: underline; }
 
-/* Popup chi tiết creative: ~90% chiều rộng */
-.cz-pop .dlg { width: 90vw; max-width: 90vw; max-height: 92vh; overflow: auto; }
+/* Popup chi tiết creative: 90% rộng, 80% cao, video lớn */
+.cz-pop .dlg { width: 90vw; max-width: 90vw; height: 80vh; max-height: 80vh; overflow: auto; }
+.cz-pop .vl-dgrid > section:first-child { grid-column: span 2; }
+.cz-pop .vl-media { width: auto; display: flex; flex-wrap: wrap; gap: 12px; }
+.cz-pop .vl-media video, .cz-pop .vl-media img, .cz-pop .vl-media video.media, .cz-pop .vl-media img.media { width: auto !important; max-width: min(100%, 420px) !important; height: auto; max-height: 380px !important; }
+.cz-pop .vl-dgrid > section:first-child { max-height: none !important; overflow: visible !important; }
