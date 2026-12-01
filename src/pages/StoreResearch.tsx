@@ -397,7 +397,7 @@ export function StoreResearch({ id }: { id: StoreId }) {
 
 const num = (x: number) => x.toLocaleString('en-US')
 const mediaSrc = (path: string) => (path.startsWith('http') ? path : `/media/${path}`)
-const usdS = (n: number) => `$${n.toFixed(2).replace(/\.00$/, '')}`
+const usdS = (n: number | null | undefined) => (n == null ? '—' : `$${n.toFixed(2).replace(/\.00$/, '')}`)
 function priceCmp(sell: number, price: string | null): { text: string; tone: string } | null {
   if (!price) return null
   const n = price.split('–').map(Number).filter((x) => !Number.isNaN(x))
