@@ -64,13 +64,13 @@ export function StoreCompare({ sid }: { sid: string }) {
         </div>
       </div>
       {mode === 'merged' ? (
-        <div className="sr-tw"><table className="sr-table"><Head merged /><tbody>{merged.map((x, i) => <Row key={i} x={x} cols="merged" />)}</tbody></table></div>
+        <div className="sr-tw"><table className="sr-table cmp-t"><Head merged /><tbody>{merged.map((x, i) => <Row key={i} x={x} cols="merged" />)}</tbody></table></div>
       ) : (
         <>
           <h4>Đang chọn ({chosen.length})</h4>
-          <div className="sr-tw"><table className="sr-table"><Head /><tbody>{chosen.map((x, i) => <Row key={i} x={x} cols="chosen" />)}</tbody></table></div>
+          <div className="sr-tw"><table className="sr-table cmp-t"><Head /><tbody>{chosen.map((x, i) => <Row key={i} x={x} cols="chosen" />)}</tbody></table></div>
           <h4>Đề xuất top {prop.length}</h4>
-          <div className="sr-tw"><table className="sr-table"><Head prop /><tbody>{prop.map((x, i) => <Row key={i} x={x} cols="prop" />)}</tbody></table></div>
+          <div className="sr-tw"><table className="sr-table cmp-t"><Head prop /><tbody>{prop.map((x, i) => <Row key={i} x={x} cols="prop" />)}</tbody></table></div>
         </>
       )}
       <p className="note">Màu hàng: xanh lá = trùng (vừa chọn vừa đề xuất); vàng = chỉ đề xuất (ứng viên mới); xanh dương = chỉ đang chọn (không vào top 15 theo điểm).</p>
