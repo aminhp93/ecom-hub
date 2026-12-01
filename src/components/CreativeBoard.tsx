@@ -93,6 +93,7 @@ interface Props {
 
 export function CreativeBoard({ store, onChange }: Props) {
   const [editing, setEditing] = useState<Video | 'new' | null>(null)
+  const [reqOpen, setReqOpen] = useState(false)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
 
@@ -117,7 +118,7 @@ export function CreativeBoard({ store, onChange }: Props) {
 
   return (
     <>
-      <CreativeRequestForm store={store} onCreate={(v) => onChange({ ...store, creative: [v, ...store.creative] })} />
+      {reqOpen && <CreativeRequestForm store={store} onClose={() => setReqOpen(false)} />}
       <div className="bar">
         <h2>Creative</h2>
         <span className="sp" />
@@ -127,6 +128,7 @@ export function CreativeBoard({ store, onChange }: Props) {
         <button className={view === 'card' ? 'btn pri' : 'btn'} aria-pressed={view === 'card'} aria-label="Xem dạng thẻ" title="Dạng thẻ" onClick={() => setView('card')}>▦</button>
         <button className={view === 'list' ? 'btn pri' : 'btn'} aria-pressed={view === 'list'} aria-label="Xem dạng danh sách" title="Dạng danh sách" onClick={() => setView('list')}>☰</button>
         <button className="btn pri" onClick={() => setEditing('new')}>+ Tạo creative</button>
+        <button className="btn" onClick={() => setReqOpen(true)}>Yêu cầu creative</button>
       </div>
       {store.creative.length === 0 ? (
         <div className="card"><p>Store này chưa có video. Thêm video hoặc angle đầu tiên để bắt đầu.</p></div>
