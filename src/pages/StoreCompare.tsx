@@ -27,7 +27,7 @@ function Row({ x, cols }: { x: CmpItem; cols: 'merged' | 'chosen' | 'prop' }) {
     <tr className={`cmp-${k}`}>
       {cols === 'merged' && <td><span className={`cmp-b cmp-b-${k}`}>{LBL[k]}</span></td>}
       {cols !== 'chosen' && <td>{x.rank ?? '—'}</td>}
-      <td><code><b>{x.ex ? dispId(x.ex) : '—'}</b></code>{!x.ex && x.rank ? <div className="note">Mới (chưa có trong store)</div> : null}</td>
+      <td><code><b>{x.ex ? dispId(x.ex) : '—'}</b></code></td>
       <td><div style={{ display: 'flex', gap: 4 }}>{x.fm && <Pic src={mr.covers[x.fm] ?? ''} label="Ảnh thị trường (FastMoss)" />}{x.img && <Pic src={media(x.img)} label={x.ex ? `Ảnh trong store (${x.ex})` : 'Ảnh store'} />}</div></td>
       <td className="sr-pn"><b>{x.name}</b>{cols !== 'merged' && k === 'both' && <span className="cmp-b cmp-b-both">Trùng</span>}{x.near && <div className="note">{x.near}</div>}</td>
       <td>{x.price ?? 'Chưa kiểm'}</td>
