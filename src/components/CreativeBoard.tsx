@@ -11,6 +11,8 @@ import type { CreativeGroup } from '../data/creativeGroups'
 import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
+import { CreativeRequestForm } from './CreativeRequestForm'
+import { VideoRefLibrary } from './VideoRefLibrary'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
 
@@ -94,8 +96,10 @@ interface Props {
 }
 
 export function CreativeBoard({ store, onChange }: Props) {
+  const [sub, setSub] = useState<'list' | 'ref'>('list')
   const [editing, setEditing] = useState<Video | 'new' | null>(null)
   const [popup, setPopup] = useState<Video | null>(null)
+  const [reqOpen, setReqOpen] = useState(false)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
 
@@ -132,11 +136,22 @@ export function CreativeBoard({ store, onChange }: Props) {
   ) : null
   const remove = (id: string) => onChange({ ...store, creative: store.creative.filter((x) => x.id !== id) })
 
+  const subTabs = (
+    <div className="tabs" role="tablist" aria-label="Creative">
+      {([['list', 'Danh sách creative'], ['ref', 'Kho video ref']] as const).map(([k, l]) => (
+        <button key={k} className="tab" role="tab" aria-selected={sub === k} onClick={() => setSub(k)}>{l}</button>
+      ))}
+    </div>
+  )
+  if (sub === 'ref') return <>{subTabs}<VideoRefLibrary store={store} /></>
+
   return (
     <>
+      {subTabs}
       <div className="bar">
         <h2>Creative</h2>
         <span className="sp" />
+        <button className="btn pri" onClick={() => setReqOpen(true)}>+ Yêu cầu creative mới</button>
         {([['all', `Tất cả ${actives.length}`], ['draft', `Draft ${drafts}`], ['video', `Có video ${actives.filter((v) => !!v.media).length}`]] as const).map(([k, l]) => (
           <button key={k} className={filter === k ? 'btn pri' : 'btn'} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
@@ -210,6 +225,7 @@ export function CreativeBoard({ store, onChange }: Props) {
           {pager}
         </>
       )}
+      {reqOpen && <CreativeRequestForm store={store} onClose={() => setReqOpen(false)} />}
       {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={popup} g={gOf.get(popup.id)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
     </>

@@ -86,11 +86,13 @@ export function buildStores(rows: SupabaseRows): Store[] {
         const ms = owned('product', p.id)
         const detail = ms.find((m) => m.kind === 'doc' && /\.html?$/i.test(m.path_rel ?? ''))
         const images = ms
-          .filter((m) => m !== detail)
+          .filter((m) => m !== detail && m.role !== 'ref-competitor')
           .map((m) => ({ path: m.path_rel ?? m.drive_url, role: m.role, label: m.notes }))
+        const refm = ms.find((m) => m.role === 'ref-competitor')
         const md = p.margin_detail ?? {}
         return clean({
           id: p.legacy_id ?? p.id, code: nn(p.legacy_code), name: p.name, slug: nn(p.slug), images,
+          ref_image: refm ? { path: refm.path_rel ?? refm.drive_url, label: refm.notes } : undefined,
           price_sell_usd: nn(p.price_sell_usd), cost_ref_usd: nn(p.cost_ref_usd), cost_note: nn(p.cost_note),
           margin: { usd: nn(p.margin_usd), pct: nn(p.margin_pct), ...md },
           summary: nn(p.summary), description: nn(p.description), audience: nn(p.audience), usage: nn(p.usage),

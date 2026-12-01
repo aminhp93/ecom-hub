@@ -794,7 +794,56 @@ function worklogPlugin(): Plugin {
   }
 }
 
+// Form "Yêu cầu creative mới" ở tab Creative: ghi request.json (+ video gốc) vào 0-dashboard/dashboard-data/creative-requests/<REQ>/. Chỉ dev/preview. Claude đọc thư mục này để làm, không tự gen.
+function creativeRequestPlugin(): Plugin {
+  const root = workingRoot()
+  const dir = path.join(root, '0-dashboard', 'dashboard-data', 'creative-requests')
+  const send = (res: import('node:http').ServerResponse, code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
+  const readBody = (req: import('node:http').IncomingMessage) => new Promise<string>((resolve) => { let b = ''; req.on('data', (c) => { b += c }); req.on('end', () => resolve(b)) })
+  const handler = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => void) => {
+    const [url, qs] = (req.url ?? '').split('?')
+    if (url !== '/creative-request' && url !== '/creative-request/video') return next()
+    if (!root || root.endsWith('working-data')) return send(res, 503, { error: 'Không có thư mục Working trên Drive (chỉ chạy được ở máy local).' })
+    try {
+      if (url === '/creative-request' && req.method === 'GET') {
+        const list = fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /^REQ-/.test(n)).sort().reverse().flatMap((n) => { try { return [JSON.parse(fs.readFileSync(path.join(dir, n, 'request.json'), 'utf8'))] } catch { return [] } }) : []
+        return send(res, 200, { requests: list })
+      }
+      if (url === '/creative-request' && req.method === 'POST') {
+        const b = JSON.parse(await readBody(req)) as Record<string, unknown>
+        const s = (k: string, n = 600) => String(b[k] ?? '').trim().slice(0, n)
+        const r = { task: s('task', 20), doc: s('doc'), ref: s('ref'), product: s('product', 200), store: s('store', 40), flow: s('flow', 20), note: s('note', 2000) }
+        if (!/^(KAN|GA|GEN)-\d+$/.test(r.task)) return send(res, 400, { error: 'Task phải dạng KAN-151' })
+        if (!r.product || !r.store) return send(res, 400, { error: 'Thiếu tên sản phẩm hoặc store' })
+        const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
+        fs.mkdirSync(dir, { recursive: true })
+        const n = fs.readdirSync(dir).filter((x) => x.startsWith('REQ-' + day)).length + 1
+        const id = `REQ-${day}-${String(n).padStart(2, '0')}`
+        fs.mkdirSync(path.join(dir, id))
+        const full = { id, ...r, video: null, status: 'Chờ Claude', created_at: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 19) + '+07:00' }
+        fs.writeFileSync(path.join(dir, id, 'request.json'), JSON.stringify(full, null, 1) + '\n', { flag: 'wx' })
+        return send(res, 200, full)
+      }
+      if (url === '/creative-request/video' && req.method === 'POST') {
+        const q = new URLSearchParams(qs ?? '')
+        const id = q.get('id') ?? ''
+        if (!/^REQ-\d{4}-\d{2}-\d{2}-\d+$/.test(id) || !fs.existsSync(path.join(dir, id, 'request.json'))) return send(res, 404, { error: 'Không thấy yêu cầu' })
+        const ext = (path.extname(q.get('name') ?? '').toLowerCase().match(/^\.(mp4|mov|webm|m4v)$/) ?? [])[0]
+        if (!ext) return send(res, 400, { error: 'Chỉ nhận mp4, mov, webm, m4v' })
+        const dest = path.join(dir, id, 'source' + ext)
+        await new Promise<void>((ok, bad) => { const w = fs.createWriteStream(dest, { flags: 'wx' }); req.pipe(w); w.on('finish', () => ok()); w.on('error', bad); req.on('error', bad) })
+        const f = path.join(dir, id, 'request.json')
+        const j = JSON.parse(fs.readFileSync(f, 'utf8')); j.video = `dashboard-data/creative-requests/${id}/source${ext}`
+        fs.writeFileSync(f, JSON.stringify(j, null, 1) + '\n')
+        return send(res, 200, j)
+      }
+      return send(res, 405, { error: 'method not allowed' })
+    } catch (e) { send(res, 500, { error: String(e) }) }
+  }
+  return { name: 'store-hub-creative-request', configureServer(s) { s.middlewares.use(handler) }, configurePreviewServer(s) { s.middlewares.use(handler) } }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), workingDataPlugin(), mediaPlugin(), zernioPlugin(), jiraPlugin(), docsPlugin(), activityPlugin(), researchPlugin(), worklogPlugin()],
+  plugins: [react(), workingDataPlugin(), mediaPlugin(), zernioPlugin(), jiraPlugin(), docsPlugin(), activityPlugin(), researchPlugin(), worklogPlugin(), creativeRequestPlugin()],
 })

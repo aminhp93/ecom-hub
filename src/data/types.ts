@@ -47,6 +47,8 @@ export interface StoreProduct {
   name: string
   slug?: string
   images: { path: string; role: string; label: string }[]
+  /** Ảnh bìa của SP đối thủ (chỉ tham chiếu nội bộ, không phải ảnh bán). */
+  ref_image?: { path: string; label: string }
   price_sell_usd: number
   cost_ref_usd: number
   cost_note?: string
