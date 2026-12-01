@@ -4,6 +4,7 @@ import { useStores } from './useStores'
 import { StoreList } from './pages/StoreList'
 import { StoreDetail } from './pages/StoreDetail'
 import { MarketResearch } from './pages/MarketResearch'
+import { ProductPage } from './pages/StoreResearch'
 import { Dashboard } from './pages/Dashboard'
 import { TikTok } from './pages/TikTok'
 import { SavedVideos } from './pages/SavedVideos'
@@ -24,6 +25,8 @@ const legacyProducts = (): void => {
   if (h === '#/products' || h.startsWith('#/products/')) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${MR}${h.slice('#/products'.length)}`)
 }
 legacyProducts()
+
+const productId = (): string | null => { const m = effectiveHash().match(/^#\/product\/(.+)$/); return m ? decodeURIComponent(m[1]) : null }
 
 const isToday = (): boolean => effectiveHash() === '#/today' || effectiveHash().startsWith('#/today/')
 
@@ -88,6 +91,7 @@ export default function App() {
   const [savedVideos, setSavedVideos] = useState(isSavedVideos)
   const [docs, setDocs] = useState(isDocs)
   const [, setTick] = useState(0)
+  const prodId = productId()
   const wlTask = useWorklogRoute()
   const wlSec = useWorklogSection()
   const [collapsed, setCollapsed] = useState(() => {
@@ -149,7 +153,9 @@ export default function App() {
       </nav>
     </aside>
     <div className="wrap">
-      {docs ? (
+      {prodId ? (
+        loaded ? <ProductPage pid={prodId} /> : <p className="note">Đang tải…</p>
+      ) : docs ? (
         <Docs />
       ) : tasksPage ? (
         <Tasks />

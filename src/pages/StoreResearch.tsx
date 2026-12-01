@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { mr, useMr } from '../data/mrRepo'
 import type { FmVid, FmProd as FmProdT } from '../data/mrTypes'
 import type { Store as HubStore, StoreProduct } from '../data/types'
 import type { Listing } from '../data/mrRepo'
 import { Modal } from '../components/Modal'
+import { hub } from '../data/hubStores'
 import { StoreCompare, dispId } from './StoreCompare'
 
 /**
@@ -369,7 +370,7 @@ function Products({ s, pt }: { s: Store; pt: PTab }) {
       <ProdTable rows={s.top} chosen={chosen} mx={mx} sk={s.id} />
       </>}
       {pt === 'alt' && <AltTabs s={s} chosen={chosen} />}
-      {pt === 'cmp' && <StoreCompare sid={s.id} renderDetail={(p, x, close) => <ProductDetail p={p} x={x} onClose={close} />} />}
+      {pt === 'cmp' && <StoreCompare sid={s.id} renderDetail={(p, _x, close) => <GoProduct id={p.id} close={close} />} />}
       {pt === 'now' && <>
       <FmNow storeId={s.id} />
       </>}
@@ -490,12 +491,37 @@ function KV({ k, children }: { k: string; children: React.ReactNode }) {
   return <tr><th style={{ width: 190, textAlign: 'left', verticalAlign: 'top' }}>{k}</th><td>{children}</td></tr>
 }
 const lst = (a?: string[]) => (a && a.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{a.map((x, i) => <li key={i}>{x}</li>)}</ul> : '—')
+/** Đường dẫn trang chi tiết SP: #/product/<id> (vd. #/product/WW-P11). */
+export const productHref = (id: string): string => `#/product/${encodeURIComponent(id)}`
 export function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT; onClose: () => void }) {
+  return <Modal title={`${dispId(p.id)}. ${p.name}`} onClose={onClose} wide><ProductBody p={p} x={x} onClose={onClose} /></Modal>
+}
+function GoProduct({ id, close }: { id: string; close: () => void }) {
+  useEffect(() => { close(); window.location.hash = productHref(id) }, [])
+  return null
+}
+/** Trang riêng của một SP (thay pop-up): mở bằng #/product/<id>. */
+export function ProductPage({ pid }: { pid: string }) {
+  const g = useMr()
+  if (g.state === 'loading') return <p className="note">Đang tải…</p>
+  const st = hub.stores.find((h) => h.products?.some((q) => q.id === pid))
+  const p = st?.products?.find((q) => q.id === pid)
+  const back = () => { if (window.history.length > 1) window.history.back(); else window.location.hash = '#/market-research' }
+  if (!p || !st) return <div className="card"><p>Không tìm thấy sản phẩm “{pid}”.</p><button className="btn" onClick={back}>Quay lại</button></div>
+  return (
+    <div className="card">
+      <p className="note" style={{ margin: '0 0 6px' }}><a href={`#/store/${encodeURIComponent(st.id)}`}>{st.name}</a> › Sản phẩm</p>
+      <h2 style={{ margin: '0 0 10px' }}>{dispId(p.id)}. {p.name}</h2>
+      <ProductBody p={p} x={(mr.fm[st.id] ?? []).find((f) => f.id === p.id)} onClose={back} closeLabel="Quay lại" />
+    </div>
+  )
+}
+function ProductBody({ p, x, onClose, closeLabel = 'Đóng' }: { p: StoreProduct; x?: FmProdT; onClose: () => void; closeLabel?: string }) {
   const m = p.margin
   const [tab, setTab] = useState<'int' | 'shop'>('int')
   const l = mr.listings[p.id]
   return (
-    <Modal title={`${dispId(p.id)}. ${p.name}`} onClose={onClose} wide>
+    <>
       <div className="stack">
         {p.images?.length > 0 && (
           <div>
@@ -546,9 +572,9 @@ export function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT;
           </> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</KV>
         </tbody></table></>}
         {tab === 'shop' && <ShopifySplit p={p} l={l} />}
-        <div className="rowact"><button className="btn" onClick={onClose}>Đóng</button></div>
+        <div className="rowact"><button className="btn" onClick={onClose}>{closeLabel}</button></div>
       </div>
-    </Modal>
+    </>
   )
 }
 
@@ -556,7 +582,6 @@ export function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT;
 function StoreMapping({ store }: { store: HubStore }) {
   const [open, setOpen] = useState<string | null>(null)
   const [flt, setFlt] = useState<VidFilter>('all')
-  const [detail, setDetail] = useState<StoreProduct | null>(null)
   const fm = mr.fm[store.id] ?? []
   const list = store.products ?? []
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
@@ -583,7 +608,7 @@ function StoreMapping({ store }: { store: HubStore }) {
                 <tr key={p.id}>
                   <td>{ri + 1}</td>
                   <td><code><b>{dispId(p.id)}</b></code></td>
-                  <td><button type="button" className="btn" title="Xem chi tiết sản phẩm" aria-label={`Xem chi tiết ${p.name}`} onClick={() => setDetail(p)} style={{ padding: '2px 8px' }}>🔍</button></td>
+                  <td><a className="btn" title="Xem trang chi tiết sản phẩm" aria-label={`Xem chi tiết ${p.name}`} href={productHref(p.id)} style={{ padding: '2px 8px' }}>🔍</a></td>
                   <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
                   <td className="sr-pn"><b>{dispId(p.id)}. {p.name}</b></td>
                   <td><b>{usdS(p.price_sell_usd)}</b></td>
@@ -607,7 +632,6 @@ function StoreMapping({ store }: { store: HubStore }) {
           </tbody>
         </table>
       </div>
-      {detail && <ProductDetail p={detail} x={fm.find((f) => f.id === detail.id)} onClose={() => setDetail(null)} />}
     </div>
   )
 }
