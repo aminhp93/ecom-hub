@@ -138,7 +138,8 @@ details.more p { margin: 6px 0 0; }
 .check p { margin: 2px 0; font-size: calc(13px * var(--fs)); overflow-wrap: anywhere; }
 .grp { font: 700 calc(14px * var(--fs)) var(--display); display: flex; gap: 8px; align-items: center; margin: 14px 0 8px; }
 .note.full { color: inherit; font-size: calc(13px * var(--fs)); white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0; }
-video.media, img.media { display: block; width: 100%; max-width: 260px; max-height: 460px; border-radius: 8px; background: #000; margin: 6px 0; }
+video.media, img.media, iframe.media { display: block; width: 100%; max-width: 260px; max-height: 460px; border-radius: 8px; background: #000; margin: 6px 0; }
+iframe.media { aspect-ratio: 9 / 16; border: 0; }
 .vmedia { width: 120px; flex: none; }
 .vmedia video, .vmedia img { max-width: 120px; }
 td.miss { font-size: calc(12px * var(--fs)); max-width: 220px; overflow-wrap: anywhere; }
@@ -1666,54 +1667,3 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 /* ID task mờ ở Summary, Brainstorm, Plan, Timeline: chỉ nổi bật tiêu đề/keyword (Amin 30/11/2026) */
 .td-brain .td-key, .td-yest .td-key, .td-plan .td-key { background: none !important; color: inherit !important; opacity: .45; padding: 0 !important; font-weight: 400 !important; font-size: calc(11px * var(--fs, 1)); border: 0 !important; }
 .td-brain .td-key:hover, .td-yest .td-key:hover, .td-plan .td-key:hover { opacity: .9; text-decoration: underline; }
-
-/* Popup chi tiết creative: 90% rộng, 80% cao, video lớn */
-.cz-pop .dlg { width: 90vw; max-width: 90vw; height: 80vh; max-height: 80vh; overflow: auto; }
-.cz-pop .vl-dgrid > section:first-child { grid-column: span 2; }
-.cz-pop .vl-media { width: auto; display: flex; flex-wrap: wrap; gap: 12px; }
-.cz-pop .vl-media video, .cz-pop .vl-media img, .cz-pop .vl-media video.media, .cz-pop .vl-media img.media { width: auto !important; max-width: min(100%, 420px) !important; height: auto; max-height: 380px !important; }
-.cz-pop .vl-dgrid > section:first-child { max-height: none !important; overflow: visible !important; }
-
-/* Worklog dạng bảng: Việc ở trái, Trạng thái / Ai làm / Giờ / Ghi chú ở bên phải */
-.wl-table ul { list-style: none; margin: 0; padding: 0; display: block; }
-.wl-table .wl-item { border-radius: 0; border-width: 0 0 1px 0; border-left-width: 0; background: transparent; }
-.wl-row, .wl-ib { display: grid; grid-template-columns: minmax(0, 1fr) 92px 96px 130px 120px; gap: 12px; align-items: center; }
-.tw-log .wl-row { cursor: pointer; padding: 6px 0; }
-.wl-head { padding: 6px 10px; border-bottom: 2px solid var(--line); font-size: calc(11px * var(--fs)); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
-.wl-ib { padding: 8px 10px; }
-.wl-act { -webkit-line-clamp: 3; }
-.wl-st { justify-self: start; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; font-size: calc(11.5px * var(--fs)); white-space: nowrap; }
-.wl-st.done { color: var(--ok); border-color: var(--ok); } .wl-st.wait { color: var(--bad); border-color: var(--bad); } .wl-st.doing { color: var(--ink); border-color: var(--ink); font-weight: 700; } .wl-st.todo { color: var(--muted); border-style: dashed; }
-.wl-time, .wl-actor { font-size: calc(11.5px * var(--fs)); color: var(--muted); white-space: nowrap; }
-@media (max-width: 720px) {
-  .wl-head { display: none; }
-  .wl-row, .wl-ib { grid-template-columns: 1fr auto; row-gap: 4px; }
-  .wl-act { grid-column: 1 / -1; }
-  .wl-flags { grid-column: 1 / -1; }
-}
-
-/* Bảng worklog của task: Việc rộng ở trái, thông tin phụ gọn ở phải, evidence/verify/next gập trong "Chi tiết" */
-.tk-wt { min-width: 640px; table-layout: auto; }
-.tk-wt td:first-child { min-width: 240px; max-width: none; width: 100%; }
-.tk-wt td:not(:first-child), .tk-wt th:not(:first-child) { white-space: nowrap; width: 1%; }
-.tk-wt td:nth-child(5) { white-space: normal; min-width: 120px; max-width: 200px; }
-.tk-when { line-height: 1.35; }
-.tk-more > summary { cursor: pointer; color: var(--muted); }
-.tk-moreb { white-space: normal; min-width: 280px; max-width: 420px; display: grid; gap: 4px; font-size: calc(12px * var(--fs)); overflow-wrap: anywhere; }
-.tk-moreb p { margin: 0; }
-.tk-wt td { vertical-align: top; }
-
-.tk-wt td:not(:first-child), .tk-wt th:not(:first-child) { padding-left: 6px; padding-right: 6px; font-size: calc(12px * var(--fs)); }
-.tk-wt td:nth-child(5) { max-width: 110px; min-width: 90px; }
-.tk-wt th { text-transform: none; letter-spacing: 0; }
-
-/* Nhật ký phiên + Worklog gộp một khối, mặc định gập */
-.nk > summary .note { margin-left: 8px; }
-.nk .card { border: 0; box-shadow: none; background: transparent; padding: 0; }
-.nk .card > h2, .nk .jr > h2, .nk .td-wl > h2 { display: none; }
-.aw-merged { display: grid; gap: 8px; }
-.aw-merged .aw-h { margin: 8px 0 0; font-size: calc(14px * var(--fs)); display: flex; gap: 8px; align-items: center; }
-.aw-merged .td-body { margin-top: 0; }
-
-/* Timeline đứng trên cùng, phía trên 4 thẻ 0–3 (Amin 01/12) */
-.td-phases .td-phase.td-ph4 { order: -1; }
