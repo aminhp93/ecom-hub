@@ -19,13 +19,14 @@ const SOC_CH = [['FB', 'FB'], ['IG', 'IG'], ['TT', 'TikTok'], ['YT', 'YT']] as c
 type SocState = { state: 'posted' | 'created'; url?: string; postId: string }
 export function socialOf(store: Store, v: Video): Partial<Record<'FB' | 'IG' | 'TT' | 'YT', SocState>> {
   const ids = new Set(store.creative.map((c) => c.id))
-  const base = (x: string) => x.split('/').pop() ?? x
-  const mine = new Set((Array.isArray(v.media) ? v.media : v.media ? [v.media] : []).map(base))
+  const base = (x: unknown) => typeof x === 'string' ? (x.split('/').pop() ?? x) : ''
+  const mediaNames = (m: unknown): string[] => Array.isArray(m) ? m.map(base).filter(Boolean) : typeof m === 'string' ? [base(m)] : []
+  const mine = new Set(mediaNames(v.media))
   const out: Partial<Record<'FB' | 'IG' | 'TT' | 'YT', SocState>> = {}
   for (const [k] of SOC_CH) {
     for (const p of store.social?.[k]?.posts ?? []) {
       const head = (p.title ?? '').split(' · ')[0].trim()
-      const hit = p.creative === v.id || (v.archive ?? []).some((a) => a.id === p.creative) || (!ids.has(p.creative ?? '') && (head === v.id || (p.id.startsWith(v.id + '-') && !store.creative.some((c) => c.id !== v.id && c.id.length > v.id.length && p.id.startsWith(c.id + '-'))) || (p.media && mine.has(base(p.media)))))
+      const hit = p.creative === v.id || (v.archive ?? []).some((a) => a.id === p.creative) || (!ids.has(p.creative ?? '') && (head === v.id || (p.id.startsWith(v.id + '-') && !store.creative.some((c) => c.id !== v.id && c.id.length > v.id.length && p.id.startsWith(c.id + '-'))) || (p.media && mediaNames(p.media).some((n) => mine.has(n)))))
       if (!hit) continue
       const posted = p.status === 'Đã đăng'
       if (!out[k] || (posted && out[k]!.state !== 'posted')) out[k] = { state: posted ? 'posted' : 'created', url: p.url || undefined, postId: p.id }
