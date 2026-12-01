@@ -433,7 +433,7 @@ function Products({ s, pt }: { s: Store; pt: PTab }) {
       <ProdTable rows={s.top} chosen={chosen} mx={mx} sk={s.id} />
       </>}
       {pt === 'alt' && <AltTabs s={s} chosen={chosen} />}
-      {pt === 'cmp' && <StoreCompare sid={s.id} />}
+      {pt === 'cmp' && <StoreCompare sid={s.id} renderDetail={(p, x, close) => <ProductDetail p={p} x={x} onClose={close} />} />}
       {pt === 'now' && <>
       <FmNow storeId={s.id} />
       </>}
@@ -554,7 +554,7 @@ function KV({ k, children }: { k: string; children: React.ReactNode }) {
   return <tr><th style={{ width: 190, textAlign: 'left', verticalAlign: 'top' }}>{k}</th><td>{children}</td></tr>
 }
 const lst = (a?: string[]) => (a && a.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{a.map((x, i) => <li key={i}>{x}</li>)}</ul> : '—')
-function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT; onClose: () => void }) {
+export function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT; onClose: () => void }) {
   const m = p.margin
   const [tab, setTab] = useState<'int' | 'shop'>('int')
   const l = mr.listings[p.id]

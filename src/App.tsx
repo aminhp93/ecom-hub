@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { hub } from './data/hubStores'
 import { useStores } from './useStores'
 import { StoreList } from './pages/StoreList'
 import { StoreDetail } from './pages/StoreDetail'
@@ -77,6 +78,7 @@ function NavLink({ n, current, kid }: { n: NavItem; current: string; kid?: boole
 
 export default function App() {
   const { stores, loaded, create, save, remove, reset } = useStores()
+  hub.stores = stores
   const [id, setId] = useState<string | null>(parse)
   const [products, setProducts] = useState(isProducts)
   const [today, setToday] = useState(isToday)

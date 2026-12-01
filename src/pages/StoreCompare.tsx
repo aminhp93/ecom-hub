@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { COMPARE, type CmpItem } from '../data/compareSeed'
 import { mr } from '../data/mrRepo'
+import { hub } from '../data/hubStores'
+import type { StoreProduct } from '../data/types'
+import type { FmProd } from '../data/mrTypes'
+import { Modal } from '../components/Modal'
 
 /** Tab "Đang chọn vs Đề xuất" (Amin yêu cầu 01/12/2026, KAN-152/S2): SP đang chọn (không tính 9 SP cũ) so với top 15 đề xuất theo điểm có trọng số. Trùng = vừa đang chọn vừa được đề xuất. */
 /** ID hiển thị chuẩn: 2 chữ store + số (WW01, AQ01, HE01, FC01). Khoá nội bộ giữ nguyên (ww-a…). */
@@ -20,11 +24,12 @@ function Pic({ src, label, size = 64 }: { src: string; label: string; size?: num
 const kind = (x: CmpItem) => (x.chosen && x.rank ? 'both' : x.rank ? 'prop' : 'chosen')
 const LBL: Record<string, string> = { both: 'Trùng', prop: 'Chỉ đề xuất', chosen: 'Chỉ đang chọn' }
 
-function Row({ x, cols }: { x: CmpItem; cols: 'merged' | 'chosen' | 'prop' }) {
+function Row({ x, cols, onOpen }: { x: CmpItem; cols: 'merged' | 'chosen' | 'prop'; onOpen: (x: CmpItem) => void }) {
   const k = kind(x)
   const warn = [...x.risk, ...(x.cost_flag ? [x.cost_flag] : []), ...(x.note ? [x.note] : [])].join('; ')
   return (
     <tr className={`cmp-${k}`}>
+      <td><button type="button" className="btn" title="Mở toàn bộ thông tin sản phẩm" aria-label={`Xem chi tiết ${x.name}`} onClick={() => onOpen(x)} style={{ padding: '2px 8px' }}>▸</button></td>
       {cols === 'merged' && <td><span className={`cmp-b cmp-b-${k}`}>{LBL[k]}</span></td>}
       {cols !== 'chosen' && <td>{x.rank ?? '—'}</td>}
       <td><code><b>{x.ex ? dispId(x.ex) : '—'}</b></code></td>
@@ -42,11 +47,47 @@ function Row({ x, cols }: { x: CmpItem; cols: 'merged' | 'chosen' | 'prop' }) {
   )
 }
 const Head = ({ merged, prop }: { merged?: boolean; prop?: boolean }) => (
-  <thead><tr>{merged && <th>Trạng thái</th>}{(merged || prop) && <th>Hạng đề xuất</th>}<th>ID</th><th>Ảnh (thị trường · store)</th><th>Sản phẩm</th><th>Giá bán / khung $</th><th>Đơn 28d</th><th>Đơn 90d</th><th>Đà 28/90</th><th>Biên thô</th><th>Shop</th><th>Điểm</th><th>Rủi ro / ghi chú</th></tr></thead>
+  <thead><tr><th aria-label="Chi tiết"></th>{merged && <th>Trạng thái</th>}{(merged || prop) && <th>Hạng đề xuất</th>}<th>ID</th><th>Ảnh (thị trường · store)</th><th>Sản phẩm</th><th>Giá bán / khung $</th><th>Đơn 28d</th><th>Đơn 90d</th><th>Đà 28/90</th><th>Biên thô</th><th>Shop</th><th>Điểm</th><th>Rủi ro / ghi chú</th></tr></thead>
 )
 
-export function StoreCompare({ sid }: { sid: string }) {
+type RenderDetail = (p: StoreProduct, x: FmProd | undefined, close: () => void) => ReactNode
+const hubProduct = (sid: string, ex: string | null): StoreProduct | undefined => {
+  if (!ex) return undefined
+  const st = hub.stores.find((h) => h.id === sid || h.name.toLowerCase().replace(/\s/g, '') === sid)
+  return st?.products?.find((p) => p.id === ex)
+}
+const Line = ({ k, v }: { k: string; v: ReactNode }) => (v === null || v === undefined || v === '' ? null : <tr><th style={{ width: 170, textAlign: 'left', verticalAlign: 'top' }}>{k}</th><td>{v}</td></tr>)
+/** SP chỉ đề xuất (chưa có trong store): hiện mọi thông tin có từ FastMoss/phân tích, thông tin nào chưa có thì bỏ trống. */
+function ProposedDetail({ x, onClose }: { x: CmpItem; onClose: () => void }) {
+  const cover = x.fm ? mr.covers[x.fm] : ''
+  return (
+    <Modal title={x.name} onClose={onClose} wide>
+      <div className="stack">
+        {cover ? <a href={cover} target="_blank" rel="noreferrer"><img className="sr-img" style={{ width: 200, height: 200, objectFit: 'cover' }} src={cover} alt={x.name} referrerPolicy="no-referrer" /></a> : null}
+        <table className="sr-table"><tbody>
+          <Line k="Trạng thái" v="Ứng viên đề xuất, chưa có trong store" />
+          <Line k="Hạng đề xuất / điểm" v={x.rank ? `#${x.rank}${x.score !== null ? ` · ${x.score} điểm` : ''}` : null} />
+          <Line k="Giá thị trường $" v={x.price} />
+          <Line k="Biên thô" v={x.gm !== null ? `${x.gm}%` : null} />
+          <Line k="Đơn 28d / 90d" v={x.u28 !== null ? `${x.u28.toLocaleString('en-US')} / ${x.u90 !== null ? x.u90.toLocaleString('en-US') : '—'}` : null} />
+          <Line k="Đà 28/90" v={x.trend !== null ? x.trend.toFixed(2) : null} />
+          <Line k="Đơn / 1000 view" v={x.o1k} />
+          <Line k="View video mẫu" v={x.plays !== null ? x.plays.toLocaleString('en-US') : null} />
+          <Line k="Shop" v={x.shop ? `${x.shop}${x.nshop && x.nshop > 1 ? ` (${x.nshop} SP trong pool)` : ''}` : null} />
+          <Line k="Rủi ro" v={x.risk.length ? x.risk.join('; ') : null} />
+          <Line k="Cảnh báo giá nhập" v={x.cost_flag} />
+          <Line k="Ghi chú" v={x.note} />
+          <Line k="FastMoss" v={x.fm ? <a href={`https://www.fastmoss.com/e-commerce/detail/${x.fm}`} target="_blank" rel="noreferrer"><code>{x.fm}</code></a> : null} />
+        </tbody></table>
+        <div className="rowact"><button className="btn" onClick={onClose}>Đóng</button></div>
+      </div>
+    </Modal>
+  )
+}
+
+export function StoreCompare({ sid, renderDetail }: { sid: string; renderDetail?: RenderDetail }) {
   const [mode, setMode] = useState<'merged' | 'side'>('merged')
+  const [open, setOpen] = useState<CmpItem | null>(null)
   const all = COMPARE[sid] ?? []
   if (!all.length) return <p className="note">Chưa có dữ liệu so sánh cho store này.</p>
   const chosen = all.filter((x) => x.chosen).sort((a, b) => (b.u28 ?? -1) - (a.u28 ?? -1))
@@ -64,15 +105,21 @@ export function StoreCompare({ sid }: { sid: string }) {
         </div>
       </div>
       {mode === 'merged' ? (
-        <div className="sr-tw"><table className="sr-table cmp-t"><Head merged /><tbody>{merged.map((x, i) => <Row key={i} x={x} cols="merged" />)}</tbody></table></div>
+        <div className="sr-tw"><table className="sr-table cmp-t"><Head merged /><tbody>{merged.map((x, i) => <Row key={i} x={x} cols="merged" onOpen={setOpen} />)}</tbody></table></div>
       ) : (
         <>
           <h4>Đang chọn ({chosen.length})</h4>
-          <div className="sr-tw"><table className="sr-table cmp-t"><Head /><tbody>{chosen.map((x, i) => <Row key={i} x={x} cols="chosen" />)}</tbody></table></div>
+          <div className="sr-tw"><table className="sr-table cmp-t"><Head /><tbody>{chosen.map((x, i) => <Row key={i} x={x} cols="chosen" onOpen={setOpen} />)}</tbody></table></div>
           <h4>Đề xuất top {prop.length}</h4>
-          <div className="sr-tw"><table className="sr-table cmp-t"><Head prop /><tbody>{prop.map((x, i) => <Row key={i} x={x} cols="prop" />)}</tbody></table></div>
+          <div className="sr-tw"><table className="sr-table cmp-t"><Head prop /><tbody>{prop.map((x, i) => <Row key={i} x={x} cols="prop" onOpen={setOpen} />)}</tbody></table></div>
         </>
       )}
+      {open && (() => {
+        const p = hubProduct(sid, open.ex)
+        const close = () => setOpen(null)
+        if (p && renderDetail) return renderDetail(p, (mr.fm[sid] ?? []).find((f) => f.id === p.id), close)
+        return <ProposedDetail x={open} onClose={close} />
+      })()}
       <p className="note">Màu hàng: xanh lá = trùng (vừa chọn vừa đề xuất); vàng = chỉ đề xuất (ứng viên mới); xanh dương = chỉ đang chọn (không vào top 15 theo điểm).</p>
     </div>
   )
