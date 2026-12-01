@@ -635,7 +635,7 @@ function StoreMapping({ store }: { store: HubStore }) {
       </div>
       <div className="sr-tw">
         <table className="sr-table">
-          <thead><tr><th>#</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th><th>Giá FastMoss (đề xuất tham chiếu)</th><th>Listing FastMoss tương ứng</th><th>Video related</th></tr></thead>
+          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th><th>Giá FastMoss (đề xuất tham chiếu)</th><th>Listing FastMoss tương ứng</th><th>Video related</th></tr></thead>
           <tbody>
             {list.map((p, ri) => {
               const x = fm.find((f) => f.id === p.id)
@@ -646,6 +646,7 @@ function StoreMapping({ store }: { store: HubStore }) {
               return [
                 <tr key={p.id}>
                   <td>{ri + 1}</td>
+                  <td><code><b>{dispId(p.id)}</b></code></td>
                   <td><button type="button" className="btn" title="Xem chi tiết sản phẩm" aria-label={`Xem chi tiết ${p.name}`} onClick={() => setDetail(p)} style={{ padding: '2px 8px' }}>🔍</button></td>
                   <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
                   <td className="sr-pn"><b>{dispId(p.id)}. {p.name}</b></td>
@@ -655,7 +656,7 @@ function StoreMapping({ store }: { store: HubStore }) {
                   <td>{x && x.vids.length ? <button type="button" className="mr-fold" aria-expanded={isOpen} onClick={() => flt === 'all' && setOpen(open === p.id ? null : p.id)}><span className="mr-chev" aria-hidden="true">{isOpen ? '▾' : '▸'}</span><b>{shown.length}</b>{x.vt !== null && x.vt > x.vids.length && <span className="note">/{num(x.vt)}</span>}</button> : '—'}</td>
                 </tr>,
                 isOpen && x && (
-                  <tr key={p.id + '-v'}><td colSpan={8}>
+                  <tr key={p.id + '-v'}><td colSpan={9}>
                     <table className="sr-table">
                       <thead><tr><th>#</th><th>Creator</th><th>Caption</th><th>Lý do video ở vị trí này</th><th>Link</th></tr></thead>
                       <tbody>{shown.map((y, i) => (
