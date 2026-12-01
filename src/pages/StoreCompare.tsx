@@ -27,8 +27,9 @@ function Row({ x, cols }: { x: CmpItem; cols: 'merged' | 'chosen' | 'prop' }) {
     <tr className={`cmp-${k}`}>
       {cols === 'merged' && <td><span className={`cmp-b cmp-b-${k}`}>{LBL[k]}</span></td>}
       {cols !== 'chosen' && <td>{x.rank ?? '—'}</td>}
+      <td><code><b>{x.ex ? dispId(x.ex) : '—'}</b></code>{!x.ex && x.rank ? <div className="note">Mới (chưa có trong store)</div> : null}</td>
       <td><div style={{ display: 'flex', gap: 4 }}>{x.fm && <Pic src={mr.covers[x.fm] ?? ''} label="Ảnh thị trường (FastMoss)" />}{x.img && <Pic src={media(x.img)} label={x.ex ? `Ảnh trong store (${x.ex})` : 'Ảnh store'} />}</div></td>
-      <td className="sr-pn"><b>{x.name}</b>{x.ex && <code> {dispId(x.ex)}</code>}{cols !== 'merged' && k === 'both' && <span className="cmp-b cmp-b-both">Trùng</span>}{x.near && <div className="note">{x.near}</div>}</td>
+      <td className="sr-pn"><b>{x.name}</b>{cols !== 'merged' && k === 'both' && <span className="cmp-b cmp-b-both">Trùng</span>}{x.near && <div className="note">{x.near}</div>}</td>
       <td>{x.price ?? 'Chưa kiểm'}</td>
       <td><b>{n(x.u28)}</b></td>
       <td>{n(x.u90)}</td>
@@ -41,7 +42,7 @@ function Row({ x, cols }: { x: CmpItem; cols: 'merged' | 'chosen' | 'prop' }) {
   )
 }
 const Head = ({ merged, prop }: { merged?: boolean; prop?: boolean }) => (
-  <thead><tr>{merged && <th>Trạng thái</th>}{(merged || prop) && <th>Hạng đề xuất</th>}<th>Ảnh (thị trường · store)</th><th>Sản phẩm</th><th>Giá bán / khung $</th><th>Đơn 28d</th><th>Đơn 90d</th><th>Đà 28/90</th><th>Biên thô</th><th>Shop</th><th>Điểm</th><th>Rủi ro / ghi chú</th></tr></thead>
+  <thead><tr>{merged && <th>Trạng thái</th>}{(merged || prop) && <th>Hạng đề xuất</th>}<th>ID</th><th>Ảnh (thị trường · store)</th><th>Sản phẩm</th><th>Giá bán / khung $</th><th>Đơn 28d</th><th>Đơn 90d</th><th>Đà 28/90</th><th>Biên thô</th><th>Shop</th><th>Điểm</th><th>Rủi ro / ghi chú</th></tr></thead>
 )
 
 export function StoreCompare({ sid }: { sid: string }) {
