@@ -580,17 +580,12 @@ function StoreMapping({ store }: { store: HubStore }) {
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
     <div className="stack">
-      <div>
-        <h3>Sản phẩm đã chốt ↔ FastMoss ({list.length})</h3>
-        <p className="note">Hai nguồn đặt cạnh nhau, không gộp: trái = SP của store (ảnh, tên, giá bán chốt từ products.json); phải = SP tìm được trên FastMoss {mr.asof} (giá thị trường đề xuất tham chiếu, video related). Video xếp theo đơn bán 90 ngày giảm dần, cột "Lý do" giải thích vì sao video ở vị trí đó. "—" = chưa lấy được hoặc không có listing khớp.</p>
-      </div>
       <div className="tabs" role="group" aria-label="Lọc video highlight">
         <span className="note">Lọc video highlight:</span>
         {FILTERS.map(([k, label]) => (
           <button key={k} type="button" className={`tab${flt === k ? ' active' : ''}`} aria-pressed={flt === k} onClick={() => setFlt(k)}>{label}</button>
         ))}
       </div>
-      {flt !== 'all' && <p className="note">Đang lọc: mỗi sản phẩm chỉ hiện tối đa 3 video đứng đầu theo tiêu chí đã chọn (trong 10 video lấy được), danh sách tự mở cho tất cả sản phẩm. Chọn "Tất cả" để quay lại xem từng sản phẩm.</p>}
       <div className="sr-tw">
         <table className="sr-table">
           <thead><tr><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th><th>Giá FastMoss (đề xuất tham chiếu)</th><th>Listing FastMoss tương ứng</th><th>Video related</th></tr></thead>
@@ -631,39 +626,13 @@ function StoreMapping({ store }: { store: HubStore }) {
   )
 }
 
-/** Top 15 từ Market Research, chỉ các cột cần: ảnh, tên, giá thị trường, đơn bán. */
-function StoreTop15({ s }: { s: Store }) {
-  const mine = new Set((mr.fm[s.id] ?? []).map((x) => x.pid).filter(Boolean) as string[])
-  const [det, setDet] = useState<Row | null>(null)
-  return (
-    <div className="stack">
-      <div><h3>{s.topTitle}</h3><p className="note">Lấy từ Market Research (FastMoss MCP, US, {s.asOf ?? '27/11/2026'}). Dòng có nhãn "Đã chốt" là SP đang nằm trong danh sách của store.</p></div>
-      <div className="sr-tw">
-        <table className="sr-table">
-          <thead><tr><th>#</th><th>Ảnh</th><th>Sản phẩm</th><th>Giá thị trường $</th><th>Đơn 28 ngày</th><th>Đơn 90 ngày</th></tr></thead>
-          <tbody>{s.top.map((x, i) => (
-            <tr key={x.id} className={mine.has(x.id) ? 'sr-chosen' : ''} {...topRow(x, setDet)}>
-              <td>{i + 1}</td><td><Thumb id={x.id} /></td>
-              <td className="sr-pn"><b>{x.n}</b>{mine.has(x.id) && <span className="badge lb-s">Đã chốt</span>}{x.note && <div className="note">{x.note}</div>}</td>
-              <td>{x.price}</td><td><b>{num(x.u28)}</b></td><td>{num(x.u90)}</td>
-            </tr>
-          ))}</tbody>
-        </table>
-      </div>
-      {det && <TopDetail x={det} sk={s.id} onClose={() => setDet(null)} />}
-    </div>
-  )
-}
-
-/** Dùng ở trang store/<id>: danh sách SP từ Market Research (top 15 + ứng viên + giá nhập AliExpress), cùng dữ liệu với tab Sản phẩm. */
+/** Dùng ở trang store/<id>, tab Sản phẩm: chỉ SP đã chốt đang dùng trên Shopify (top 15 xem ở trang Market Research). */
 export function StoreResearchProducts({ store }: { store: HubStore }) {
   const g = useMr()
   if (g.state !== 'ready') return <MrGate g={g} />
-  const s = STORES.find((x) => x.id === store.id)
   return (
     <div className="stack">
       <StoreMapping store={store} />
-      {s ? <StoreTop15 s={s} /> : <p className="note">Store này chưa có top 15 từ Market Research.</p>}
     </div>
   )
 }

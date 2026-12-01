@@ -46,7 +46,6 @@ const ICON = {
 // Thứ tự menu (KAN-131): Hôm nay, Bảng điều khiển, Dropship (Store, Market Research), TikTok Shop US, Tài liệu. Route giữ nguyên.
 const NAV: (NavItem | { group: string; items: NavItem[] })[] = [
   { href: '#/today', label: 'Hôm nay', icon: ICON.today },
-  { href: '#/dashboard', label: 'Bảng điều khiển', icon: ICON.dash },
   { href: '#/tasks', label: 'Task', icon: ICON.tasks },
   { group: 'Dropship', items: [
     { href: '#/', label: 'Store', icon: ICON.store },

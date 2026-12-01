@@ -60,7 +60,7 @@ function Card({ r, used, onPlay }: { r: Ref; used: string[]; onPlay: () => void 
   return (
     <div className="card stack" style={{ padding: 10 }}>
       <button className="thumb" style={{ width: '100%', aspectRatio: '16/9', cursor: 'pointer', overflow: 'hidden', padding: 0 }} onClick={onPlay} disabled={!r.file} aria-label={`Xem video ${name}`}>
-        {fr && !badImg ? <img src={fr} alt="" loading="lazy" onError={() => setBadImg(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span>{r.file ? '▶ Xem video' : 'Chỉ có link gốc'}</span>}
+        {fr && !badImg ? <img src={fr} alt="" loading="lazy" onError={() => setBadImg(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : r.file ? <video src={`/media/${enc(r.file)}#t=0.5`} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} /> : <span>Chỉ có link gốc, chưa tải file</span>}
       </button>
       <p style={{ margin: 0, fontWeight: 600, wordBreak: 'break-word' }}>{r.id}</p>
       <p className="note" style={{ margin: 0 }}>{r.nenTang}{r.taiKhoan ? ` · ${r.taiKhoan}` : ''} · xem {r.ngay || '—'}</p>
@@ -86,7 +86,8 @@ export function VideoRefLibrary({ store }: { store: Store }) {
   const [all, setAll] = useState<Ref[] | null>(null)
   const [state, setState] = useState<'loading' | 'ok' | 'nodev'>('loading')
   const [kind, setKind] = useState<'all' | 'doi-thu' | 'mine'>('all')
-  const [shown, setShown] = useState(24)
+  const PER = 10
+  const [page, setPage] = useState(0)
   const [play, setPlay] = useState<Ref | null>(null)
 
   useEffect(() => {
@@ -108,7 +109,8 @@ export function VideoRefLibrary({ store }: { store: Store }) {
 
   const mine = useMemo(() => (all ?? []).filter((r) => r.store === store.id), [all, store.id])
   const list = useMemo(() => mine.filter((r) => kind === 'all' || (kind === 'mine') === isMine(r)), [mine, kind])
-  useEffect(() => setShown(24), [kind, store.id])
+  useEffect(() => setPage(0), [kind, store.id])
+  const pages = Math.max(1, Math.ceil(list.length / PER))
 
   return (
     <div className="card stack">
@@ -125,9 +127,13 @@ export function VideoRefLibrary({ store }: { store: Store }) {
           </div>
           {list.length === 0 && <p className="note">Chưa có video ref nào trong nhóm này.</p>}
           <div className="vgrid">
-            {list.slice(0, shown).map((r) => <Card key={r.id} r={r} used={usedBy(r)} onPlay={() => setPlay(r)} />)}
+            {list.slice(page * PER, page * PER + PER).map((r) => <Card key={r.id} r={r} used={usedBy(r)} onPlay={() => setPlay(r)} />)}
           </div>
-          {list.length > shown && <button className="btn" onClick={() => setShown(shown + 24)}>Hiện thêm ({list.length - shown} video nữa)</button>}
+          {pages > 1 && <div className="chips" style={{ alignItems: 'center' }}>
+            <button className="btn" disabled={page === 0} onClick={() => setPage(page - 1)}>‹ Trước</button>
+            <span className="note">Trang {page + 1}/{pages} · {page * PER + 1}–{Math.min(list.length, page * PER + PER)} / {list.length} video</span>
+            <button className="btn" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Sau ›</button>
+          </div>}
         </>
       )}
       {play && (

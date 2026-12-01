@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Store } from '../data/types'
 import { RESEARCH } from '../data/research'
 import { Pill } from './ui'
@@ -9,20 +10,24 @@ const TONE = { 'nguồn': 'ok', 'suy luận': 'warn', 'chưa có': 'bad' } as co
 
 // Tab "Nghiên cứu" (KAN-115 Bước 0, 0A): chân dung khách + tiêu chí video của store, dùng để đánh giá creative.
 export function ResearchTab({ store }: { store: Store }) {
+  const [sub, setSub] = useState<'status' | 'ref' | 'persona' | 'criteria'>('status')
   const r = RESEARCH[store.id]
-  if (!r) return <p className="note">Store này chưa có hồ sơ nghiên cứu.</p>
-  const rows = (items: typeof r.persona.who) => (
+  const none = <p className="note">Store này chưa có hồ sơ nghiên cứu.</p>
+  const rows = (items: NonNullable<typeof r>['persona']['who']) => (
     <ul className="dc-rules">{items.map((f) => (
       <li key={f.t}>{f.t} <Pill tone={TONE[f.level]}>{f.level}</Pill> <span className="note">({f.src})</span></li>
     ))}</ul>
   )
   return (
     <>
-      <StatusSummary store={store} />
-
-      <VideoRefLibrary store={store} />
-
-      <div className="card stack">
+      <div className="tabs" role="tablist" aria-label="Nghiên cứu & insight">
+        {([['status', 'Hiện trạng'], ['ref', 'Kho video ref'], ['persona', 'Chân dung khách hàng'], ['criteria', 'Tiêu chí video của store']] as const).map(([k, l]) => (
+          <button key={k} className="tab" role="tab" aria-selected={sub === k} onClick={() => setSub(k)}>{l}</button>
+        ))}
+      </div>
+      {sub === 'status' && <StatusSummary store={store} />}
+      {sub === 'ref' && <VideoRefLibrary store={store} />}
+      {sub === 'persona' && (!r ? none : <div className="card stack">
         <h2>Chân dung khách hàng</h2>
         <p className="note">Chỉ ghi điều có nguồn. "Suy luận" = rút từ angle và creative, chưa kiểm bằng dữ liệu khách thật. Store chưa bán nên chưa có số liệu khách.</p>
         <div className="dc-two">
@@ -31,8 +36,9 @@ export function ResearchTab({ store }: { store: Store }) {
           <div><p className="db-sec">Mua và giá</p>{rows(r.persona.buy)}</div>
           <div><p className="db-sec">Chưa biết</p><ul className="dc-rules">{r.persona.unknown.map((x) => <li key={x}>{x}</li>)}</ul></div>
         </div>
-      </div>
+      </div>)}
 
+      {sub === 'criteria' && (!r ? none : <>
       <div className="card stack">
         <h2>Tiêu chí video của store</h2>
         <p className="banner">Sản phẩm đúng hình (Product Truth): {r.truth}</p>
@@ -65,6 +71,7 @@ export function ResearchTab({ store }: { store: Store }) {
         <summary><b>Thang chấm video (dùng cho mọi store)</b> <span className="note">bấm để mở</span></summary>
         <CriteriaTables />
       </details>
+      </>)}
     </>
   )
 }

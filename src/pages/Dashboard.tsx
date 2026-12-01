@@ -175,6 +175,25 @@ export function TaskCard({ t, bare, noWorklog }: { t: DashTask; bare?: boolean; 
   )
 }
 
+/** Tạm thời (Amin 01/12): mở task chỉ hiện Checklist + Worklog; Input/Output/Progress để một dòng placeholder. UI cũ là TaskCard, giữ nguyên để dùng lại sau. */
+function TaskLite({ t }: { t: DashTask }) {
+  const wl = useTaskItems(t.key)
+  const hasCk = !!(t.verify?.length || t.requirements?.length)
+  return (
+    <div className="stack">
+      <section>
+        <p className="tc-fl">Checklist</p>
+        {hasCk ? <VerifyList t={t} /> : <p className="note">Chưa có checklist</p>}
+      </section>
+      <section className="tc-wl">
+        <p className="tc-fl">Worklog</p>
+        <WorklogGroup task={t.key} items={wl.items} loading={wl.loading} error={wl.error} />
+      </section>
+      <p className="note">Input · Output · Progress: sẽ làm sau (placeholder).</p>
+    </div>
+  )
+}
+
 function brief(t: DashTask) {
   const x = lines(t.notes?.progress)
   const y = x.length ? x : lines(t.notes?.next)
@@ -229,7 +248,7 @@ function TaskTable({ title, tasks }: { title: string; tasks: DashTask[] }) {
                         return <span className="tt-c2" title={`${w.item_id} · ${w.status} · ${w.action}`}><mark className="tt-kw">{keyword(w.action)}</mark> <span className="note">{w.section_id} · {w.date.slice(8)}/{w.date.slice(5, 7)}</span></span>
                       })()}</td>
                     </tr>,
-                    on && <tr key={t.key + '-d'} className="tt-det"><td colSpan={3}><div className="tt-tm"><FocusTimer k={t.key} /></div><TaskCard t={t} bare /></td></tr>,
+                    on && <tr key={t.key + '-d'} className="tt-det"><td colSpan={3}><TaskLite t={t} /></td></tr>,
                   ]
                 })}
               </tbody>
@@ -474,7 +493,7 @@ export function Dashboard() {
     <div className="stack">
       <div className="db-top">
         <div>
-          <h1>Bảng điều khiển</h1>
+          <h1>Archive</h1>
         </div>
         {live.at && <span className="note" title="Trạng thái task lấy trực tiếp từ Jira, làm mới mỗi 90 giây">Jira trực tiếp {pad(new Date(live.at).getHours())}:{pad(new Date(live.at).getMinutes())}</span>}
         {live.error && <span className="pill warn" title={live.error}>Jira lỗi, dùng dữ liệu file</span>}
@@ -482,12 +501,7 @@ export function Dashboard() {
       </div>
             <section className="db-main solo" aria-label="Việc đang làm">
         <div className="stack db-tasks">
-          <div className="db-modes" role="group" aria-label="Chế độ xem">
-            <button className={`seg${mode === 'list' ? ' on' : ''}`} onClick={() => setMode('list')}>Danh sách</button>
-            <button className={`seg${mode === 'flow' ? ' on' : ''}`} onClick={() => setMode('flow')}>Sơ đồ</button>
-            <button className={`seg${mode === 'map' ? ' on' : ''}`} onClick={() => setMode('map')}>Cây</button>
-          </div>
-          {mode === 'flow' ? <FlowView data={data} /> : mode === 'map' ? <MapView data={data} /> : <>
+          {<>
           <div className="db-tabs" role="tablist">
             <button role="tab" aria-selected={tab === 'doing'} className="tab" onClick={() => setTab('doing')}>Đang làm ({data.tasks.length})</button>
             <button role="tab" aria-selected={tab === 'todo'} className="tab" onClick={() => setTab('todo')}>To do ({data.todo.length})</button>

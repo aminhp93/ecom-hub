@@ -100,7 +100,6 @@ function LinkList({ links }: { links: { label: string; url: string }[] }) {
 
 const NODATA = 'chưa có dữ liệu'
 const evText = (e: unknown) => (typeof e === 'string' ? e : JSON.stringify(e))
-const tz = (iso: string | null) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 16)} (${iso.slice(19) || '+07:00'})` : NODATA)
 /** Ô chữ gọn: rút ngắn, bấm mở xem đủ (details), hover xem đủ (title). Null hiện "chưa có dữ liệu". */
 function Clip({ text, max = 80 }: { text: string | null | undefined; max?: number }) {
   if (!text) return <span className="note">{NODATA}</span>
@@ -134,21 +133,31 @@ function Worklog({ items }: { items: WorklogItem[] }) {
   return (
     <div className="scroll tk-wscroll">
       <table className="tk-wt">
-        <thead><tr>{th('action', 'Việc')}{th('status', 'Trạng thái')}{th('updated_at', 'Cập nhật')}{th('date', 'Ngày')}{th('actor', 'Actor')}{th('section', 'Phần / phiên')}<th>Evidence</th><th>Verify</th><th>Next / blocker</th></tr></thead>
+        <thead><tr>{th('action', 'Việc')}{th('status', 'Trạng thái')}{th('updated_at', 'Cập nhật')}{th('actor', 'Actor')}{th('section', 'Phần / phiên')}<th>Chi tiết</th></tr></thead>
         <tbody>
-          {rows.map((w) => (
-            <tr key={w.item_id}>
-              <td data-label="Việc"><b className="tk-act"><Clip text={w.action} max={140} /></b><div className="mono note">{w.item_id}</div></td>
-              <td data-label="Trạng thái"><span className="pill idle">{w.status}</span></td>
-              <td data-label="Cập nhật" className="mono">{tz(w.updated_at ?? w.started_at)}</td>
-              <td data-label="Ngày" className="mono">{w.date ?? NODATA}</td>
-              <td data-label="Actor">{w.actor || NODATA}</td>
-              <td data-label="Phần / phiên">{w.section_name || w.session_name ? <>{w.section_name ?? ''}{w.section_name && w.session_name ? <br /> : null}<span className="note">{w.session_name ?? ''}</span></> : <span className="note">{NODATA}</span>}</td>
-              <td data-label="Evidence"><Evidence items={w.evidence} /></td>
-              <td data-label="Verify"><Clip text={w.verify} /></td>
-              <td data-label="Next / blocker"><Clip text={w.next_or_blocker} /></td>
-            </tr>
-          ))}
+          {rows.map((w) => {
+            const at = w.updated_at ?? w.started_at
+            const ne = Array.isArray(w.evidence) ? w.evidence.length : 0
+            return (
+              <tr key={w.item_id}>
+                <td data-label="Việc"><b className="tk-act"><Clip text={w.action} max={160} /></b><div className="mono note">{w.item_id}</div></td>
+                <td data-label="Trạng thái"><span className={`pill ${w.status === 'Đã xong' ? 'ok' : w.status === 'Chờ' ? 'bad' : 'idle'}`}>{w.status}</span></td>
+                <td data-label="Cập nhật" className="mono tk-when">{at ? <>{at.slice(8, 10)}/{at.slice(5, 7)}<br />{at.slice(11, 16)}</> : <span className="note">{NODATA}</span>}</td>
+                <td data-label="Actor">{w.actor || NODATA}</td>
+                <td data-label="Phần / phiên">{w.section_name || w.session_name ? <>{w.section_name ?? ''}{w.section_name && w.session_name ? <br /> : null}<span className="note">{w.session_name ?? ''}</span></> : <span className="note">{NODATA}</span>}</td>
+                <td data-label="Chi tiết">
+                  <details className="tk-more">
+                    <summary>{ne > 0 ? `▤ ${ne}` : '▤ 0'}{w.verify ? ' · ✓' : ''}{w.next_or_blocker ? ' · →' : ''}</summary>
+                    <div className="tk-moreb">
+                      <p><em>Evidence</em></p><Evidence items={w.evidence} />
+                      <p><em>Verify</em> <span>{w.verify ?? NODATA}</span></p>
+                      <p><em>Next / blocker</em> <span>{w.next_or_blocker ?? NODATA}</span></p>
+                    </div>
+                  </details>
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </div>
@@ -179,33 +188,57 @@ function Detail({ k }: { k: string }) {
               <a href={d.url} target="_blank" rel="noopener noreferrer">Mở trên Jira ↗</a></div>
           </div></div>
           <div className="stack">
-            {SECTIONS.map(([id, label]) => {
-              const s = d.sections[id]
-              const ls = s ? s.links : []
+            {(() => {
+              const has = (id: keyof TaskSections) => { const s = d.sections[id]; return !!s && (s.text.length > 0 || s.links.length > 0) }
+              const sec = ([id, label]: [keyof TaskSections, string]) => {
+                const s = d.sections[id]
+                const ls = s ? s.links : []
+                if (!has(id) && !(id === 'worklog' && d.worklog.length)) return <p key={id} className="note" style={{ margin: '2px 0', fontSize: 12 }}><b>{label}</b> · chưa có dữ liệu</p>
+                return (
+                  <div key={id} className="card">
+                    <h3>{label}</h3>
+                    {s && (s.text.length > 0 || ls.length > 0) && (
+                      <>
+                        {s.text.length > 0 && <div className="note full">{s.text.join('\n')}</div>}
+                        {ls.length > 0 && <LinkList links={ls} />}
+                      </>
+                    )}
+                    {id === 'worklog' && <Worklog items={d.worklog} />}
+                  </div>
+                )
+              }
+              const clean = (x: string) => x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()
+              const goals = (d.sections.objective?.text ?? []).map(clean).filter(Boolean)
+              const vlines = (d.sections.verify?.text ?? []).map((x) => x.trim()).filter(Boolean)
+              const mark = (x: string): [boolean, string] => [/^\s*(✅|☑|✔|\[x\])/i.test(x), x.replace(/^\s*(✅|❌|⬜|☑|✔|☐|\[[ xX]\])\s*/, '').trim()]
+              const checks: [boolean, string][] = vlines.length ? vlines.map(mark) : (d.sections.requirement?.text ?? []).map(clean).filter(Boolean).map((x) => [false, x])
+              const usedVerify = vlines.length > 0
+              const rest = SECTIONS.filter(([id]) => id !== 'objective' && !(id === 'verify' && usedVerify))
+              const objLinks = d.sections.objective?.links ?? []
               return (
-                <div key={id} className="card">
-                  <h3>{label}</h3>
-                  {s && (s.text.length || ls.length) ? (
-                    <>
-                      {s.text.length > 0 && <div className="note full">{s.text.join('\n')}</div>}
-                      {ls.length > 0 && <LinkList links={ls} />}
-                    </>
-                  ) : id === 'worklog' && d.worklog.length ? null : <Missing />}
-                  {id === 'worklog' && <Worklog items={d.worklog} />}
-                </div>
+                <>
+                  <div className="card">
+                    <h3>Mục tiêu</h3>
+                    {goals.length ? <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>{goals.map((g, i) => <li key={i} style={{ margin: '3px 0' }}>{g}</li>)}</ul> : <Missing />}
+                    {objLinks.length > 0 && <LinkList links={objLinks} />}
+                    <h3 style={{ marginTop: 14 }}>Checklist{checks.length > 0 && <span className="note"> · {checks.filter((c) => c[0]).length}/{checks.length} xong</span>}</h3>
+                    {checks.length ? <ul style={{ margin: '4px 0 0', padding: 0, listStyle: 'none' }}>{checks.map(([ok, t], i) => (
+                      <li key={i} style={{ margin: '3px 0', display: 'flex', gap: 8 }}><b aria-label={ok ? 'đã xong' : 'chưa xong'} style={{ color: ok ? 'var(--ok, #1a7f37)' : 'var(--bad, #cf222e)', width: 16, flex: 'none' }}>{ok ? '✓' : '✗'}</b><span style={ok ? { opacity: 0.7 } : undefined}>{t}</span></li>
+                    ))}</ul> : <p className="note">Chưa có checklist</p>}
+                  </div>
+                  {d.unparsed.length > 0 && <div className="card"><h3>Mô tả</h3><div className="note full">{d.unparsed.join('\n')}</div></div>}
+                  {rest.filter(([id]) => has(id) || (id === 'worklog' && d.worklog.length)).map(sec)}
+                  {rest.filter(([id]) => !(has(id) || (id === 'worklog' && d.worklog.length))).map(sec)}
+                </>
               )
-            })}
-            {d.unparsed.length > 0 && (
-              <div className="card"><h3>Mô tả (ngoài các mục trên)</h3><div className="note full">{d.unparsed.join('\n')}</div></div>
-            )}
+            })()}
             {d.links.length > 0 && !SECTIONS.some(([id]) => d.sections[id]?.links.length) && <div className="card"><h3>Link</h3><LinkList links={d.links} /></div>}
-            <div className="card">
+            {d.comments.length === 0 ? <p className="note" style={{ margin: '2px 0', fontSize: 12 }}><b>Comment</b> · chưa có dữ liệu</p> : <div className="card">
               <h3>Comment mới nhất ({d.commentTotal})</h3>
-              {d.comments.length === 0 && <p className="note">chưa có</p>}
               {d.comments.slice(0, 3).map((c) => (
                 <div key={c.id}><p className="note">{c.author} · {fmtTime(c.created)}</p><div className="note full">{c.text.slice(0, 1200)}</div></div>
               ))}
-            </div>
+            </div>}
             <p className="note">Dữ liệu chỉ đọc từ Jira. {linksOf('input').length + linksOf('output').length} link Input/Output.</p>
           </div>
         </>

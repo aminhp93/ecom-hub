@@ -193,7 +193,9 @@ function ItemCard({ it }: { it: WlItem }) {
     <li className={`wl-item ${STATUS_CLS[it.status]}${open ? ' open' : ''}`}>
       <button className="wl-ib" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="wl-act">{it.action}</span>
-        <span className="wl-meta"><span className="wl-actor">{it.actor}</span><span>{it.span.kind === 'unknown' ? 'chưa có giờ' : spanText(it).replace(/ \(.*\)/, '')}</span></span>
+        <span className={`wl-st ${STATUS_CLS[it.status]}`}>{it.status}</span>
+        <span className="wl-actor">{it.actor}</span>
+        <span className="wl-time">{it.span.kind === 'unknown' ? 'chưa có giờ' : spanText(it).replace(/ \(.*\)/, '')}</span>
         <span className="wl-flags" aria-hidden="true">
           {it.evidence.length > 0 && <span title="Có bằng chứng">▤ {it.evidence.length}</span>}
           {it.verify && <span title="Đã ghi verify">✓ verify</span>}
@@ -302,16 +304,9 @@ export function WorklogPanel({ task, section0 = '' }: { task: string; section0?:
                 : shown && (
                   <>
                     <p className="note" aria-live="polite">{shown.items.length} item{section ? ` · section ${section}: ${q.sections.find((s) => s.id === section)?.name ?? ''}` : ''}</p>
-                    <div className="wl-board">
-                      {WL_STATUSES.map((st) => {
-                        const its = shown.items.filter((i) => i.status === st)
-                        return (
-                          <details key={st} className={`wl-col ${STATUS_CLS[st]}`} open={its.length > 0}>
-                            <summary><b>{st}</b> <span className="td-n">{its.length}</span></summary>
-                            {its.length ? <ul>{its.map((it) => <ItemCard key={it.item_id} it={it} />)}</ul> : <p className="note">Không có.</p>}
-                          </details>
-                        )
-                      })}
+                    <div className="wl-table" role="table" aria-label="Worklog dạng bảng">
+                      <div className="wl-row wl-head" role="row"><span>Việc</span><span>Trạng thái</span><span>Ai làm</span><span>Giờ</span><span>Ghi chú</span></div>
+                      <ul>{[...shown.items].sort((x, y) => WL_STATUSES.indexOf(x.status) - WL_STATUSES.indexOf(y.status)).map((it) => <ItemCard key={it.item_id} it={it} />)}</ul>
                     </div>
                   </>
                 )}
@@ -342,7 +337,7 @@ export function TaskWorklog({ task }: { task: string }) {
             {items.filter((i) => i.date === d).map((it) => (
               <li key={it.item_id} className={`wl-item ${STATUS_CLS[it.status]}`}>
                 <details>
-                  <summary><span className={`wl-state ${STATUS_CLS[it.status]}`}>{it.status}</span> <span className="wl-act">{it.action}</span> <span className="note">{it.actor} · {hm(it.started_at) ?? '—'}{it.updated_at && it.status === 'Đã xong' ? `→${hm(it.updated_at)}` : ''}</span></summary>
+                  <summary className="wl-row"><span className="wl-act">{it.action}</span><span className={`wl-st ${STATUS_CLS[it.status]}`}>{it.status}</span><span className="wl-actor">{it.actor}</span><span className="wl-time">{hm(it.started_at) ?? '—'}{it.updated_at && it.status === 'Đã xong' ? `→${hm(it.updated_at)}` : ''}</span></summary>
                   <dl className="wl-detail">
                     <Field k="Section">{it.section_id}. {it.section_name}</Field>
                     <Field k="Phiên">{it.session_name}</Field>

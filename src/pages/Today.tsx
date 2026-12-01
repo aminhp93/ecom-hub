@@ -261,8 +261,13 @@ export function Today() {
           </Sec>
         )}
       </div>
-      {day.journal ? <SessionJournal j={day.journal} date={day.date} /> : <WorklogCards date={day.date} />}
-      <div className="td-grid"><AllWorklog date={day.date} /></div>
+      <details className="card td-sec nk">
+        <summary><h2>Nhật ký phiên · {day.date.slice(8, 10)}/{day.date.slice(5, 7)}</h2><span className="note">Tóm tắt theo task và worklog từng dòng, gộp một chỗ</span></summary>
+        <div className="td-body">
+          {day.journal ? <SessionJournal j={day.journal} date={day.date} /> : <WorklogCards date={day.date} />}
+          <AllWorklog date={day.date} merged />
+        </div>
+      </details>
     </>
   )
 }

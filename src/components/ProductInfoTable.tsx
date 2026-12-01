@@ -94,6 +94,11 @@ export function ProductInfoTable({ store, onChange }: Props) {
         <h2>Thông tin chính</h2>
       </div>
       <div className="card pi-list">
+        <div className="pi-row">
+          <span className="pi-lab">Store Shopify</span>
+          <span className="pi-val"><a href="https://nestboundhome.com" target="_blank" rel="noreferrer">nestboundhome.com</a> <span className="note">(1 store Shopify dùng chung cho cả 4 store)</span></span>
+          <span />
+        </div>
         {keyRows.map((r) => {
           const imgs = r.n === 6 ? store.productImages ?? [] : []
           return (
