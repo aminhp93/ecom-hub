@@ -227,6 +227,7 @@ function Avoid({ doc }: { doc: Doc }) {
   )
 }
 
+const SHOW_EXTRA_TABS = false
 type Tab = StoreId | 'seen' | 'industry'
 const BASE = '#/market-research'
 // Route cũ: /tranh → tab Ngành; /run, /ket-qua, /quy-trinh → tab Sản phẩm đã xem
@@ -234,6 +235,7 @@ const tabOf = (): Tab => {
   const h = window.location.hash
   const st = (['whiskerwall', 'aquanest', 'heartbond', 'gracecanvas'] as const).find((x) => h.startsWith(`${BASE}/${x}`))
   if (st) return st
+  if (!SHOW_EXTRA_TABS) return 'whiskerwall'
   if (h.startsWith(`${BASE}/nganh`) || h.startsWith(`${BASE}/tranh`)) return 'industry'
   if (h.startsWith(`${BASE}/da-xem`) || h.startsWith(`${BASE}/run`) || h.startsWith(`${BASE}/ket-qua`) || h.startsWith(`${BASE}/quy-trinh`)) return 'seen'
   return 'whiskerwall'
@@ -260,8 +262,9 @@ export function MarketResearch() {
       </div>
       <div className="tabs" role="tablist">
         {STORES.map((x) => <button key={x.id} className="tab" role="tab" aria-selected={tab === x.id} onClick={() => go(x.id)}>{x.label}</button>)}
-        <button className="tab" role="tab" aria-selected={tab === 'seen'} onClick={() => go('seen')}>Sản phẩm tôi đã xem</button>
-        <button className="tab" role="tab" aria-selected={tab === 'industry'} onClick={() => go('industry')}>Ngành đang đề xuất</button>
+        {/* Tạm ẩn (Amin 01/12): "Sản phẩm tôi đã xem" và "Ngành đang đề xuất"; chỉ để 4 store. Bật lại: bỏ cờ SHOW_EXTRA_TABS. */}
+        {SHOW_EXTRA_TABS && <button className="tab" role="tab" aria-selected={tab === 'seen'} onClick={() => go('seen')}>Sản phẩm tôi đã xem</button>}
+        {SHOW_EXTRA_TABS && <button className="tab" role="tab" aria-selected={tab === 'industry'} onClick={() => go('industry')}>Ngành đang đề xuất</button>}
       </div>
       {tab === 'whiskerwall' || tab === 'aquanest' || tab === 'heartbond' || tab === 'gracecanvas' ? <StoreResearch id={tab} /> : tab === 'seen' ? <MarketSeen /> : err ? <p className="note">Không đọc được tài liệu Market Research (chỉ có khi chạy dev/preview với thư mục Working trên Drive): {err}</p> : !doc ? <p className="note">Đang đọc tài liệu…</p> : (
         <div className="stack">
