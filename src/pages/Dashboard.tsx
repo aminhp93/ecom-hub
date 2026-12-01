@@ -289,7 +289,7 @@ function FlowCol({ name, tasks, done, max }: { name: string; tasks: DashTask[]; 
   )
 }
 
-function FlowView({ data }: { data: DashboardData }) {
+export function FlowView({ data }: { data: DashboardData }) {
   return (
     <div className="fl">
       <FlowCol name="Idea" tasks={data.idea} max={6} />
@@ -300,7 +300,7 @@ function FlowView({ data }: { data: DashboardData }) {
   )
 }
 
-function MapView({ data }: { data: DashboardData }) {
+export function MapView({ data }: { data: DashboardData }) {
   const stages: [string, DashTask[], string][] = [['Đang làm', data.tasks, 'doing'], ['To do', data.todo, 'todo'], ['Idea', data.idea, 'idea']]
   const projects = useMemo(() => {
     const m: Record<string, [string, DashTask[], string][]> = {}
@@ -466,8 +466,6 @@ function WidgetCard({ w }: { w: DashWidget }) {
 export function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null)
   const [tab, setTab] = useState<'doing' | 'todo' | 'idea'>('doing')
-  const [mode, setModeS] = useState<'list' | 'flow' | 'map'>(() => { try { const v = localStorage.getItem('db-mode'); return v === 'flow' || v === 'map' ? v : 'list' } catch { return 'list' } })
-  const setMode = (m: 'list' | 'flow' | 'map') => { setModeS(m); try { localStorage.setItem('db-mode', m) } catch { /* bỏ qua */ } }
   const [live, setLive] = useState<{ at?: string; error?: string }>({})
   useEffect(() => {
     let on = true

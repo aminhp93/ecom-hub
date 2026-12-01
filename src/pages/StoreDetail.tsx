@@ -17,7 +17,7 @@ interface Props {
 
 type Tab = 'product' | 'mrsp' | 'creative' | 'social' | 'research'
 
-export function StoreDetail({ store, onBack, onSave, onRemove }: Props) {
+export function StoreDetail({ store, onBack, onSave }: Props) {
   const [tab, setTab] = useState<Tab>('product')
   useEffect(() => { const h = () => setTab('social'); window.addEventListener(SOCIAL_NAV, h); return () => window.removeEventListener(SOCIAL_NAV, h) }, [])
   const tabs: Array<[Tab, string]> = [

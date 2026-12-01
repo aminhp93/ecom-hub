@@ -4,6 +4,7 @@ import type { FmVid, FmProd as FmProdT } from '../data/mrTypes'
 import type { Store as HubStore, StoreProduct } from '../data/types'
 import type { Listing } from '../data/mrRepo'
 import { Modal } from '../components/Modal'
+import { StoreCompare, dispId } from './StoreCompare'
 
 /**
  * Tab theo store của Market Research (KAN-135/P1, Amin 28/11/2026): mỗi store = tổng quan thị trường + đánh giá + SP đang chọn.
@@ -45,7 +46,7 @@ export function MrGate({ g }: { g: { state: string; err: string } }) {
 /* ───────── helpers ───────── */
 const fmt = (n: number) => n.toLocaleString('en-US')
 const usd = (n: number) => (n < 0 ? '—' : '$' + (n >= 1000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(n)))
-const VERDICT = { ok: ['Giữ / chọn', 'ok'], warn: ['Cân nhắc', 'warn'], bad: ['Yếu', 'lb-q'] } as const
+export const VERDICT = { ok: ['Giữ / chọn', 'ok'], warn: ['Cân nhắc', 'warn'], bad: ['Yếu', 'lb-q'] } as const
 const fmDetail = (id: string) => `https://www.fastmoss.com/e-commerce/detail/${id}`
 const detailOf = (id: string) => (/^\d+$/.test(id) ? fmDetail(id) : `https://jesuscanvas.co/products/${id}`)
 const imgOf = (id: string) => mr.covers[id] ?? ''
@@ -399,11 +400,11 @@ function FmNow({ storeId }: { storeId: string }) {
   )
 }
 
-type PTab = 'top' | 'alt' | 'now'
-const extrasOf = (s: Store): Row[] => { const inTop = new Set(s.top.map((x) => x.id)); return s.picks.filter((p) => p.kind === 'mới' && p.id && !inTop.has(p.id)).map((p) => ({ n: p.name, price: p.price, u28: p.u28 ?? 0, u90: p.u90 ?? 0, g28: -1, g90: -1, shop: '—', id: p.id as string, note: p.note })) }
+type PTab = 'top' | 'alt' | 'now' | 'cmp'
+export const extrasOf = (s: Store): Row[] => { const inTop = new Set(s.top.map((x) => x.id)); return s.picks.filter((p) => p.kind === 'mới' && p.id && !inTop.has(p.id)).map((p) => ({ n: p.name, price: p.price, u28: p.u28 ?? 0, u90: p.u90 ?? 0, g28: -1, g90: -1, shop: '—', id: p.id as string, note: p.note })) }
 const altsOf = (s: Store) => [...(s.topAlt && s.topAlt.rows.length ? [s.topAlt] : []), ...(s.topAlts ?? [])]
 function productTabs(s: Store): Array<[PTab, string]> {
-  return [['top', `Top ngành (${s.top.length})`], ...(altsOf(s).length ? [['alt', 'Ngành / từ khóa khác'] as [PTab, string]] : []), ['now', 'Hiện tại + video']]
+  return [['top', `Top ngành (${s.top.length})`], ...(altsOf(s).length ? [['alt', 'Ngành / từ khóa khác'] as [PTab, string]] : []), ['now', 'Hiện tại + video'], ['cmp', 'Đang chọn vs Đề xuất']]
 }
 function AltTabs({ s, chosen }: { s: Store; chosen: Set<string> }) {
   const alts = altsOf(s)
@@ -432,6 +433,7 @@ function Products({ s, pt }: { s: Store; pt: PTab }) {
       <ProdTable rows={s.top} chosen={chosen} mx={mx} sk={s.id} />
       </>}
       {pt === 'alt' && <AltTabs s={s} chosen={chosen} />}
+      {pt === 'cmp' && <StoreCompare sid={s.id} />}
       {pt === 'now' && <>
       <FmNow storeId={s.id} />
       </>}
@@ -491,7 +493,7 @@ function vidReason(y: FmVid, _i: number, _n: number, _f: VidFilter = 'all'): str
 
 
 /** Bản public tiếng Anh (bảng product_listings): đúng nội dung sẽ hiện cho khách. */
-function PublicListing({ l }: { l?: Listing }) {
+export function PublicListing({ l }: { l?: Listing }) {
   if (!l) return <><h4 style={{ margin: '12px 0 4px' }}>B. Bản public (English)</h4><p className="note">Chưa có bản English cho sản phẩm này.</p></>
   const ul = (a?: string[]) => (a && a.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{a.map((x, i) => <li key={i}>{x}</li>)}</ul> : '—')
   return (
@@ -557,7 +559,7 @@ function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT; onClos
   const [tab, setTab] = useState<'int' | 'shop'>('int')
   const l = mr.listings[p.id]
   return (
-    <Modal title={`${p.code}. ${p.name}`} onClose={onClose} wide>
+    <Modal title={`${dispId(p.id)}. ${p.name}`} onClose={onClose} wide>
       <div className="stack">
         {p.images?.length > 0 && (
           <div>
@@ -624,6 +626,7 @@ function StoreMapping({ store }: { store: HubStore }) {
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
     <div className="stack">
+      <p className="note"><b>{list.length} sản phẩm đã chốt</b> (gồm SP cũ và SP mới; Shopify có thể nhiều hơn nếu còn SP sót ngoài danh sách này). ID chuẩn: 2 chữ store + số (WW01…).</p>
       <div className="tabs" role="group" aria-label="Lọc video highlight">
         <span className="note">Lọc video highlight:</span>
         {FILTERS.map(([k, label]) => (
@@ -632,9 +635,9 @@ function StoreMapping({ store }: { store: HubStore }) {
       </div>
       <div className="sr-tw">
         <table className="sr-table">
-          <thead><tr><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th><th>Giá FastMoss (đề xuất tham chiếu)</th><th>Listing FastMoss tương ứng</th><th>Video related</th></tr></thead>
+          <thead><tr><th>#</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th><th>Giá FastMoss (đề xuất tham chiếu)</th><th>Listing FastMoss tương ứng</th><th>Video related</th></tr></thead>
           <tbody>
-            {list.map((p) => {
+            {list.map((p, ri) => {
               const x = fm.find((f) => f.id === p.id)
               const im = p.images.find((i) => i.role === 'main') ?? p.images[0]
               const cmp = x ? priceCmp(p.price_sell_usd, x.price) : null
@@ -642,16 +645,17 @@ function StoreMapping({ store }: { store: HubStore }) {
               const isOpen = flt !== 'all' ? shown.length > 0 : open === p.id
               return [
                 <tr key={p.id}>
+                  <td>{ri + 1}</td>
                   <td><button type="button" className="btn" title="Xem chi tiết sản phẩm" aria-label={`Xem chi tiết ${p.name}`} onClick={() => setDetail(p)} style={{ padding: '2px 8px' }}>🔍</button></td>
                   <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
-                  <td className="sr-pn"><b>{p.code}. {p.name}</b></td>
+                  <td className="sr-pn"><b>{dispId(p.id)}. {p.name}</b></td>
                   <td><b>{usdS(p.price_sell_usd)}</b></td>
                   <td>{x?.price ? <>${x.price}{cmp && <div><span className={`badge ${cmp.tone === 'ok' ? 'ok' : 'warn'}`}>{cmp.text}</span></div>}</> : '—'}</td>
                   <td className="sr-pn">{x?.pid ? <><span>{x.ft}</span><div className="note">{x.shop} · <a href={detailOf(x.pid)} target="_blank" rel="noreferrer"><code>{x.pid}</code></a></div></> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</td>
                   <td>{x && x.vids.length ? <button type="button" className="mr-fold" aria-expanded={isOpen} onClick={() => flt === 'all' && setOpen(open === p.id ? null : p.id)}><span className="mr-chev" aria-hidden="true">{isOpen ? '▾' : '▸'}</span><b>{shown.length}</b>{x.vt !== null && x.vt > x.vids.length && <span className="note">/{num(x.vt)}</span>}</button> : '—'}</td>
                 </tr>,
                 isOpen && x && (
-                  <tr key={p.id + '-v'}><td colSpan={7}>
+                  <tr key={p.id + '-v'}><td colSpan={8}>
                     <table className="sr-table">
                       <thead><tr><th>#</th><th>Creator</th><th>Caption</th><th>Lý do video ở vị trí này</th><th>Link</th></tr></thead>
                       <tbody>{shown.map((y, i) => (
