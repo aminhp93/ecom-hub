@@ -141,7 +141,7 @@ details.more p { margin: 6px 0 0; }
 video.media, img.media, iframe.media { display: block; width: 100%; max-width: 260px; max-height: 460px; border-radius: 8px; background: #000; margin: 6px 0; }
 iframe.media { aspect-ratio: 9 / 16; border: 0; }
 .vmedia { width: 120px; flex: none; }
-.vmedia video, .vmedia img { max-width: 120px; }
+.vmedia video, .vmedia img, .vmedia iframe { max-width: 120px; }
 td.miss { font-size: calc(12px * var(--fs)); max-width: 220px; overflow-wrap: anywhere; }
 .ch td:first-child { min-width: 220px; }
 @media (max-width: 640px) { .ch td:first-child { min-width: 0; } }
@@ -269,20 +269,20 @@ span.db-lk { color: var(--muted); }
 .vlist th, .vlist td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
 .vlist th { font-size: calc(11px * var(--fs)); text-transform: uppercase; color: var(--muted); }
 .vl-id { white-space: nowrap; }
-.vl-media { width: 260px; } .vl-media video, .vl-media img { max-width: 240px; width: 100%; }
+.vl-media { width: 260px; } .vl-media video, .vl-media img, .vl-media iframe { max-width: 240px; width: 100%; }
 .vl-src { min-width: 200px; } .vl-src ul { margin: 0; padding-left: 16px; }
 .vl-prompt { min-width: 320px; max-width: 520px; }
 .vl-ref { min-width: 200px; } .vl-ref .kitrow video, .vl-ref .kitrow img { max-width: 150px; }
-.vl-media video.media, .vl-media img.media, .vl-media video { width: 120px !important; max-width: 120px !important; }
+.vl-media video.media, .vl-media img.media, .vl-media iframe.media, .vl-media video { width: 120px !important; max-width: 120px !important; }
 
 .clamp15 { display: -webkit-box; -webkit-line-clamp: 15; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Hàng danh sách Creative: cao bằng video (120px × 16/9), nội dung dài thì cuộn trong ô */
 .vl-scroll { max-height: calc(120px * 16 / 9); overflow-y: auto; overflow-wrap: anywhere; }
-.vl-media video.media, .vl-media img.media { max-height: calc(120px * 16 / 9); }
+.vl-media video.media, .vl-media img.media, .vl-media iframe.media { max-height: calc(120px * 16 / 9); }
 .vl-id { white-space: normal; width: 170px; max-width: 170px; }
-.vl-media video, .vl-media img { display: block; }
-.vl-media video, .vl-media img { margin: 0 !important; }
+.vl-media video, .vl-media img, .vl-media iframe { display: block; }
+.vl-media video, .vl-media img, .vl-media iframe { margin: 0 !important; }
 
 .store-avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); background: var(--soft); display: block; }
 .avatar-btn { padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 50%; }
@@ -1128,7 +1128,7 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .th-wrap { position: relative; display: inline-block; line-height: 0; }
 .th { width: 40px; height: 71px; object-fit: cover; border-radius: 4px; background: #222; display: block; }
 .th-n { position: absolute; right: 1px; bottom: 1px; font-style: normal; font-size: 9px; line-height: 1; padding: 2px 4px; border-radius: 6px; background: rgba(0,0,0,.65); color: #fff; }
-.vlist td.vl-media .th-wrap, .vlist td.vl-media video.th, .vlist td.vl-media img.th { width: 40px !important; max-width: 40px !important; min-width: 0 !important; height: 71px !important; }
+.vlist td.vl-media .th-wrap, .vlist td.vl-media video.th, .vlist td.vl-media img.th, .vlist td.vl-media iframe.th { width: 40px !important; max-width: 40px !important; min-width: 0 !important; height: 71px !important; }
 .vlist td.vl-media { width: 56px; }
 
 /* Dashboard: bảng gọn, mỗi việc một dòng */
@@ -1486,7 +1486,7 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .vlist.vl-fit td.vl-id, .vlist.vl-fit td.vl-media { width: auto; background: transparent; }
 .vlist.vl-fit th .gh { display: none; }
 .vlist.vl-fit td.vl-media { padding-inline: 3px; }
-.vlist.vl-fit td.vl-media .th-wrap, .vlist.vl-fit td.vl-media video.th, .vlist.vl-fit td.vl-media img.th { width: 100% !important; max-width: 40px !important; }
+.vlist.vl-fit td.vl-media .th-wrap, .vlist.vl-fit td.vl-media video.th, .vlist.vl-fit td.vl-media img.th, .vlist.vl-fit td.vl-media iframe.th { width: 100% !important; max-width: 40px !important; }
 .vlist.vl-fit tr.vl-cz .vl-id b { overflow-wrap: anywhere; }
 .vlist.vl-fit .vl-tg { width: 22px; height: 22px; margin-right: 3px; }
 .vlist.vl-fit .vl-cell, .vlist.vl-fit .cz-clamp { max-height: 4.6em; overflow: hidden; }
