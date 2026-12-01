@@ -83,7 +83,7 @@ export async function fetchSavedVideos(): Promise<SavedVideo[]> {
   if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY trong .env.local')
   const out: SavedVideo[] = []
   for (let from = 0; ; from += PAGE) {
-    const r = await fetch(`${URL_}/rest/v1/saved_videos?select=*&order=views.desc.nullsLast`, {
+    const r = await fetch(`${URL_}/rest/v1/saved_videos?select=*&order=views.desc.nullslast`, {
       headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}`, 'Range-Unit': 'items', Range: `${from}-${from + PAGE - 1}` },
     })
     if (!r.ok) throw new Error(`Supabase saved_videos: ${r.status}`)
