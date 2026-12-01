@@ -31,8 +31,8 @@ function Row({ x, cols }: { x: CmpItem; cols: 'merged' | 'chosen' | 'prop' }) {
       <td><div style={{ display: 'flex', gap: 4 }}>{x.fm && <Pic src={mr.covers[x.fm] ?? ''} label="Ảnh thị trường (FastMoss)" />}{x.img && <Pic src={media(x.img)} label={x.ex ? `Ảnh trong store (${x.ex})` : 'Ảnh store'} />}</div></td>
       <td className="sr-pn"><b>{x.name}</b>{cols !== 'merged' && k === 'both' && <span className="cmp-b cmp-b-both">Trùng</span>}{x.near && <div className="note">{x.near}</div>}</td>
       <td>{x.price ?? 'Chưa kiểm'}</td>
-      <td><b>{n(x.u28)}</b></td>
-      <td>{n(x.u90)}</td>
+      <td>{x.u28 === null && x.p28 ? <i title="Suy luận: số của SP tương đương trên FastMoss">≈{x.p28}<div className="note">tương đương</div></i> : <b>{n(x.u28)}</b>}</td>
+      <td>{x.u90 === null && x.p90 ? <i title="Suy luận: số của SP tương đương trên FastMoss">≈{x.p90}<div className="note">tương đương</div></i> : n(x.u90)}</td>
       <td>{x.trend === null ? 'Chưa kiểm' : x.trend.toFixed(2)}</td>
       <td>{x.gm === null ? 'Chưa kiểm' : `${x.gm}%`}</td>
       <td>{x.shop ?? '—'}{x.nshop && x.nshop > 1 ? ` (${x.nshop} SP)` : ''}</td>
