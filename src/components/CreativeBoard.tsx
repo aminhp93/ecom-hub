@@ -167,9 +167,9 @@ export function CreativeBoard({ store, onChange }: Props) {
           {view === 'list' ? (
                 <div className="vlist-wrap">
                   <table className="vlist vl-fit">
-                    <colgroup><col style={{ width: '18%' }} /><col style={{ width: '14%' }} /><col style={{ width: '40%' }} /><col style={{ width: '28%' }} /></colgroup>
+                    <colgroup><col style={{ width: '17%' }} /><col style={{ width: '13%' }} /><col style={{ width: '33%' }} /><col style={{ width: '25%' }} /><col style={{ width: '12%' }} /></colgroup>
                     <thead><tr>
-                      <th>ID</th><th>Video</th><th>Angle / hook</th><th>Social</th>
+                      <th>ID</th><th>Video</th><th>Angle / hook</th><th>Social</th><th>Cập nhật</th>
                     </tr></thead>
                     <tbody>
                       {shown.map((v) => {
@@ -467,6 +467,7 @@ function CompactRow({ store, v, g, onPopup }: { store: Store; v: Video; g?: Crea
       <td className="vl-media">{nMedia ? <Thumb list={mediaList(v.media!)} /> : <span className="note">Chưa có</span>}</td>
       <td className="vl-angle"><div className="cz-clamp">{v.angle || v.hook || v.title || '—'}</div></td>
       <td className="vl-soc"><SocialCell store={store} v={v} /></td>
+      <td className="vl-upd" style={{ whiteSpace: 'nowrap' }}>{v.last_updated ?? <span className="note">—</span>}</td>
     </tr>
   )
 }

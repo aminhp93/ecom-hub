@@ -50,7 +50,11 @@ const YSTATE = { done: 'Đã xong', doing: 'Đang dở', blocked: 'Vướng', id
 
 /** Summary theo task: cùng khung bảng với Nhật ký phiên (Amin 29/11): Task | Hôm qua đã làm | Còn dở / chờ. */
 function YesterdayTasks({ tasks }: { tasks: YTask[] }) {
-  const list = (a: string[], cls = '') => <ul className={'jr-ck ' + cls}>{a.map((s, i) => <li key={i}><span className="jr-mk">•</span><span>{s}</span></li>)}</ul>
+  // Mỗi ý một mảng màu nhạt (đã làm: 5 màu xoay vòng; còn dở: vàng; vướng: đỏ); từ khóa trước dấu ':' in đậm để quét nhanh.
+  const list = (a: string[], cls = '', tone?: 'warn' | 'bad') => <ul className={'jr-ck jr-tint ' + cls}>{a.map((s, i) => {
+    const m = s.match(/^([^:]{3,48}):\s+([\s\S]+)$/)
+    return <li key={i} className={tone ? 'jt-' + tone : 'jh-' + (i % 5)}><span className="jr-mk">•</span><span>{m ? <><b>{m[1]}</b>: {m[2]}</> : s}</span></li>
+  })}</ul>
   return (
     <div className="jr-wrap">
       <table className="jr-tbl">
@@ -64,8 +68,8 @@ function YesterdayTasks({ tasks }: { tasks: YTask[] }) {
               </td>
               <td>{x.did.length ? list(x.did) : <p className="note">Không có.</p>}</td>
               <td>
-                {x.left.length ? list(x.left) : null}
-                {x.block?.length ? <><div className="jr-sub">Vướng</div>{list(x.block, 'blk')}</> : null}
+                {x.left.length ? list(x.left, '', 'warn') : null}
+                {x.block?.length ? <><div className="jr-sub">Vướng</div>{list(x.block, 'blk', 'bad')}</> : null}
                 {!x.left.length && !x.block?.length ? <p className="note">Không có.</p> : null}
               </td>
             </tr>
@@ -219,28 +223,29 @@ export function Today() {
             <div className="td-grp">
               <h3>Việc trong ngày <span className="td-n">{top.length}</span></h3>
               {!top.length && <p className="note">Chưa lập kế hoạch ngày này.</p>}
-              <ol className="td-top">
+              <ul className="td-ideas td-planc">
                 {top.map((p, n) => {
                   const on = ticks.includes(n) !== !!p.done
                   return (
-                    <li key={n} className={on ? 'on' : ''}>
-                      <label className="td-tick">
-                        <input type="checkbox" checked={on} onChange={() => tick(n)} />
-                        <span className="td-txt" title={p.t}>{p.s ?? p.t}{p.key && <> <Key k={p.key} /></>}</span>
-                      </label>
+                    <li key={n} className={`td-idea has-task${on ? ' on' : ''}`} title={p.t}>
+                      <div className="td-ihead">
+                        <label className="td-tick"><input type="checkbox" checked={on} onChange={() => tick(n)} /><span className="td-topic">{p.topic ?? 'Việc'}</span></label>
+                        <span className="td-chips">{p.key ? <Key k={p.key} solid /> : <span className="td-chip none">○ chưa có task</span>}</span>
+                      </div>
+                      <b className="td-ititle">{p.s ?? p.t}</b>
                     </li>
                   )
                 })}
-              </ol>
+              </ul>
             </div>
-            <div className="td-grp">
+            {day.plan.intoTasks.length > 0 && <div className="td-grp">
               <h3>Đưa vào task đang có <span className="td-n">{day.plan.intoTasks.length}</span></h3>
               <ul>{day.plan.intoTasks.map((it, n) => <Row key={n} it={it} />)}</ul>
-            </div>
-            <div className="td-grp">
+            </div>}
+            {day.plan.parking.length > 0 && <div className="td-grp">
               <h3>Để sau (parking lot) <span className="td-n">{day.plan.parking.length}</span></h3>
               <ul>{day.plan.parking.map((it, n) => <Row key={n} it={it} />)}</ul>
-            </div>
+            </div>}
           </div>
           </>
         </Sec>}

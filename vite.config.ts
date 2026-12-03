@@ -22,7 +22,7 @@ function zernioKey(storeId: string): string {
 }
 
 // Dữ liệu seed nằm trong Drive (nguồn chính), không nằm trong code: module ảo 'virtual:working-data' đọc
-// 0-dashboard/dashboard-data/dashboard.json và 1-dropship/stores/<id>/store.json (thứ tự: stores/_index.json). Sửa JSON rồi tải lại trang.
+// 0-dashboard/dashboard-data/dashboard.json và (nếu còn) 1-dropship/stores/<id>/store.json (thứ tự: stores/_index.json; store.json đã deprecated, store đọc từ Supabase). Sửa JSON rồi tải lại trang.
 function workingDataPlugin(): Plugin {
   const ID = 'virtual:working-data'
   let isBuild = false
@@ -40,7 +40,13 @@ function workingDataPlugin(): Plugin {
       const rd = (rel: string) => { const f = path.join(root, rel); this.addWatchFile(f); return JSON.parse(fs.readFileSync(f, 'utf8')) }
       const dash = rd('0-dashboard/dashboard-data/dashboard.json')
       const order: string[] = rd('1-dropship/stores/_index.json').order
-      const stores = order.map((sid) => rd(`1-dropship/stores/${sid}/store.json`))
+      // store.json đã DEPRECATED (2026-12-02): nguồn store là Supabase (supabaseRepo). Chỉ nạp nếu file còn, thiếu thì bỏ qua, không lỗi.
+      const stores = order.flatMap((sid) => {
+        const f = path.join(root, `1-dropship/stores/${sid}/store.json`)
+        if (!fs.existsSync(f)) return []
+        this.addWatchFile(f)
+        try { return [JSON.parse(fs.readFileSync(f, 'utf8'))] } catch { return [] }
+      })
       // Tab "Hôm nay": mỗi ngày một file today/YYYY-MM-DD.json. Bản nháp (status khác "published") chỉ nạp khi chạy dev; build/publish bỏ hết.
       const tdir = path.join(root, '0-dashboard/dashboard-data/today')
       let days: unknown[] = []

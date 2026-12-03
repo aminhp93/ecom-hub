@@ -14,7 +14,7 @@ export interface DayJournal {
   tasks: { key: string; title: string; status: JournalLine[]; open: JournalLine[]; worklog?: JournalWork[] }[]
   general: { label?: string; t: string }[]
 }
-export interface TodayTop extends TodayItem { done?: boolean }
+export interface TodayTop extends TodayItem { done?: boolean; topic?: string }
 export interface TodayDay {
   date: string
   status: 'draft' | 'published'

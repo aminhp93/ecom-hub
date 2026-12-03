@@ -1729,3 +1729,12 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .cmp-b-chosen { background: #3b7dd8; color: #fff; }
 .cmp-t td.sr-pn { white-space: normal !important; width: 240px; min-width: 200px; max-width: 260px; overflow-wrap: anywhere; }
 .cmp-t td.note { white-space: normal !important; min-width: 180px; max-width: 280px; overflow-wrap: anywhere; }
+
+/* Summary Hôm nay: mỗi ý một mảng màu nhạt (Amin 02/12, thử nghiệm) */
+.jr-tint li { padding: 6px 10px; border-radius: 8px; border-left: 3px solid var(--tc, var(--line)); background: color-mix(in srgb, var(--tc, transparent) 14%, var(--surface)); margin: 0 0 6px; }
+.jr-tint li .jr-mk { color: var(--tc, inherit); }
+.jr-tint li[class^="jh-"] { --tc: #3b82c4; } /* một màu cho cột đã làm; cột còn dở vàng, vướng đỏ */
+.jr-tint .jt-warn { --tc: #c9a227; } .jr-tint .jt-bad { --tc: #c0392b; }
+/* Plan hôm nay: thẻ giống Brainstorm, có ô tick */
+.td-planc .td-tick { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.td-planc li.on .td-ititle { text-decoration: line-through; opacity: .6; }

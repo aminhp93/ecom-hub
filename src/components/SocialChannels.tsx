@@ -162,7 +162,7 @@ export function SocialChannels({ store, onChange }: Props) {
           <div className="scroll">
             <p className="sp-sum"><b>{filtered.filter(([, p]) => p.status === 'Đã đăng').length}</b> / {filtered.length} bài đã đăng</p>
             <table className="sp">
-              <thead><tr><th>Bài (ngày)</th>{filter === 'all' && <th>Kênh</th>}<th>Trạng thái</th><th>Creative</th><th>Thao tác</th></tr></thead>
+              <thead><tr><th>Bài</th>{filter === 'all' && <th>Kênh</th>}<th>Trạng thái</th><th>Ngày đăng / dự kiến</th><th>Thao tác</th></tr></thead>
               <tbody>
                 {shown.map(([k, p]) => (
                   <tr key={k + p.id} className={p.status === 'Đã đăng' ? 'posted' : ''}>
@@ -172,13 +172,12 @@ export function SocialChannels({ store, onChange }: Props) {
                         <div className="sp-txt">
                           <b>{p.title}</b>
                           {p.caption && <span className="sp-cap">{p.caption.replace(/\s+/g, ' ')}</span>}
-                          <span className="note">{p.date ? (p.status === 'Đã đăng' ? p.date : `dự kiến ${p.date}`) : 'chưa có ngày'}</span>
                         </div>
                       </div>
                     </td>
                     {filter === 'all' && <td data-label="Kênh">{CHANNELS[k]}</td>}
                     <td data-label="Trạng thái">{p.status === 'Đã đăng' ? <span className="sp-done">✓ Đã đăng</span> : <Pill tone={p.status === 'Đã lên lịch' ? 'warn' : 'idle'}>{p.status}</Pill>}</td>
-                    <td className="note" data-label="Creative">{p.creative ?? ''}</td>
+                    <td className="note" data-label="Ngày" style={{ whiteSpace: 'nowrap' }}>{p.date ? (p.status === 'Đã đăng' ? p.date : `dự kiến ${p.date}`) : 'chưa có ngày'}</td>
                     <td data-label="Thao tác">
                       <div className="sp-act">
                         <button className="ib" title="Làm việc với bài này (input, output, đăng)" aria-label={`Mở bài ${p.title}`} onClick={() => setOpenId(k + p.id)}>
