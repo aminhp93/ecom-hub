@@ -15,7 +15,7 @@ export function VideoFlowTab({ store }: { store: Store }) {
           <Pill tone="warn">pending {ledger.filter((r) => r.status === 'pending').length}</Pill>
           <Pill tone="bad">blocked {ledger.filter((r) => r.status === 'blocked').length}</Pill>
         </div>
-        <p className="note">Bản mẫu từ <span className="mono">0-dashboard/task-hub/archive/KAN-102/output/05b-ASSET-LEDGER-mau.csv</span>: người kiểm và ngày kiểm còn để "(mẫu)", chưa dòng nào approved. Asset chỉ được dùng khi quyền là owned/licensed/permitted và có bằng chứng; Amin xác nhận quyền.</p>
+        <p className="note">Bản mẫu từ <span className="mono">0-setup/task-hub/archive/KAN-102/output/05b-ASSET-LEDGER-mau.csv</span>: người kiểm và ngày kiểm còn để "(mẫu)", chưa dòng nào approved. Asset chỉ được dùng khi quyền là owned/licensed/permitted và có bằng chứng; Amin xác nhận quyền.</p>
         {ledger.length === 0 ? <p className="note">Store này chưa có dòng ledger.</p> : (
           <div className="scroll">
             <table className="rt">

@@ -1,49 +1,29 @@
 import type { MarketProduct } from './marketTypes'
-import { MARKET_PRODUCTS, MARKET_SEED_REV } from './marketSeed'
+import { sbGet } from './sb'
 
-/** Lưu trữ sản phẩm Market Research (tách khỏi StoreRepo). Local trước; Supabase viết cùng giao diện sau. */
+/** Sản phẩm Market Research: nguồn là bảng Supabase `market_products` (không còn seed/localStorage). */
 export interface MarketRepo {
   list(): Promise<MarketProduct[]>
   /** Cập nhật một dòng (khóa theo STT `n`). */
   update(item: MarketProduct): Promise<MarketProduct>
-  /** Đưa về dữ liệu Sheet ban đầu (bỏ mọi chỉnh sửa). */
+  /** Nạp lại từ Supabase (bỏ chỉnh sửa chưa lưu). */
   reset(): Promise<MarketProduct[]>
 }
 
-const KEY = 'store-hub:market:v1' // kèm rev; đổi MARKET_SEED_REV thì bản đã lưu bị bỏ
-interface Saved { rev: number; items: MarketProduct[] }
+const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const KEY_ = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
+type Row = { n: number; name: string; description: string | null; name_url: string | null; image: string | null; facebook: string | null; website: string | null; review: string | null; next_step: string | null; note: string | null }
+const fromRow = (r: Row): MarketProduct => ({ n: r.n, name: r.name, desc: r.description ?? '', nameUrl: r.name_url ?? '', image: r.image ?? '', facebook: r.facebook ?? '', website: r.website ?? '', review: r.review ?? '', next: r.next_step ?? '', note: r.note ?? '' })
+const toRow = (p: MarketProduct) => ({ name: p.name, description: p.desc, name_url: p.nameUrl, image: p.image, facebook: p.facebook, website: p.website, review: p.review, next_step: p.next, note: p.note, updated_at: new Date().toISOString() })
+const list = async () => (await sbGet<Row>('market_products?select=*&order=n.asc')).map(fromRow)
 
-function read(): MarketProduct[] {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const s = JSON.parse(raw) as Saved
-      if (s.rev === MARKET_SEED_REV && Array.isArray(s.items)) return s.items
-    }
-  } catch { /* localStorage bị chặn hoặc hỏng: dùng seed */ }
-  return structuredClone(MARKET_PRODUCTS)
-}
-
-function write(items: MarketProduct[]): void {
-  try { localStorage.setItem(KEY, JSON.stringify({ rev: MARKET_SEED_REV, items } satisfies Saved)) } catch { /* giữ trong bộ nhớ */ }
-}
-
-let cache: MarketProduct[] | null = null
-const all = () => (cache ??= read())
-
-export const localMarketRepo: MarketRepo = {
-  async list() { return structuredClone(all()) },
+export const supabaseMarketRepo: MarketRepo = {
+  list,
   async update(item) {
-    cache = all().map((p) => (p.n === item.n ? item : p))
-    write(cache)
+    const r = await fetch(`${URL_}/rest/v1/market_products?n=eq.${item.n}`, { method: 'PATCH', headers: { apikey: KEY_!, Authorization: `Bearer ${KEY_!}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(toRow(item)) })
+    if (!r.ok) throw new Error(`Supabase market_products: ${r.status}`)
     return structuredClone(item)
   },
-  async reset() {
-    cache = structuredClone(MARKET_PRODUCTS)
-    write(cache)
-    return structuredClone(cache)
-  },
+  reset: list,
 }
-
-// Đổi dòng này sang supabaseMarketRepo khi Amin duyệt bản local.
-export const marketRepo: MarketRepo = localMarketRepo
+export const marketRepo: MarketRepo = supabaseMarketRepo

@@ -1,0 +1,69 @@
+/** Bảng gộp video reference (Supabase `video_refs`, KAN-157). Web chỉ đọc; ghi dữ liệu làm qua connector Supabase. */
+export type RefSource = 'fastmoss' | 'ad_doi_thu' | 'fb_reel_doi_thu' | 'public_link'
+
+export interface VideoRef {
+  ref_no: number
+  id: string
+  source_type: RefSource
+  store_id: string | null
+  product_id: string | null
+  product_name: string | null
+  platform: string | null
+  url: string | null
+  video_id: string | null
+  creator: string | null
+  caption: string | null
+  duration_s: number | null
+  published_at: string | null
+  is_ad: boolean | null
+  views: number | null
+  likes: number | null
+  comments: number | null
+  shares: number | null
+  saves: number | null
+  orders: number | null
+  gmv_usd: number | null
+  sales_28d: number | null
+  sales_90d: number | null
+  gmv_28d: number | null
+  gmv_90d: number | null
+  ad_days_running: number | null
+  metrics_note: string | null
+  drive_url: string | null
+  drive_file_id: string | null
+  path_rel: string | null
+  rights_status: string | null
+  status: string
+  used_creative_id: string | null
+  potential_score: number | null
+  old_ref: string | null
+  note: string | null
+  extra: Record<string, unknown> | null
+}
+
+export const SOURCE_LABEL: Record<RefSource, string> = {
+  fastmoss: 'FastMoss',
+  ad_doi_thu: 'Ad đối thủ',
+  fb_reel_doi_thu: 'FB Reel đối thủ',
+  public_link: 'Link public',
+}
+export const STORE_LABEL: Record<string, string> = { WW: 'WhiskerWall', AQ: 'AquaNest', HB: 'HeartBond', GC: 'GraceCanvas' }
+export const STATUSES = ['đề xuất', 'đã lưu Drive', 'đã chọn', 'đã gen', 'loại'] as const
+
+const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const KEY_ = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
+const PAGE = 1000
+
+export async function fetchVideoRefs(): Promise<VideoRef[]> {
+  if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY trong .env.local')
+  const out: VideoRef[] = []
+  for (let from = 0; ; from += PAGE) {
+    const r = await fetch(`${URL_}/rest/v1/video_refs?select=*&order=ref_no.asc`, {
+      headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}`, 'Range-Unit': 'items', Range: `${from}-${from + PAGE - 1}` },
+    })
+    if (!r.ok) throw new Error(`Supabase video_refs: ${r.status}`)
+    const rows = (await r.json()) as VideoRef[]
+    out.push(...rows)
+    if (rows.length < PAGE) return out
+  }
+}

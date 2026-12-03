@@ -5,9 +5,8 @@ import { StoreList } from './pages/StoreList'
 import { StoreDetail } from './pages/StoreDetail'
 import { MarketResearch } from './pages/MarketResearch'
 import { ProductPage } from './pages/StoreResearch'
-import { Dashboard } from './pages/Dashboard'
 import { TikTok } from './pages/TikTok'
-import { SavedVideos } from './pages/SavedVideos'
+import { VideoReference } from './pages/VideoReference'
 import { Docs, DOC_PAGES, docSlug } from './pages/Docs'
 import { Today } from './pages/Today'
 import { Tasks } from './pages/Tasks'
@@ -32,11 +31,10 @@ const isToday = (): boolean => effectiveHash() === '#/today' || effectiveHash().
 
 const isTasks = (): boolean => effectiveHash() === '#/tasks' || effectiveHash().startsWith('#/tasks/')
 
-const isDash = (): boolean => effectiveHash() === '#/dashboard'
 
 const isTiktok = (): boolean => effectiveHash() === '#/tiktok'
 
-const isSavedVideos = (): boolean => effectiveHash() === '#/saved-videos'
+const isSavedVideos = (): boolean => effectiveHash() === '#/video-reference' || effectiveHash() === '#/saved-videos'
 
 const isDocs = (): boolean => effectiveHash() === '#/docs' || effectiveHash().startsWith('#/docs/')
 
@@ -51,17 +49,16 @@ const ICON = {
   tasks: 'M2 3h3v10H2zM6.5 3h3v6h-3zM11 3h3v8h-3z',
   docs: 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5',
 }
-// Thứ tự menu (KAN-131): Hôm nay, Bảng điều khiển, Dropship (Store, Market Research), TikTok Shop US, Tài liệu. Route giữ nguyên.
+// Thứ tự menu (KAN-131): Hôm nay, Bảng điều khiển, Dropship (Store, Market Research, Video reference), TikTok Shop US, Tài liệu. Route giữ nguyên.
 const NAV: (NavItem | { group: string; items: NavItem[] })[] = [
   { href: '#/today', label: 'Hôm nay', icon: ICON.today },
-  { href: '#/dashboard', label: 'Bảng điều khiển', icon: ICON.dash },
   { href: '#/tasks', label: 'Task', icon: ICON.tasks },
   { group: 'Dropship', items: [
     { href: '#/', label: 'Store', icon: ICON.store },
     { href: MR, label: 'Market Research', icon: ICON.mr },
+    { href: '#/video-reference', label: 'Video reference', icon: ICON.savedVideos },
   ] },
   { href: '#/tiktok', label: 'TikTok Shop US', icon: ICON.tiktok },
-  { href: '#/saved-videos', label: 'Saved Videos', icon: ICON.savedVideos },
   { href: '#/docs', label: 'Tài liệu', icon: ICON.docs },
 ]
 
@@ -85,7 +82,6 @@ export default function App() {
   const [id, setId] = useState<string | null>(parse)
   const [products, setProducts] = useState(isProducts)
   const [today, setToday] = useState(isToday)
-  const [dash, setDash] = useState(isDash)
   const [tasksPage, setTasksPage] = useState(isTasks)
   const [tiktok, setTiktok] = useState(isTiktok)
   const [savedVideos, setSavedVideos] = useState(isSavedVideos)
@@ -99,7 +95,7 @@ export default function App() {
   })
 
   useEffect(() => {
-    const on = () => { legacyProducts(); setId(parse()); setProducts(isProducts()); setToday(isToday()); setDash(isDash()); setTasksPage(isTasks()); setTiktok(isTiktok()); setSavedVideos(isSavedVideos()); setDocs(isDocs()); setTick((t) => t + 1) }
+    const on = () => { legacyProducts(); setId(parse()); setProducts(isProducts()); setToday(isToday()); setTasksPage(isTasks()); setTiktok(isTiktok()); setSavedVideos(isSavedVideos()); setDocs(isDocs()); setTick((t) => t + 1) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -107,7 +103,7 @@ export default function App() {
   const open = (sid: string) => { window.location.hash = `#/store/${encodeURIComponent(sid)}` }
   const back = () => { window.location.hash = '' }
   const store = id ? stores.find((s) => s.id === id) : undefined
-  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : savedVideos ? '#/saved-videos' : tiktok ? '#/tiktok' : today ? '#/today' : dash ? '#/dashboard' : products ? MR : '#/'
+  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : savedVideos ? '#/video-reference' : tiktok ? '#/tiktok' : today ? '#/today' : products ? MR : '#/'
   const toggle = () => {
     setCollapsed((c) => {
       try { localStorage.setItem('sh-side-collapsed', c ? '0' : '1') } catch { /* không lưu được thì bỏ qua */ }
@@ -160,13 +156,11 @@ export default function App() {
       ) : tasksPage ? (
         <Tasks />
       ) : savedVideos ? (
-        <SavedVideos />
+        <VideoReference />
       ) : tiktok ? (
         <TikTok />
       ) : today ? (
         <Today />
-      ) : dash ? (
-        <Dashboard />
       ) : products ? (
         <MarketResearch />
       ) : !loaded ? (

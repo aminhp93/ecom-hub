@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { TIKTOK } from '../data/tiktokSeed'
+import type { TikTokData } from '../data/tiktokSeed'
+import { useSb } from '../data/sb'
 import type { StepState, TkDoc, TkStep } from '../data/tiktokSeed'
 import { Pill } from '../components/ui'
 import { Modal } from '../components/Modal'
@@ -197,6 +198,13 @@ function Step({ s, last }: { s: TkStep; last: boolean }) {
 }
 
 export function TikTok() {
+  const c = useSb<{ data: TikTokData }>('site_content?key=eq.tiktok')
+  if (c.loading) return <p className="note">Đang tải…</p>
+  if (!c.data[0]) return <p className="note">{c.error ?? 'Chưa có nội dung TikTok trên Supabase (site_content key=tiktok).'}</p>
+  return <TikTokBody T={c.data[0].data} />
+}
+
+function TikTokBody({ T }: { T: TikTokData }) {
   const [tab, setTab] = useState<Tab>('process')
   const [pv, setPv] = useState<{ path: string; title: string } | null>(null)
   useEffect(() => {
@@ -204,7 +212,6 @@ export function TikTok() {
     window.addEventListener('tk-preview', h)
     return () => window.removeEventListener('tk-preview', h)
   }, [])
-  const T = TIKTOK
   const allDocs = T.steps.flatMap((s) => s.docs.map((d) => ({ step: s.n, d })))
   const allEx = T.steps.flatMap((s) => s.exercises.map((d) => ({ step: s.n, d })))
   return (

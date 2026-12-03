@@ -15,9 +15,6 @@ interface Props {
 }
 
 export function SocialChannels({ store, onChange }: Props) {
-  const [name, setName] = useState(store.name)
-  const [email, setEmail] = useState(store.email)
-  const [domain, setDomain] = useState(store.domain)
   const [adding, setAdding] = useState<ChannelKey | null>(null)
   const [filter, setFilterRaw] = useState<ChannelKey | 'all'>('FB')
   const [page, setPage] = useState(1)
@@ -27,6 +24,7 @@ export function SocialChannels({ store, onChange }: Props) {
   useEffect(() => { const t = takePendingPost(); if (t) { setFilterRaw(t.k as ChannelKey); setOpenId(t.k + t.id) } }, [])
   const [more, setMore] = useState<Record<string, boolean>>({})
   const [syncMsg, setSyncMsg] = useState('')
+  const [q, setQ] = useState('')
 
   const allPosts = (Object.keys(CHANNELS) as ChannelKey[]).flatMap((k) => store.social[k].posts.map((p) => [k, p] as const))
 
@@ -82,6 +80,13 @@ export function SocialChannels({ store, onChange }: Props) {
       <button className="btn" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Sau ›</button>
     </div>
   ) : null
+  // Tìm ngược: dán link bài đã đăng / mã creative / link SP / tên bài -> ra các bài khớp và link sản phẩm mua hàng
+  const normUrl = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '')
+  const qn = normUrl(q)
+  const found = qn.length < 3 ? [] : allPosts.filter(([, p]) => {
+    const hay = [p.url && normUrl(p.url), p.buyUrl && normUrl(p.buyUrl), p.creative, p.title, p.productName].filter(Boolean).map((x) => String(x).toLowerCase())
+    return hay.some((h) => h.includes(qn) || (p.url ? qn.includes(normUrl(p.url)) : false) || (p.buyUrl ? qn.includes(normUrl(p.buyUrl)) : false))
+  })
   const opened = openId ? allPosts.find(([k, p]) => k + p.id === openId) : undefined
   const patchPost = (k: ChannelKey, id: string, patch: Partial<Post>) =>
     setChannel(k, { posts: store.social[k].posts.map((x) => (x.id === id ? { ...x, ...patch } : x)) })
@@ -132,20 +137,6 @@ export function SocialChannels({ store, onChange }: Props) {
   return (
     <>
       <div className="card">
-        <h2>Thông tin store</h2>
-        <div className="grid2">
-          <Field label="Tên store"><input id="s-name" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-          <Field label="Email dùng cho kênh"><input id="s-email" value={email} placeholder="Chưa chọn" onChange={(e) => setEmail(e.target.value)} /></Field>
-          <Field label="Tên miền"><input id="s-domain" value={domain} onChange={(e) => setDomain(e.target.value)} /></Field>
-        </div>
-        {store.note && <p className="note">{store.note}</p>}
-        <div className="rowact">
-          <button className="btn pri" onClick={() => onChange({ ...store, name: name.trim() || store.name, email: email.trim(), domain: domain.trim() })}>
-            Lưu thông tin
-          </button>
-        </div>
-      </div>
-      <div className="card">
         <h2>Tổng hợp bài ({filtered.length}{filter !== 'all' ? `/${allPosts.length}` : ''})</h2>
         <div className="chips" role="group" aria-label="Lọc theo kênh">
           {(Object.keys(CHANNELS) as ChannelKey[]).map((k) => (
@@ -157,6 +148,21 @@ export function SocialChannels({ store, onChange }: Props) {
           <button className="btn" onClick={() => void syncZernio()}>Đồng bộ trạng thái Zernio</button>
         </div>
         {syncMsg && <p className="note" role="status">{syncMsg}</p>}
+        <div className="card" style={{ margin: '8px 0' }}>
+          <input aria-label="Tìm bài theo link bài đã đăng, creative hoặc link sản phẩm" placeholder="Dán link bài đã đăng / mã creative / link sản phẩm để tìm bài và link mua hàng…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: '100%' }} />
+          {qn.length >= 3 && (found.length === 0 ? <p className="note">Không có bài nào khớp (chỉ tìm trong store này; bài chưa có link đã đăng thì tìm theo mã creative hoặc tên bài).</p> : (
+            <table className="sp"><thead><tr><th>Bài</th><th>Kênh</th><th>Link bài đã đăng</th><th>Link sản phẩm mua hàng</th></tr></thead><tbody>
+              {found.slice(0, 20).map(([k, p]) => (
+                <tr key={'f' + k + p.id}>
+                  <td><button className="btn" onClick={() => setOpenId(k + p.id)}>{p.creative ?? p.title}</button></td>
+                  <td>{CHANNELS[k]}</td>
+                  <td>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.url}</a> : <span className="note">—</span>}</td>
+                  <td>{p.buyUrl ? <a href={p.buyUrl} target="_blank" rel="noreferrer">{p.buyUrl}</a> : <span className="note">Chưa có</span>}</td>
+                </tr>
+              ))}
+            </tbody></table>
+          ))}
+        </div>
         {filter !== 'all' && channelCard(filter)}
         {filtered.length === 0 ? <p className="note">Chưa có bài nào.</p> : (
           <div className="scroll">
@@ -247,6 +253,9 @@ export function SocialChannels({ store, onChange }: Props) {
                 </Field>
                 <Field label="Ngày (đăng hoặc dự kiến)"><input type="date" defaultValue={p.date ?? ''} onBlur={(e) => edit('date', e.target.value)} /></Field>
                 <Field label="Link bài đã đăng"><input defaultValue={p.url} placeholder="https://" onBlur={(e) => edit('url', e.target.value)} /></Field>
+                <Field label={`Link sản phẩm mua hàng${p.productName ? ` · ${p.productName}` : ''}`}>
+                  {p.buyUrl ? <a href={p.buyUrl} target="_blank" rel="noreferrer">{p.buyUrl}</a> : <span className="note">Chưa có (trống nếu chưa gắn sản phẩm hoặc store chưa có domain Shopify)</span>}
+                </Field>
                 <div className="pd-actions">
                   {(() => {
                     const z = <ZernioSend channel={k} post={p} store={store} onSent={(url, zid) => patchPost(k, p.id, { ...(url ? { url } : {}), ...(zid ? { zernioId: zid } : {}), status: 'Đã lên lịch' })} onPosted={(url) => patchPost(k, p.id, { url, status: 'Đã đăng', date: new Date().toISOString().slice(0, 10) })} />

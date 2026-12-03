@@ -5,12 +5,20 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import os from 'node:os'
 import { createHash } from 'node:crypto'
-// Không có Drive (vd build trên Vercel/CI): dùng bản chụp dữ liệu trong repo tại working-data/ (snapshot của thư mục Working trên Drive; nguồn chính vẫn là Drive) để web deploy vẫn hiện dữ liệu. Không có cả hai thì trả về '' để build vẫn qua, web chạy với dữ liệu rỗng. Dữ liệu mới nhất chỉ có khi chạy local với WORKING_ROOT.
+// Thư mục Working trên Drive (WORKING_ROOT), chỉ dùng cho plugin dev/preview. Không có thì rỗng (build/CI không cần). Bản chụp working-data/ đã bỏ (Amin 03/12/2026).
 function workingRoot(): string {
   const r = process.env.WORKING_ROOT || loadEnv('development', import.meta.dirname, '')['WORKING_ROOT']
   if (r && fs.existsSync(r)) return r
-  const snapshot = path.join(import.meta.dirname, 'working-data')
-  return fs.existsSync(snapshot) ? snapshot : ''
+  return ''
+}
+// Supabase REST cho các plugin dev (nguồn dữ liệu duy nhất, không ghi JSON lên Drive).
+async function sbFetch(pathq: string, init: { method?: string; body?: unknown; prefer?: string } = {}): Promise<any> {
+  const env = loadEnv('development', import.meta.dirname, '')
+  const U = env['VITE_SUPABASE_URL'] ?? '', K = env['VITE_SUPABASE_PUBLISHABLE_KEY'] ?? ''
+  if (!U || !K) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY')
+  const r = await fetch(`${U}/rest/v1/${pathq}`, { method: init.method ?? 'GET', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json', Prefer: init.prefer ?? 'return=representation' }, body: init.body === undefined ? undefined : JSON.stringify(init.body) })
+  if (!r.ok) throw new Error(`Supabase ${r.status}: ${(await r.text()).slice(0, 200)}`)
+  return r.status === 204 ? null : r.json().catch(() => null)
 }
 const KEY_FILE = path.join(os.homedir(), '.config', 'store-hub', '.env.local')
 // Mỗi store một key cố định: biến ZERNIO_API_KEY_<ID_STORE_VIẾT_HOA> (vd ZERNIO_API_KEY_AQUANEST, ZERNIO_API_KEY_HEARTBOND, ZERNIO_API_KEY_WHISKERWALL).
@@ -19,45 +27,6 @@ function zernioKey(storeId: string): string {
   const name = 'ZERNIO_API_KEY_' + storeId.toUpperCase().replace(/[^A-Z0-9]/g, '_')
   try { const m = fs.readFileSync(KEY_FILE, 'utf8').match(new RegExp('^' + name + '=(.*)$', 'm')); if (m) return m[1].trim() } catch {}
   return loadEnv('development', import.meta.dirname, '')[name] ?? ''
-}
-
-// Dữ liệu seed nằm trong Drive (nguồn chính), không nằm trong code: module ảo 'virtual:working-data' đọc
-// 0-dashboard/dashboard-data/dashboard.json và (nếu còn) 1-dropship/stores/<id>/store.json (thứ tự: stores/_index.json; store.json đã deprecated, store đọc từ Supabase). Sửa JSON rồi tải lại trang.
-function workingDataPlugin(): Plugin {
-  const ID = 'virtual:working-data'
-  let isBuild = false
-  return {
-    name: 'working-data',
-    configResolved(c) { isBuild = c.command === 'build' },
-    resolveId(id) { return id === ID ? '\0' + ID : null },
-    load(id) {
-      if (id !== '\0' + ID) return null
-      const root = workingRoot()
-      if (!root) {
-        const empty = { snapshotAt: '', source: 'Chưa có dữ liệu (không tìm thấy WORKING_ROOT khi build)', focus: null, milestones: [], lastUpdate: { at: new Date().toISOString(), text: '' }, events: [], tasks: [], todo: [], idea: [], done: [], widgets: [] }
-        return `export const DASH_SEED_REV = 0\nexport const DASH_SEED = ${JSON.stringify(empty)}\nexport const SEED_STORES = []\nexport const TODAY_DAYS = []\n`
-      }
-      const rd = (rel: string) => { const f = path.join(root, rel); this.addWatchFile(f); return JSON.parse(fs.readFileSync(f, 'utf8')) }
-      const dash = rd('0-dashboard/dashboard-data/dashboard.json')
-      const order: string[] = rd('1-dropship/stores/_index.json').order
-      // store.json đã DEPRECATED (2026-12-02): nguồn store là Supabase (supabaseRepo). Chỉ nạp nếu file còn, thiếu thì bỏ qua, không lỗi.
-      const stores = order.flatMap((sid) => {
-        const f = path.join(root, `1-dropship/stores/${sid}/store.json`)
-        if (!fs.existsSync(f)) return []
-        this.addWatchFile(f)
-        try { return [JSON.parse(fs.readFileSync(f, 'utf8'))] } catch { return [] }
-      })
-      // Tab "Hôm nay": mỗi ngày một file today/YYYY-MM-DD.json. Bản nháp (status khác "published") chỉ nạp khi chạy dev; build/publish bỏ hết.
-      const tdir = path.join(root, '0-dashboard/dashboard-data/today')
-      let days: unknown[] = []
-      try {
-        days = fs.readdirSync(tdir).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().flatMap((n) => {
-          try { const f = path.join(tdir, n); this.addWatchFile(f); const j = JSON.parse(fs.readFileSync(f, 'utf8')); return isBuild && j.status !== 'published' ? [] : [j] } catch { return [] }
-        })
-      } catch { /* chưa có thư mục today/ thì rỗng */ }
-      return `export const DASH_SEED_REV = ${JSON.stringify(dash.rev)}\nexport const DASH_SEED = ${JSON.stringify(dash.data)}\nexport const SEED_STORES = ${JSON.stringify(stores)}\nexport const TODAY_DAYS = ${JSON.stringify(days)}\n`
-    },
-  }
 }
 
 // Đóng luồng đọc file khi trình duyệt huỷ/đóng kết nối (tua/dừng video) để không rò rỉ file mở (lỗi spawn EBADF, 25/11/2026).
@@ -503,7 +472,7 @@ function activityPlugin(): Plugin {
     const send = (code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
     const key = u.searchParams.get('key') ?? ''
     if (!/^[A-Z]{2,5}-\d+$/.test(key)) return send(400, { error: 'key không hợp lệ' })
-    const hub = path.join(root, '0-dashboard', 'task-hub', key)
+    const hub = path.join(root, '0-setup', 'task-hub', key)
     const files: { path: string; mtime: number; size: number }[] = []
     walk(hub, hub, 0, files)
     files.sort((a, b) => b.mtime - a.mtime)
@@ -535,14 +504,14 @@ function activityPlugin(): Plugin {
 
 // Dev/preview only: trang Market Research đọc thẳng nguồn trong Drive, không chép tay.
 //  - Chuẩn đã duyệt: 1-dropship/docs/1-market-research (Amin sở hữu).
-//  - Đề xuất KAN-118: 0-dashboard/task-hub/KAN-118/output (chờ Amin duyệt; cờ duyệt đọc từ dòng "Amin duyệt tiêu chí:" của input/TIEU-CHI.md).
+//  - Đề xuất KAN-118: 0-setup/task-hub/KAN-118/output (chờ Amin duyệt; cờ duyệt đọc từ dòng "Amin duyệt tiêu chí:" của input/TIEU-CHI.md).
 // /research/sources → JSON; /research/section?path=<tương đối từ working>&h=<tiêu đề> → Markdown của mục đó. Chỉ đọc, chỉ 2 thư mục trên.
 function researchPlugin(): Plugin {
   const root = workingRoot()
   if (!root) return { name: 'store-hub-research-noop' }
   const STD = '1-dropship/docs/1-market-research'
-  const PROP = '0-dashboard/task-hub/KAN-118/output'
-  const CRIT = '0-dashboard/task-hub/KAN-118/input/TIEU-CHI.md'
+  const PROP = '0-setup/task-hub/KAN-118/output'
+  const CRIT = '0-setup/task-hub/KAN-118/input/TIEU-CHI.md'
   const driveId = (f: string): string => {
     try { return execFileSync('xattr', ['-p', 'com.google.drivefs.item-id#S', f], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return '' }
   }
@@ -627,25 +596,78 @@ function researchPlugin(): Plugin {
 function worklogPlugin(): Plugin {
   const root = workingRoot()
   if (!root) return { name: 'store-hub-noop' }
-  const script = path.join(root, '0-dashboard', 'quy-trinh', 'worklog.py')
-  const hub = path.join(root, '0-dashboard', 'task-hub')
-  const run = (args: string[]) => new Promise<{ code: number; out: string }>((resolve) => {
-    execFile('python3', [script, ...args], { maxBuffer: 20 * 1024 * 1024, timeout: 15000 }, (err, stdout, stderr) => {
-      const code = err ? (typeof (err as { code?: unknown }).code === 'number' ? (err as unknown as { code: number }).code : 1) : 0
-      resolve({ code, out: code === 0 ? stdout : stdout + stderr })
-    })
-  })
+  // Nguồn worklog = Supabase (bảng worklog_events + view v_worklog_latest; ghi bằng hàm log_work). KHÔNG còn đọc/ghi worklog.jsonl hay gọi worklog.py (Amin 03/12/2026, KAN-159).
+  const hub = path.join(root, '0-setup', 'task-hub')
+  const env = loadEnv('development', import.meta.dirname, '')
+  const SB = env['VITE_SUPABASE_URL'] ?? '', SBK = env['VITE_SUPABASE_PUBLISHABLE_KEY'] ?? ''
+  const sbh = { apikey: SBK, Authorization: 'Bearer ' + SBK, 'Content-Type': 'application/json' }
+  const sbGet = async (q: string): Promise<Record<string, any>[]> => {
+    if (!SB || !SBK) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY')
+    const out: Record<string, any>[] = []
+    for (let off = 0; ; off += 1000) {
+      const r = await fetch(`${SB}/rest/v1/${q}${q.includes('?') ? '&' : '?'}limit=1000&offset=${off}`, { headers: sbh })
+      if (!r.ok) throw new Error(`Supabase ${r.status}: ${(await r.text()).slice(0, 200)}`)
+      const j = (await r.json()) as Record<string, any>[]
+      out.push(...j); if (j.length < 1000) break
+    }
+    return out
+  }
+  const sbLog = async (p: Record<string, unknown>) => {
+    const r = await fetch(`${SB}/rest/v1/rpc/log_work`, { method: 'POST', headers: sbh, body: JSON.stringify(p) })
+    if (!r.ok) throw new Error(`log_work ${r.status}: ${(await r.text()).slice(0, 300)}`)
+  }
+  const vn = (s: unknown) => (typeof s === 'string' && s ? new Date(new Date(s).getTime() + 7 * 3600000).toISOString().slice(0, 19) + '+07:00' : null)
+  const norm = (r: Record<string, any>) => ({ ...r, started_at: vn(r.started_at), updated_at: vn(r.updated_at), ended_at: vn(r.ended_at), evidence: r.evidence ?? [] })
+  const latestOf = async (key: string) => (await sbGet(`v_worklog_latest?task_key=eq.${key}&order=id.asc`)).map(norm)
+  const todayVN = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
   const send = (res: import('node:http').ServerResponse, code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
+  // Port của worklog.py query (worklog-query/1) sang dữ liệu Supabase: cùng hình dạng đầu ra cho các panel web.
+  const STATUSES = ['Còn lại', 'Đang làm', 'Chờ', 'Đã xong']
+  const itemView = (r: Record<string, any>) => {
+    let t: unknown = null, kind = 'unknown'
+    if (r.time_precision === 'second') {
+      if (r.status === 'Đã xong') { t = r.ended_at; kind = 'ended' } else if (r.status === 'Chờ') { t = r.updated_at; kind = 'paused' } else if (r.status === 'Đang làm') { t = r.updated_at; kind = 'ongoing' }
+    }
+    return { ...r, span: { from: r.started_at, to: t, kind } }
+  }
+  const counts = (items: Record<string, any>[]) => Object.fromEntries(STATUSES.map((s) => [s, items.filter((i) => i.status === s).length]))
+  const sessionState = (items: Record<string, any>[]) => {
+    const st = items.map((i) => i.status)
+    if (!items.length) return null
+    if (st.includes('Đang làm')) return 'Đang làm'
+    if (st.includes('Chờ')) return 'Chờ'
+    if (st.every((s) => s === 'Đã xong')) return 'Đã xong'
+    if (st.every((s) => s === 'Còn lại')) return 'Còn lại'
+    return 'Chờ'
+  }
+  const queryState = (key: string, latest: Record<string, any>[], section?: string) => {
+    const date = todayVN()
+    const day = latest.filter((r) => r.date === date)
+    const out: Record<string, any> = { schema: 'worklog-query/1', task_key: key, date, tz: 'Asia/Ho_Chi_Minh', generated_at: vn(new Date().toISOString()), source: `supabase:worklog_events/${key}`, filters: { session_id: null, section_id: section ?? null }, session: null, sections: [], columns: Object.fromEntries(STATUSES.map((s) => [s, [] as string[]])), items: [] as unknown[] }
+    const timed = day.filter((r) => r.updated_at)
+    const sid: string | null = timed.length ? timed.reduce((a, b) => (String(b.updated_at) > String(a.updated_at) ? b : a)).session_id : (day.length ? day[day.length - 1].session_id : null)
+    out.filters.session_id = sid
+    const sessItems = day.filter((r) => sid === null || r.session_id === sid)
+    const sel = section ? sessItems.filter((r) => r.section_id === section) : sessItems
+    if (sid !== null && sessItems.length) {
+      const upd = sessItems.map((i) => i.updated_at).filter(Boolean).sort()
+      const ended = sessItems.map((i) => i.ended_at).filter(Boolean).sort()
+      const stt = sessItems.length ? sessionState(sessItems) : null
+      const starts = sessItems.map((i) => i.started_at).filter(Boolean).sort()
+      out.session = { id: sid, name: sessItems[0].session_name, state: stt, started_at: starts[0] ?? null, last_update_at: upd[upd.length - 1] ?? null, ended_at: stt === 'Đã xong' && ended.length ? ended[ended.length - 1] : null, actors: [...new Set(sessItems.map((i) => i.actor))].sort(), counts: counts(sessItems), time_known: upd.length > 0 }
+    }
+    const secs = new Map<string, Record<string, any>>()
+    for (const r of sel) { if (!secs.has(r.section_id)) secs.set(r.section_id, { id: r.section_id, name: r.section_name, items: [] }); secs.get(r.section_id)!.items.push(itemView(r)) }
+    for (const s of secs.values()) s.counts = counts(s.items)
+    out.sections = [...secs.values()]
+    for (const r of sel) { out.columns[r.status].push(r.item_id); out.items.push(itemView(r)) }
+    return out
+  }
   const one = async (key: string, section?: string) => {
-    const v = await run(['validate', key])
-    if (v.code !== 0) return { ok: false as const, error: `worklog ${key} không hợp lệ`, details: v.out.split('\n').slice(0, 6).join('\n') }
-    const q = await run(['query', key, '--current-session', ...(section ? ['--section', section] : [])])
-    if (q.code !== 0) return { ok: false as const, error: 'worklog.py query lỗi', details: q.out.slice(0, 400) }
-    try { return { ok: true as const, data: JSON.parse(q.out) } } catch { return { ok: false as const, error: 'đầu ra worklog.py không phải JSON', details: '' } }
+    try { return { ok: true as const, data: queryState(key, await latestOf(key), section) } } catch (e) { return { ok: false as const, error: 'Không đọc được worklog từ Supabase', details: String(e).slice(0, 300) } }
   }
   // Tổng kết phiên (worklog-summary/1): dựng CHỈ từ worklog chuẩn (query --current-session, hôm nay, đúng một phiên), tách theo section, mỗi section chia Đã xong / Đang dở (Còn lại, Đang làm, Chờ).
-  // Bản lưu là ảnh chụp để xem lại, nằm riêng ở 0-dashboard/dashboard-data/tong-ket/<KEY>/ (không đụng thư mục task, không phải nguồn trạng thái).
-  const sumDir = (key: string) => path.join(root, '0-dashboard', 'dashboard-data', 'tong-ket', key)
+  // Bản lưu là ảnh chụp để xem lại, nằm riêng ở 0-setup/dashboard-data/tong-ket/<KEY>/ (không đụng thư mục task, không phải nguồn trạng thái).
   type WItem = { item_id: string; actor: string; action: string; status: string; evidence: string[]; verify: string | null; next_or_blocker: string | null; span: unknown; section_id: string; section_name: string }
   const buildSummary = async (key: string) => {
     const r = await one(key)
@@ -657,71 +679,54 @@ function worklogPlugin(): Plugin {
       const its = q.items.filter((i) => i.section_id === sec.id)
       return { id: sec.id, name: sec.name, done: its.filter((i) => i.status === 'Đã xong').map(lite), open: its.filter((i) => i.status !== 'Đã xong').map(lite) }
     })
-    const sha = createHash('sha256').update(fs.readFileSync(path.join(hub, key, 'progress', 'worklog.jsonl'))).digest('hex').slice(0, 16)
+    const sha = createHash('sha256').update(JSON.stringify(q.items)).digest('hex').slice(0, 16)
     return { ok: true as const, data: { schema: 'worklog-summary/1', task_key: key, date: q.date, tz: q.tz, generated_at: new Date().toISOString(), session: q.session, sections,
       totals: { done: sections.reduce((n, x) => n + x.done.length, 0), open: sections.reduce((n, x) => n + x.open.length, 0) },
-      source: { file: `task-hub/${key}/progress/worklog.jsonl`, sha256_16: sha, query: 'worklog.py query --current-session (worklog-query/1)' } } }
+      source: { file: `supabase:worklog_events/${key}`, sha256_16: sha, query: 'queryState (worklog-query/1, nguồn Supabase)' } } }
   }
   const readBody = (req: import('node:http').IncomingMessage) => new Promise<string>((resolve) => { let b = ''; req.on('data', (c) => { b += c }); req.on('end', () => resolve(b)) })
   const handler = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => void) => {
     const [url, qs] = (req.url ?? '').split('?')
     if (!['/worklog/query', '/worklog/active', '/worklog/task', '/worklog/summary', '/worklog/summaries', '/worklog/session', '/worklog/criteria', '/worklog/all'].includes(url)) return next()
-    if (!fs.existsSync(script)) return send(res, 500, { error: 'Không thấy quy-trinh/worklog.py' })
     try {
       if (url === '/worklog/session') {
-        // Nút Bắt đầu / Kết thúc của ô phiên (Amin yêu cầu 20/11): GHI THÊM dòng vào worklog bằng worklog.py (append-only, không sửa/xóa).
-        // Chỉ một phiên "Đang làm" cùng lúc: bắt đầu một task thì mọi phiên đang chạy khác bị tạm dừng (Chờ). Kết thúc = pause → Chờ (không đánh dấu Đã xong).
+        // Nút Bắt đầu / Kết thúc của ô phiên: GHI THÊM dòng vào worklog_events bằng hàm log_work (append-only). Chỉ một phiên "Đang làm" cùng lúc.
         if (req.method !== 'POST') return send(res, 405, { error: 'chỉ POST' })
         let b: { task?: string; action?: string; plan_min?: number } = {}
         try { b = JSON.parse(await readBody(req) || '{}') } catch { return send(res, 400, { error: 'JSON hỏng' }) }
         const k = b.task ?? ''
         if (!/^(KAN|GA|GEN)-\d+$/.test(k) || !['start', 'end'].includes(b.action ?? '')) return send(res, 400, { error: 'task/action không hợp lệ' })
-        const latest = (key: string) => {
-          const f = path.join(hub, key, 'progress', 'worklog.jsonl'); const m = new Map<string, Record<string, unknown>>()
-          if (!fs.existsSync(f)) return [] as Record<string, unknown>[]
-          for (const line of fs.readFileSync(f, 'utf8').split('\n')) { if (!line.trim()) continue; try { const r = JSON.parse(line) as Record<string, unknown>; const id = String(r.item_id); const o = m.get(id); if (!o || Number(r.rev) >= Number(o.rev)) m.set(id, r) } catch { /* bỏ */ } }
-          return [...m.values()]
-        }
-        // Phần quá giờ so với thời lượng đã chọn (mặc định 60 phút), ghi vào action của dòng pause để đánh giá sau. Chưa trừ lúc tạm dừng.
-        const overAction = (r: Record<string, unknown>, plan: number) => {
+        const overAction = (r: Record<string, any>, plan: number) => {
           const st = typeof r.started_at === 'string' ? new Date(r.started_at).getTime() : NaN
           const el = Number.isFinite(st) ? Math.round((Date.now() - st) / 60000) : NaN
           if (!Number.isFinite(el)) return 'Kết thúc phiên từ nút trên web'
           return el > plan ? `Kết thúc phiên từ nút trên web (QUÁ GIỜ ${el - plan} phút: ${el}/${plan} phút, chưa trừ lúc tạm dừng)` : `Kết thúc phiên từ nút trên web (${el}/${plan} phút)`
         }
-        const today = new Date().toISOString().slice(0, 10)
+        const today = todayVN()
         const planMin = Number.isFinite(b.plan_min) && Number(b.plan_min) > 0 ? Number(b.plan_min) : 60
-        const stop = async (key: string) => {
+        const stopRows = async (rows: Record<string, any>[]) => {
           const n: string[] = []
-          for (const r of latest(key).filter((x) => x.status === 'Đang làm')) {
-            const o = await run(['add', key, '--event', 'pause', '--item', String(r.item_id), '--status', 'Chờ', '--actor', 'Amin', '--action', overAction(r, planMin), '--next', 'Bấm Bắt đầu để tiếp tục'])
-            if (o.code !== 0) throw new Error(o.out.slice(0, 300)); n.push(String(r.item_id))
-          }
+          for (const r of rows) { await sbLog({ p_task_key: r.task_key, p_actor: 'Amin', p_event: 'pause', p_item_id: r.item_id, p_status: 'Chờ', p_action: overAction(r, planMin), p_next: 'Bấm Bắt đầu để tiếp tục', p_source: 'web store-hub' }); n.push(String(r.item_id)) }
           return n
         }
         const stopped: string[] = []
-        if (b.action === 'end') { stopped.push(...await stop(k)); return send(res, 200, { ok: true, stopped }) }
-        // start: dừng mọi phiên đang chạy ở task khác (và task này), rồi tiếp tục item mới nhất đang Chờ/Còn lại
-        const keys = fs.readdirSync(hub).filter((x) => /^(KAN|GA|GEN)-\d+$/.test(x) && fs.existsSync(path.join(hub, x, 'progress', 'worklog.jsonl')))
-        const cand = latest(k).filter((x) => x.status === 'Chờ' || x.status === 'Còn lại').sort((a, c) => String(c.updated_at ?? c.date).localeCompare(String(a.updated_at ?? a.date)))[0]
-        const running = latest(k).find((x) => x.status === 'Đang làm')
+        const mine = await latestOf(k)
+        if (b.action === 'end') { stopped.push(...await stopRows(mine.filter((x) => x.status === 'Đang làm'))); return send(res, 200, { ok: true, stopped }) }
+        const cand = mine.filter((x) => x.status === 'Chờ' || x.status === 'Còn lại').sort((a, c) => String(c.updated_at ?? c.date).localeCompare(String(a.updated_at ?? a.date)))[0]
+        const running = mine.find((x) => x.status === 'Đang làm')
         if (!cand && !running) return send(res, 409, { error: `Không có việc nào để bắt đầu ở ${k} (worklog hôm nay ${today})` })
-        for (const x of keys) if (x !== k) stopped.push(...await stop(x))
-        if (cand && !running) {
-          const o = await run(['add', k, '--event', 'resume', '--item', String(cand.item_id), '--status', 'Đang làm', '--actor', 'Amin', '--action', 'Bắt đầu phiên từ nút trên web'])
-          if (o.code !== 0) return send(res, 422, { error: o.out.slice(0, 300) })
-        }
+        const others = (await sbGet('v_worklog_latest?status=eq.' + encodeURIComponent('Đang làm') + '&order=id.asc')).map(norm).filter((x) => x.task_key !== k)
+        stopped.push(...await stopRows(others))
+        if (cand && !running) await sbLog({ p_task_key: k, p_actor: 'Amin', p_event: 'resume', p_item_id: cand.item_id, p_status: 'Đang làm', p_action: 'Bắt đầu phiên từ nút trên web', p_source: 'web store-hub' })
         return send(res, 200, { ok: true, stopped, started: String((cand ?? running)!.item_id) })
       }
       if (url === '/worklog/summary' || url === '/worklog/summaries') {
         const k = new URLSearchParams(qs ?? '').get('task') ?? ''
         if (!/^(KAN|GA|GEN)-\d+$/.test(k)) return send(res, 400, { error: 'task không hợp lệ' })
         if (url === '/worklog/summaries') {
-          const d = sumDir(k)
-          const list = fs.existsSync(d) ? fs.readdirSync(d).filter((n) => n.endsWith('.json')).sort().reverse().flatMap((n) => { try { return [JSON.parse(fs.readFileSync(path.join(d, n), 'utf8'))] } catch { return [] } }) : []
+          const list = ((await sbFetch(`worklog_summaries?select=data&task_key=eq.${k}&order=created_at.desc`)) as { data: unknown }[]).map((x) => x.data)
           return send(res, 200, { summaries: list })
         }
-        if (!fs.existsSync(path.join(hub, k, 'progress', 'worklog.jsonl'))) return send(res, 404, { error: `Task ${k} chưa có progress/worklog.jsonl` })
         const b = await buildSummary(k)
         if (req.method === 'GET') return b.ok ? send(res, 200, b.data) : send(res, 'empty' in b ? 404 : 422, { error: b.error, details: b.details })
         if (req.method === 'POST') {
@@ -731,10 +736,10 @@ function worklogPlugin(): Plugin {
           const now = new Date(Date.now() + 7 * 3600000).toISOString()
           const saved = { ...b.data, saved_at: now.slice(0, 19) + '+07:00', note: note.trim() || null }
           const sid = String((saved.session as { id: string }).id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60)
-          const file = `${saved.date}-${sid}-${now.slice(11, 19).replace(/:/g, '')}.json`
-          fs.mkdirSync(sumDir(k), { recursive: true })
-          fs.writeFileSync(path.join(sumDir(k), file), JSON.stringify({ ...saved, file: `dashboard-data/tong-ket/${k}/${file}` }, null, 1) + '\n', { flag: 'wx' })
-          return send(res, 200, { ...saved, file: `dashboard-data/tong-ket/${k}/${file}` })
+          const file = `${saved.date}-${sid}-${now.slice(11, 19).replace(/:/g, '')}`
+          const out = { ...saved, file: `supabase:worklog_summaries/${k}/${file}` }
+          await sbFetch('worklog_summaries', { method: 'POST', body: { task_key: k, date: saved.date, file, data: out }, prefer: 'return=minimal' })
+          return send(res, 200, out)
         }
         return send(res, 405, { error: 'method not allowed' })
       }
@@ -749,46 +754,30 @@ function worklogPlugin(): Plugin {
         return send(res, 200, { task_key: k, file: `task-hub/${k}/input/TIEU-CHI.md`, draft: /NHÁP/i.test(txt.split('\n')[0] ?? ''), criteria })
       }
       if (url === '/worklog/task') {
-        // Toàn bộ worklog của một task (mọi ngày, mọi phiên): chỉ đọc progress/worklog.jsonl, lấy bản mới nhất (rev cao nhất) của từng item. Không ghi, không suy thêm.
+        // Toàn bộ worklog của một task (mọi ngày, mọi phiên) từ Supabase, bản mới nhất của từng item.
         const k = new URLSearchParams(qs ?? '').get('task') ?? ''
         if (!/^(KAN|GA|GEN)-\d+$/.test(k)) return send(res, 400, { error: 'task không hợp lệ' })
-        const f = path.join(hub, k, 'progress', 'worklog.jsonl')
-        if (!fs.existsSync(f)) return send(res, 200, { task_key: k, items: [] })
-        const last = new Map<string, Record<string, unknown>>()
-        for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
-          if (!line.trim()) continue
-          try { const r = JSON.parse(line) as Record<string, unknown>; const id = String(r.item_id); const old = last.get(id); if (!old || Number(r.rev) >= Number(old.rev)) last.set(id, r) } catch { /* bỏ dòng hỏng */ }
-        }
-        const items = [...last.values()].map((r) => ({ item_id: r.item_id, rev: r.rev, date: r.date, session_name: r.session_name, section_id: r.section_id, section_name: r.section_name, actor: r.actor, action: r.action, status: r.status, started_at: r.started_at ?? null, updated_at: r.updated_at ?? null, evidence: r.evidence ?? [], verify: r.verify ?? null, next_or_blocker: r.next_or_blocker ?? null }))
+        const items = (await latestOf(k)).map((r) => ({ item_id: r.item_id, rev: r.rev, date: r.date, session_name: r.session_name, section_id: r.section_id, section_name: r.section_name, actor: r.actor, action: r.action, status: r.status, started_at: r.started_at ?? null, updated_at: r.updated_at ?? null, evidence: r.evidence ?? [], verify: r.verify ?? null, next_or_blocker: r.next_or_blocker ?? null }))
           .sort((a, b) => String(b.started_at ?? b.date).localeCompare(String(a.started_at ?? a.date)))
         return send(res, 200, { task_key: k, items })
       }
       if (url === '/worklog/all') {
-        // Mọi worklog của mọi task (bản mới nhất mỗi item) + cờ có summary/notebook trong progress/runs/<item_id>. Chỉ đọc.
-        const keys = fs.readdirSync(hub).filter((k) => /^(KAN|GA|GEN)-\d+$/.test(k) && fs.existsSync(path.join(hub, k, 'progress', 'worklog.jsonl'))).sort()
-        const rows: Record<string, unknown>[] = []
-        for (const k of keys) {
-          const last = new Map<string, Record<string, unknown>>()
-          for (const line of fs.readFileSync(path.join(hub, k, 'progress', 'worklog.jsonl'), 'utf8').split('\n')) {
-            if (!line.trim()) continue
-            try { const r = JSON.parse(line) as Record<string, unknown>; const id = String(r.item_id); const old = last.get(id); if (!old || Number(r.rev) >= Number(old.rev)) last.set(id, r) } catch { /* bỏ dòng hỏng */ }
-          }
-          for (const r of last.values()) {
-            const rd = path.join(hub, k, 'progress', 'runs', String(r.item_id))
-            rows.push({ key: k, item_id: r.item_id, date: r.date, section_id: r.section_id, section_name: r.section_name, actor: r.actor, action: r.action, status: r.status, started_at: r.started_at ?? null, evidence: r.evidence ?? [], next_or_blocker: r.next_or_blocker ?? null, has_summary: fs.existsSync(path.join(rd, 'summary.md')), has_notebook: fs.existsSync(path.join(rd, 'notebook.md')) })
-          }
-        }
+        // Mọi worklog của mọi task (bản mới nhất mỗi item) từ Supabase + cờ có summary/notebook trong progress/runs/<item_id>.
+        const rows = (await sbGet('v_worklog_latest?order=id.asc')).map(norm).map((r) => {
+          const rd = path.join(hub, String(r.task_key), 'progress', 'runs', String(r.item_id))
+          return { key: r.task_key, item_id: r.item_id, date: r.date, section_id: r.section_id, section_name: r.section_name, actor: r.actor, action: r.action, status: r.status, started_at: r.started_at ?? null, evidence: r.evidence ?? [], next_or_blocker: r.next_or_blocker ?? null, has_summary: fs.existsSync(path.join(rd, 'summary.md')), has_notebook: fs.existsSync(path.join(rd, 'notebook.md')) }
+        })
         return send(res, 200, { count: rows.length, items: rows })
       }
       if (url === '/worklog/active') {
-        const keys = fs.readdirSync(hub).filter((k) => /^(KAN|GA|GEN)-\d+$/.test(k) && fs.existsSync(path.join(hub, k, 'progress', 'worklog.jsonl'))).sort()
-        const items = await Promise.all(keys.map(async (k) => ({ key: k, r: await one(k) })))
-        return send(res, 200, { tasks: items.map((x) => x.r.ok ? (x.r.data.session ? { key: x.key, ok: true, query: x.r.data } : null) : { key: x.key, ok: false, error: x.r.error }).filter(Boolean) })
+        const day = (await sbGet(`v_worklog_latest?date=eq.${todayVN()}&order=id.asc`)).map(norm)
+        const keys = [...new Set(day.map((r) => String(r.task_key)))].sort()
+        const tasks = keys.map((k) => ({ key: k, ok: true, query: queryState(k, day.filter((r) => r.task_key === k)) })).filter((x) => x.query.session)
+        return send(res, 200, { tasks })
       }
       const p = new URLSearchParams(qs ?? '')
       const key = p.get('task') ?? '', section = p.get('section') ?? ''
       if (!/^(KAN|GA|GEN)-\d+$/.test(key) || (section && !/^[A-Za-z0-9_-]{1,24}$/.test(section))) return send(res, 400, { error: 'task hoặc section không hợp lệ' })
-      if (!fs.existsSync(path.join(hub, key, 'progress', 'worklog.jsonl'))) return send(res, 404, { error: `Task ${key} chưa có progress/worklog.jsonl` })
       const r = await one(key, section || undefined)
       return r.ok ? send(res, 200, r.data) : send(res, 422, { error: r.error, details: r.details })
     } catch (e) { send(res, 500, { error: String(e) }) }
@@ -800,20 +789,20 @@ function worklogPlugin(): Plugin {
   }
 }
 
-// Form "Yêu cầu creative mới" ở tab Creative: ghi request.json (+ video gốc) vào 0-dashboard/dashboard-data/creative-requests/<REQ>/. Chỉ dev/preview. Claude đọc thư mục này để làm, không tự gen.
+// Form "Yêu cầu creative mới" ở tab Creative: metadata ghi bảng Supabase `creative_requests`; chỉ video gốc (file nặng) lưu Drive tại 1-dropship/kho-video-ref/yeu-cau-creative/<REQ>/. Chỉ dev/preview. Claude đọc bảng này để làm, không tự gen.
 function creativeRequestPlugin(): Plugin {
   const root = workingRoot()
-  const dir = path.join(root, '0-dashboard', 'dashboard-data', 'creative-requests')
+  const REL = '1-dropship/kho-video-ref/yeu-cau-creative'
+  const dir = path.join(root, REL)
   const send = (res: import('node:http').ServerResponse, code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }
   const readBody = (req: import('node:http').IncomingMessage) => new Promise<string>((resolve) => { let b = ''; req.on('data', (c) => { b += c }); req.on('end', () => resolve(b)) })
   const handler = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => void) => {
     const [url, qs] = (req.url ?? '').split('?')
     if (url !== '/creative-request' && url !== '/creative-request/video') return next()
-    if (!root || root.endsWith('working-data')) return send(res, 503, { error: 'Không có thư mục Working trên Drive (chỉ chạy được ở máy local).' })
     try {
       if (url === '/creative-request' && req.method === 'GET') {
-        const list = fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => /^REQ-/.test(n)).sort().reverse().flatMap((n) => { try { return [JSON.parse(fs.readFileSync(path.join(dir, n, 'request.json'), 'utf8'))] } catch { return [] } }) : []
-        return send(res, 200, { requests: list })
+        const rows = (await sbFetch('creative_requests?select=data&order=id.desc')) as { data: unknown }[]
+        return send(res, 200, { requests: rows.map((x) => x.data) })
       }
       if (url === '/creative-request' && req.method === 'POST') {
         const b = JSON.parse(await readBody(req)) as Record<string, unknown>
@@ -822,25 +811,25 @@ function creativeRequestPlugin(): Plugin {
         if (!/^(KAN|GA|GEN)-\d+$/.test(r.task)) return send(res, 400, { error: 'Task phải dạng KAN-151' })
         if (!r.product || !r.store) return send(res, 400, { error: 'Thiếu tên sản phẩm hoặc store' })
         const day = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
-        fs.mkdirSync(dir, { recursive: true })
-        const n = fs.readdirSync(dir).filter((x) => x.startsWith('REQ-' + day)).length + 1
-        const id = `REQ-${day}-${String(n).padStart(2, '0')}`
-        fs.mkdirSync(path.join(dir, id))
+        const same = (await sbFetch(`creative_requests?select=id&id=like.REQ-${day}-*`)) as { id: string }[]
+        const id = `REQ-${day}-${String(same.length + 1).padStart(2, '0')}`
         const full = { id, ...r, video: null, status: 'Chờ Claude', created_at: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 19) + '+07:00' }
-        fs.writeFileSync(path.join(dir, id, 'request.json'), JSON.stringify(full, null, 1) + '\n', { flag: 'wx' })
+        await sbFetch('creative_requests', { method: 'POST', body: { id, data: full }, prefer: 'return=minimal' })
         return send(res, 200, full)
       }
       if (url === '/creative-request/video' && req.method === 'POST') {
+        if (!root) return send(res, 503, { error: 'Không có thư mục Working trên Drive (chỉ chạy được ở máy local).' })
         const q = new URLSearchParams(qs ?? '')
         const id = q.get('id') ?? ''
-        if (!/^REQ-\d{4}-\d{2}-\d{2}-\d+$/.test(id) || !fs.existsSync(path.join(dir, id, 'request.json'))) return send(res, 404, { error: 'Không thấy yêu cầu' })
+        const cur = /^REQ-\d{4}-\d{2}-\d{2}-\d+$/.test(id) ? ((await sbFetch(`creative_requests?select=data&id=eq.${id}`)) as { data: Record<string, unknown> }[])[0] : undefined
+        if (!cur) return send(res, 404, { error: 'Không thấy yêu cầu' })
         const ext = (path.extname(q.get('name') ?? '').toLowerCase().match(/^\.(mp4|mov|webm|m4v)$/) ?? [])[0]
         if (!ext) return send(res, 400, { error: 'Chỉ nhận mp4, mov, webm, m4v' })
+        fs.mkdirSync(path.join(dir, id), { recursive: true })
         const dest = path.join(dir, id, 'source' + ext)
         await new Promise<void>((ok, bad) => { const w = fs.createWriteStream(dest, { flags: 'wx' }); req.pipe(w); w.on('finish', () => ok()); w.on('error', bad); req.on('error', bad) })
-        const f = path.join(dir, id, 'request.json')
-        const j = JSON.parse(fs.readFileSync(f, 'utf8')); j.video = `dashboard-data/creative-requests/${id}/source${ext}`
-        fs.writeFileSync(f, JSON.stringify(j, null, 1) + '\n')
+        const j = { ...cur.data, video: `${REL}/${id}/source${ext}` }
+        await sbFetch(`creative_requests?id=eq.${id}`, { method: 'PATCH', body: { data: j, video_path: j.video }, prefer: 'return=minimal' })
         return send(res, 200, j)
       }
       return send(res, 405, { error: 'method not allowed' })
@@ -851,5 +840,5 @@ function creativeRequestPlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), workingDataPlugin(), mediaPlugin(), zernioPlugin(), jiraPlugin(), docsPlugin(), activityPlugin(), researchPlugin(), worklogPlugin(), creativeRequestPlugin()],
+  plugins: [react(), mediaPlugin(), zernioPlugin(), jiraPlugin(), docsPlugin(), activityPlugin(), researchPlugin(), worklogPlugin(), creativeRequestPlugin()],
 })

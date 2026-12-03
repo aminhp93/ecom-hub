@@ -1,6 +1,6 @@
 import type { Store } from './types'
 import type { StoreRepo } from './repo'
-import { SEED_STORES } from 'virtual:working-data'
+const SEED_STORES: Store[] = [] // seed đã bỏ (Amin 03/12/2026): store lấy từ Supabase; localRepo chỉ còn làm dự phòng rỗng
 
 const KEY = 'store-hub:v1'
 

@@ -1,13 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { TODAY_DAYS } from 'virtual:working-data'
+import { useSb } from '../data/sb'
 import { WorklogCards } from '../components/WorklogPanel'
 import { SessionJournal } from '../components/SessionJournal'
 import { AllWorklog } from '../components/AllWorklog'
 import { TimelinePlan } from '../components/TimelinePlan'
 import { DashAside } from './Dashboard'
+import { Modal } from '../components/Modal'
 import type { TodayDay, TodayIdea, TodayItem, YTask } from '../data/todayTypes'
 
-/** Tab "Hôm nay" (Morning Overview, KAN-117). Dữ liệu: today/YYYY-MM-DD.json ở Drive, nạp qua virtual:working-data. */
+/** Tab "Hôm nay" (Morning Overview, KAN-117). Dữ liệu: bảng Supabase `today_plans` (mỗi ngày một dòng). */
 
 const JIRA = 'https://phamsworkspace-42448765.atlassian.net/browse/'
 const WD = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
@@ -18,13 +19,13 @@ function Key({ k, solid }: { k: string; solid?: boolean }) {
   return <a className={solid ? 'td-key solid' : 'td-key'} href={JIRA + encodeURIComponent(k)} target="_blank" rel="noreferrer" title={`Mở ${k} trên Jira`}>{k}</a>
 }
 
-function Sec({ title, count, children, className = '', phase, hint, id }: { title: string; count?: number; children: ReactNode; className?: string; phase?: 0 | 1 | 2 | 3 | 4; hint?: string; id?: string }) {
+function Sec({ count, children, className = '', phase, hint, id }: { title?: string; count?: number; children: ReactNode; className?: string; phase?: 0 | 1 | 2 | 3 | 4; hint?: string; id?: string }) {
   return (
-    <details id={id} className={`card td-sec ${phase !== undefined ? `td-ph td-ph${phase} ` : ''}${className}`} open>
-      <summary>{phase !== undefined && <span className="td-phb" aria-hidden="true">{phase}</span>}<h2>{title}</h2>{count !== undefined && <span className="td-n">{count}</span>}</summary>
+    <section id={id} className={`td-sec ${phase !== undefined ? `td-ph td-ph${phase} ` : ''}${className}`}>
+      {count !== undefined && <p className="td-hint"><span className="td-n">{count}</span></p>}
       {hint && <p className="td-hint">{hint}</p>}
       <div className="td-body">{children}</div>
-    </details>
+    </section>
   )
 }
 
@@ -145,7 +146,8 @@ const readTicks = (k: string): number[] => {
 }
 
 export function Today() {
-  const days = useMemo(() => [...(TODAY_DAYS as TodayDay[])].sort((a, b) => a.date.localeCompare(b.date)), [])
+  const plans = useSb<{ data: TodayDay }>('today_plans?select=data&order=date.asc')
+  const days = useMemo(() => plans.data.map((r) => r.data).sort((a, b) => a.date.localeCompare(b.date)), [plans.data])
   // Mặc định luôn là ngày hôm nay; ngày cũ chọn bằng mũi tên hoặc danh sách. Không có file của hôm nay thì báo rõ, không tự nhảy sang ngày cũ.
   const [sel, setSel] = useState(todayIso)
   const found = days.find((d) => d.date === sel)
@@ -157,6 +159,8 @@ export function Today() {
   const next = dates.find((d) => d > sel)
   // Mặc định tất cả card đóng; bấm card đang mở thì đóng lại (Amin 24/11).
   const [tab, setTab] = useState<Tab | null>(null)
+  const [nkOpen, setNkOpen] = useState(false)
+  const TAB_TITLE: Record<Tab, string> = { 0: 'Chú ý & lịch', 1: 'Summary · kết quả hôm qua', 2: 'Brainstorm · ý hôm nay', 3: 'Plan · kế hoạch hôm nay', 4: 'Timeline · tổng quan task Jira' }
   const pickTab = (n: Tab) => setTab((cur) => (cur === n ? null : n))
   const lsKey = `sh-today-done:${day.date}`
   const [saved, setSaved] = useState<Record<string, number[]>>({})
@@ -190,6 +194,8 @@ export function Today() {
       </header>
       {!found && <p className="banner"><b>Chưa có dữ liệu ngày này.</b> 5 thẻ để trống; Nhật ký bên dưới là của ngày {fmtDate(sel)}.</p>}
       <PhaseNav day={day} active={tab} onPick={pickTab} />
+      <button type="button" className="td-phase td-ph4 td-nkbtn" onClick={() => setNkOpen(true)}><span className="td-pht"><b>Nhật ký phiên · {day.date.slice(8, 10)}/{day.date.slice(5, 7)}</b><small>Tóm tắt theo task và worklog từng dòng</small></span></button>
+      {tab !== null && <Modal title={TAB_TITLE[tab]} onClose={() => setTab(null)} wide>
       <div className="td-grid">
         {tab === 0 && <Sec id="td-attn" phase={0} title="Chú ý & lịch" hint="Cần chú ý và lịch hạn từ Bảng điều khiển." className="td-attn">
           <DashAside />
@@ -266,13 +272,13 @@ export function Today() {
           </Sec>
         )}
       </div>
-      <details className="card td-sec nk">
-        <summary><h2>Nhật ký phiên · {day.date.slice(8, 10)}/{day.date.slice(5, 7)}</h2><span className="note">Tóm tắt theo task và worklog từng dòng, gộp một chỗ</span></summary>
+      </Modal>}
+      {nkOpen && <Modal title={`Nhật ký phiên · ${day.date.slice(8, 10)}/${day.date.slice(5, 7)}`} onClose={() => setNkOpen(false)} wide>
         <div className="td-body">
           {day.journal ? <SessionJournal j={day.journal} date={day.date} /> : <WorklogCards date={day.date} />}
           <AllWorklog date={day.date} merged />
         </div>
-      </details>
+      </Modal>}
     </>
   )
 }

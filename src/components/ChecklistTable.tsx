@@ -20,7 +20,7 @@ const V4 = 'task-hub/KAN-120/output/checklist/TEMPLATE-CHECKLIST-VIDEO-v4-2026-1
 const enc = (p: string) => p.split('/').map(encodeURIComponent).join('/')
 const mdCache = new Map<string, Promise<string | null>>()
 const readMd = (p: string) => {
-  if (!mdCache.has(p)) mdCache.set(p, fetch(`/preview/0-dashboard/${enc(p)}`).then((r) => (r.ok ? r.text() : null)).catch(() => null))
+  if (!mdCache.has(p)) mdCache.set(p, fetch(`/preview/0-setup/${enc(p)}`).then((r) => (r.ok ? r.text() : null)).catch(() => null))
   return mdCache.get(p)!
 }
 const cellsOf = (l: string) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
@@ -49,8 +49,8 @@ const NEXT: Record<CkRow['s'], (r: CkRow) => string> = {
   unk: () => 'Xác minh: xem video/file liên quan, đối chiếu định nghĩa ở trên, rồi ghi đạt hoặc không đạt kèm bằng chứng.',
   na: () => 'Không áp dụng cho creative này; không cần làm.',
 }
-const PATH_RE = /(?:1-dropship|0-dashboard|task-hub|input|output)\/[^\s,;·()]+\.[A-Za-z0-9]{2,5}/g
-const absPath = (p: string, id: string, store: string) => (p.startsWith('input/') || p.startsWith('output/') ? `1-dropship/stores/${store}/3-creative/${id}/${p}` : p.startsWith('task-hub/') ? `0-dashboard/${p}` : p)
+const PATH_RE = /(?:1-dropship|0-setup|task-hub|input|output)\/[^\s,;·()]+\.[A-Za-z0-9]{2,5}/g
+const absPath = (p: string, id: string, store: string) => (p.startsWith('input/') || p.startsWith('output/') ? `1-dropship/stores/${store}/3-creative/${id}/${p}` : p.startsWith('task-hub/') ? `0-setup/${p}` : p)
 
 function Detail({ v, r, flowSrc, groupName, onClose }: { v: Video; r: CkRow; flowSrc?: string; groupName: string; onClose: () => void }) {
   const [def, setDef] = useState<{ col: string; val: string }[] | null | undefined>(undefined)
@@ -79,7 +79,7 @@ function Detail({ v, r, flowSrc, groupName, onClose }: { v: Video; r: CkRow; flo
     `- **Mức:** ${TIER[r.tier]}${r.cond ? ` (điều kiện: ${r.cond})` : ''}`,
     `- **Thuộc cổng:** ${r.stage === 'G' ? 'G · Sẵn sàng gen (kiểm trước khi gen)' : r.stage === 'P' ? 'P · Sẵn sàng đăng (kiểm trên video đã gen)' : 'dữ liệu chưa ghi cổng'} · nhóm ${groupName}`,
     def === undefined ? '- **Định nghĩa / cách kiểm:** đang đọc file template…' : def && def.length ? def.map((d) => `- **${d.col === 'Tiêu chí' ? 'Định nghĩa trong template' : d.col}:** ${d.val}`).join('\n') : '- **Định nghĩa / cách kiểm:** chưa có định nghĩa chi tiết trong file template.',
-    `- **Nguồn định nghĩa:** [${srcMd}](/preview/0-dashboard/${enc(srcMd)})`,
+    `- **Nguồn định nghĩa:** [${srcMd}](/preview/0-setup/${enc(srcMd)})`,
     '## Trạng thái',
     `**${CK_ICON[r.s]} ${CK_LABEL[r.s]}**${r.ft && r.s === 'bad' ? ` · loại lỗi: ${r.ft}` : ''} · creative \`${v.id}\``,
     `## Giải thích: vì sao ${r.s === 'ok' ? 'đạt' : r.s === 'bad' ? 'chưa đạt' : r.s === 'na' ? 'không áp dụng' : 'chưa xác minh được'}`,
@@ -87,7 +87,7 @@ function Detail({ v, r, flowSrc, groupName, onClose }: { v: Video; r: CkRow; flo
     ...(parts.length > 1 ? ['', parts.slice(1).join(' · ')] : []),
     '## Bằng chứng',
     paths.length ? paths.map((p) => `- ${link(p)}`).join('\n') : '- Chưa có đường dẫn file bằng chứng riêng cho tiêu chí này trong dữ liệu.',
-    ...(srcPath ? [`- Nguồn chấm của creative: [${srcPath}](/preview/0-dashboard/${enc(srcPath)})`] : []),
+    ...(srcPath ? [`- Nguồn chấm của creative: [${srcPath}](/preview/0-setup/${enc(srcPath)})`] : []),
     ...(nums.length ? [`- Số đo trong ghi chú: ${nums.join(', ')}`] : []),
     '## Việc tiếp',
     NEXT[r.s](r),

@@ -15,7 +15,7 @@ export type GateKey = 'A' | 'C' | 'B'
 export type RightsStatus = 'owned' | 'licensed' | 'permitted' | 'unknown' | 'not_permitted'
 export type LedgerStatus = 'approved' | 'pending' | 'blocked'
 
-// Một dòng asset ledger (theo 0-dashboard/task-hub/archive/KAN-102/output/05b-ASSET-LEDGER-mau.csv)
+// Một dòng asset ledger (theo 0-setup/task-hub/archive/KAN-102/output/05b-ASSET-LEDGER-mau.csv)
 export interface AssetLedgerRow {
   asset_id: string
   type: string
@@ -193,6 +193,9 @@ export interface Post {
   kit?: GenKit
   /** Id dòng trong Supabase (social_posts.id); có thì web ghi trạng thái ngược về đúng dòng đó */
   dbId?: string
+  /** Link mua hàng của sản phẩm bài này bán (suy ra từ creative → sản phẩm, hoặc hardcode ở social_posts.extra.buy_url). Trống nếu chưa có. */
+  buyUrl?: string
+  productName?: string
 }
 
 export interface Channel {

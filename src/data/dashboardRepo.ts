@@ -1,8 +1,7 @@
 import type { DashboardData, DashTask } from './dashboardTypes'
-import { DASH_SEED } from 'virtual:working-data'
 
 /**
- * Nguồn dữ liệu của trang Bảng điều khiển. Bản đầu: dữ liệu trong 0-dashboard/dashboard-data/dashboard.json (nguồn chính, đọc qua virtual:working-data).
+ * Nguồn dữ liệu của trang Bảng điều khiển. Bản đầu: dữ liệu trong 0-setup/dashboard-data/dashboard.json (nguồn chính, đọc qua virtual:working-data).
  * Khi Amin duyệt Supabase: viết supabaseDashboardRepo cùng giao diện và đổi một dòng ở data/index.ts.
  */
 export interface DashboardRepo {
@@ -11,7 +10,7 @@ export interface DashboardRepo {
 
 export const localDashboardRepo: DashboardRepo = {
   async load() {
-    return structuredClone(DASH_SEED)
+    return { snapshotAt: '', source: 'Jira trực tiếp', focus: null, milestones: [], lastUpdate: { at: new Date().toISOString(), text: '' }, events: [], tasks: [], todo: [], idea: [], done: [], widgets: [] } as unknown as DashboardData
   },
 }
 

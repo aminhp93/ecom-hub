@@ -10,7 +10,7 @@ import { StoreCompare, dispId } from './StoreCompare'
 /**
  * Tab theo store của Market Research (KAN-135/P1, Amin 28/11/2026): mỗi store = tổng quan thị trường + đánh giá + SP đang chọn.
  * Số liệu: FastMoss MCP đọc trực tiếp 2026-11-27, US, đơn/GMV 28 ngày (≈30) và 90 ngày. Nguồn đầy đủ:
- * 0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-<store>.md. Thông tin phụ (shop, id, GMV, chưa xác minh) nằm sau "Xem thêm".
+ * 0-setup/task-hub/KAN-135/output/verify/fastmoss-top15-sach-<store>.md. Thông tin phụ (shop, id, GMV, chưa xác minh) nằm sau "Xem thêm".
  */
 export type StoreId = 'whiskerwall' | 'aquanest' | 'heartbond' | 'gracecanvas'
 export interface Row { n: string; price: string; u28: number; u90: number; g28: number; g90: number; shop: string; id: string; note?: string }
@@ -196,7 +196,7 @@ function Overview({ s }: { s: Store }) {
         <div className="stack">
           <ul className="sr-assess">{o.more.map((m) => <li key={m}>{m}</li>)}</ul>
           <div><h4>Chưa xác minh</h4><ul className="sr-assess">{s.unverified.map((u) => <li key={u}>{u}</li>)}</ul></div>
-          <p className="note">Nhãn: Đã xác minh = đã đọc trang nguồn / công cụ FastMoss; sọc = Ước tính (đoạn trích, tự tính). Chi tiết đầy đủ: <code>{s.fullPath ?? `0-dashboard/task-hub/KAN-125/output/${s.oldFile}`}</code>.</p>
+          <p className="note">Nhãn: Đã xác minh = đã đọc trang nguồn / công cụ FastMoss; sọc = Ước tính (đoạn trích, tự tính). Chi tiết đầy đủ: <code>{s.fullPath ?? `0-setup/task-hub/KAN-125/output/${s.oldFile}`}</code>.</p>
         </div>
       )}
     </div>
@@ -332,7 +332,7 @@ function FmNow({ storeId }: { storeId: string }) {
           </tbody>
         </table>
       </div>
-      <p className="note">Nguồn: <code>0-dashboard/task-hub/KAN-148/output/</code> (BANG-SAN-PHAM-FASTMOSS, VIDEO-RELATED, VERIFY-DU-LIEU-HIEN-TAI).</p>
+      <p className="note">Nguồn: <code>0-setup/task-hub/KAN-148/output/</code> (BANG-SAN-PHAM-FASTMOSS, VIDEO-RELATED, VERIFY-DU-LIEU-HIEN-TAI).</p>
     </div>
   )
 }
@@ -374,7 +374,7 @@ function Products({ s, pt }: { s: Store; pt: PTab }) {
       {pt === 'now' && <>
       <FmNow storeId={s.id} />
       </>}
-      <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-dashboard/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>
+      <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-setup/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>
     </div>
   )
 }

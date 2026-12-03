@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { Store } from '../data/types'
-import { SHOPIFY } from '../data/shopifySeed'
+import type { ShopifyPreview } from '../data/shopifySeed'
+import { useSb } from '../data/sb'
 import { Pill } from './ui'
 
 export function ShopifyPreviewTab({ store }: { store: Store }) {
-  const s = SHOPIFY[store.id]
+  const sp = useSb<{ data: ShopifyPreview }>(`store_previews?store_id=eq.${store.id}`)
+  const s = sp.data[0]?.data
   const url = `/mockup/${store.id}/`
   const [has, setHas] = useState<boolean | null>(null)
   useEffect(() => {
@@ -12,6 +14,7 @@ export function ShopifyPreviewTab({ store }: { store: Store }) {
     fetch(url, { method: 'HEAD' }).then((r) => { if (live) setHas(r.ok) }).catch(() => { if (live) setHas(false) })
     return () => { live = false }
   }, [url])
+  if (sp.loading) return <p className="note">Đang tải…</p>
   if (!s) return <div className="card"><p>Store này chưa có mockup Shopify từ Muse.</p></div>
   return (
     <>

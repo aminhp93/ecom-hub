@@ -38,7 +38,7 @@ export function CreativeRequestForm({ store, onClose }: { store: Store; onClose:
   return (
     <Modal title={`Yêu cầu creative mới · ${store.name}`} onClose={onClose}>
       <div className="stack">
-        <p className="note">Form chỉ ghi yêu cầu vào Drive (dashboard-data/creative-requests). Không gen, không đăng. Claude đọc rồi làm theo skill gen video.</p>
+        <p className="note">Form ghi yêu cầu vào Supabase (bảng creative_requests). Không gen, không đăng. Claude đọc rồi làm theo skill gen video.</p>
         <Field label="Task (vd KAN-151)"><input value={task} placeholder="KAN-151" onChange={(e) => setTask(e.target.value)} /></Field>
         <Field label="Tài liệu hướng dẫn (link Drive/Docs)"><input value={doc} placeholder="https://drive.google.com/…" onChange={(e) => setDoc(e.target.value)} /></Field>
         <Field label="Video ref nguồn (link TikTok…)"><input value={ref} placeholder="https://www.tiktok.com/@…/video/…" onChange={(e) => setRef(e.target.value)} /></Field>

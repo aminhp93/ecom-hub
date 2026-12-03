@@ -1,7 +1,7 @@
 import type { Video } from './types'
 
 /**
- * Nhóm Creative theo Creative ID (KAN-129/UI-CREATIVE, quy tắc: 0-dashboard/quy-trinh/quy-tac-creative-id-version.md).
+ * Nhóm Creative theo Creative ID (KAN-129/UI-CREATIVE, quy tắc: 0-setup/quy-trinh/quy-tac-creative-id-version.md).
  * Tên video `<store>-<id 3 số>-<lần gen 2 số>`; Creative ID = `<store>-<id>`; version = số lần gen.
  * Active = version có số lớn nhất hiện có, trừ khi một version trong nhóm có `activeVersion` (số hoặc "02") ghi đè.
  * Chỉ đổi cách hiển thị: không xoá, không ghi đè dữ liệu version cũ. ID không theo mẫu (R7-V15, PT1-A1...) = nhóm riêng 1 phần tử, không nhãn version.

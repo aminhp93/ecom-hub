@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { COMPARE, type CmpItem } from '../data/compareSeed'
+import type { CmpItem } from '../data/compareSeed'
+import { useSb } from '../data/sb'
 import { mr } from '../data/mrRepo'
 import { hub } from '../data/hubStores'
 import type { StoreProduct } from '../data/types'
@@ -88,7 +89,9 @@ function ProposedDetail({ x, onClose }: { x: CmpItem; onClose: () => void }) {
 export function StoreCompare({ sid, renderDetail }: { sid: string; renderDetail?: RenderDetail }) {
   const [mode, setMode] = useState<'merged' | 'side'>('merged')
   const [open, setOpen] = useState<CmpItem | null>(null)
-  const all = COMPARE[sid] ?? []
+  const sc = useSb<{ data: CmpItem }>(`store_compare?store_id=eq.${sid}&order=rank.asc`)
+  const all = sc.data.map((r) => r.data)
+  if (sc.loading) return <p className="note">Đang tải…</p>
   if (!all.length) return <p className="note">Chưa có dữ liệu so sánh cho store này.</p>
   const chosen = all.filter((x) => x.chosen).sort((a, b) => (b.u28 ?? -1) - (a.u28 ?? -1))
   const prop = all.filter((x) => x.rank).sort((a, b) => (a.rank as number) - (b.rank as number))

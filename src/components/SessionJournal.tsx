@@ -12,12 +12,12 @@ async function openDoc(path: string) {
   try { await navigator.clipboard.writeText(path) } catch { /* bỏ qua */ }
   window.alert(`Chưa lấy được link Drive. Đường dẫn (trong thư mục working):\n${path}`)
 }
-const FILES: [string, string][] = [['Worklog', 'progress/worklog.jsonl'], ['Bàn giao', 'progress/ban-giao.md'], ['Manifest', 'manifest.md']]
+const FILES: [string, string][] = [['Bàn giao', 'progress/ban-giao.md'], ['Manifest', 'manifest.md']]
 function FileLinks({ k }: { k: string }) {
   return (
     <div className="jr-files">
       {FILES.map(([label, rel]) => (
-        <a key={rel} href="#" onClick={(e) => { e.preventDefault(); void openDoc(`0-dashboard/task-hub/${k}/${rel}`) }}>{label}</a>
+        <a key={rel} href="#" onClick={(e) => { e.preventDefault(); void openDoc(`0-setup/task-hub/${k}/${rel}`) }}>{label}</a>
       ))}
     </div>
   )
@@ -71,7 +71,7 @@ export function SessionJournal({ j, date }: { j: DayJournal; date: string }) {
           </tbody>
         </table>
       </div>
-      <p className="jr-ctx">Context chung cho mọi agent: <a href="#" onClick={(e) => { e.preventDefault(); void openDoc('0-dashboard/agent-context/AGENT-CONTEXT.md') }}>AGENT-CONTEXT.md</a> · <a href="#" onClick={(e) => { e.preventDefault(); void openDoc('0-dashboard/agent-context/events.jsonl') }}>Sổ sự kiện</a></p>
+      <p className="jr-ctx">Context chung cho mọi agent: <a href="#" onClick={(e) => { e.preventDefault(); void openDoc('0-setup/agent-context/AGENT-CONTEXT.md') }}>AGENT-CONTEXT.md</a></p>
       <h3>Đề xuất và cập nhật chung</h3>
       <ul className="jr-gen">
         {j.general.map((g, n) => <li key={n}>{g.label && <b>{g.label}: </b>}{g.t}</li>)}

@@ -3,7 +3,7 @@ import { MarketSeen } from './MarketProducts'
 import { StoreResearch, STORES, MrGate, type StoreId } from './StoreResearch'
 import { useMr } from '../data/mrRepo'
 import { Modal } from '../components/Modal'
-import { imageFor, imageUrl } from '../data/industryImages'
+import { imageFor, imageUrl, useIndustryImages } from '../data/industryImages'
 
 /**
  * Trang Market Research (nghiệp vụ, KAN-118): đúng 2 tab.
@@ -146,6 +146,7 @@ function Compare({ rows }: { rows: Row[] }) {
 }
 
 function Tile({ name, sub, status, onOpen }: { name: string; sub: string; status: string; onOpen: () => void }) {
+  useIndustryImages()
   const img = imageFor(name)
   const [bad, setBad] = useState(false)
   return (
@@ -159,6 +160,7 @@ function Tile({ name, sub, status, onOpen }: { name: string; sub: string; status
 }
 
 function Industries({ doc }: { doc: Doc }) {
+  useIndustryImages()
   const [open, setOpen] = useState<number | null>(null)
   if (doc.industries.length === 0) return <p className="note">Không đọc được bảng ngành trong <code>{INSIGHT}</code> (mục “Bảng ngành tiềm năng”).</p>
   const cur = open === null ? null : doc.industries[open]

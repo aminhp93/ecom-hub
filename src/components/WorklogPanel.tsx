@@ -3,8 +3,7 @@ import { useFetchJson as useFetch } from '../useFetchJson'
 import { SavedSummaries } from './WorklogSummary'
 import { WL_RE, openerKind, rememberReturn, returnHash, wlHref } from '../worklogNav'
 import { runningSection } from '../activeSection'
-import { DASH_SEED } from 'virtual:working-data'
-import { TaskCard } from '../pages/Dashboard'
+import { useSb } from '../data/sb'
 import { WL_STATUSES, type WlCounts, type WlItem, type WlQuery, type WlStatus } from '../data/worklogTypes'
 
 /** "Nhật ký phiên hiện tại" (KAN-117 theo worklog/1). Chỉ đọc: gọi cầu nối /worklog/* (dev) chạy parser chuẩn worklog.py; không localStorage, không ghi, không đoán giờ/credit. */
@@ -124,8 +123,9 @@ export function WorklogCards({ date }: { date: string }) {
   const all = useFetch<{ items: AllItem[] }>('/worklog/all')
   const today = date
   const items = all.data?.items ?? []
-  const doneKeys = new Set((DASH_SEED.done ?? []).map((t: { key: string }) => t.key))
-  const title = new Map([...(DASH_SEED.tasks ?? []), ...(DASH_SEED.done ?? [])].map((t) => [t.key, t.t] as const))
+  const tk = useSb<{ key: string; title: string; status: string }>('tasks?select=key,title,status')
+  const doneKeys = new Set(tk.data.filter((t) => t.status === 'Done').map((t) => t.key))
+  const title = new Map(tk.data.map((t) => [t.key, t.title] as const))
   const keys = Array.from(new Set(items.filter((i) => i.date === today).map((i) => i.key)))
   const cards = keys.map((key) => {
     const mine = items.filter((i) => i.key === key)
@@ -292,7 +292,6 @@ export function WorklogPanel({ task, section0 = '' }: { task: string; section0?:
           : (
             <>
               <Header q={q} section={section} />
-              {(() => { const dt = [...DASH_SEED.tasks, ...(DASH_SEED.todo ?? []), ...(DASH_SEED.idea ?? [])].find((x) => x.key === task); return dt ? <details className="wl-taskinfo" open><summary><b>Input · Output · Progress</b> (cùng dữ liệu với Bảng điều khiển)</summary><TaskCard t={dt} bare noWorklog /></details> : null })()}
               <div className="td-filters" role="group" aria-label="Lọc section">
                 <button className={`td-f${!section ? ' on' : ''}`} aria-pressed={!section} onClick={() => setSection('')}>Tất cả <span>{q.items.length}</span></button>
                 {q.sections.map((s) => (

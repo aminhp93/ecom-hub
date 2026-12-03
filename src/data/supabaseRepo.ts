@@ -29,11 +29,28 @@ async function fetchTable(t: string): Promise<Record<string, any>[]> {
   }
 }
 
-function readEdits(): Record<string, Store> {
-  try { return JSON.parse(localStorage.getItem(EDITS) ?? '{}') } catch { return {} }
+// Bản sửa tay của store lưu ở bảng Supabase `store_edits` (trước đây localStorage). Bản còn trong trình duyệt được đẩy lên một lần rồi xóa.
+type Edits = Record<string, Store>
+async function readEdits(): Promise<Edits> {
+  const rows = await fetchTable('store_edits')
+  const out: Edits = Object.fromEntries(rows.map((r) => [r.store_id as string, r.data as Store]))
+  try {
+    const raw = localStorage.getItem(EDITS)
+    if (raw) {
+      const local = JSON.parse(raw) as Edits
+      const up = Object.entries(local).filter(([id]) => !out[id])
+      if (up.length) { await rest('POST', 'store_edits?on_conflict=store_id', up.map(([store_id, data]) => ({ store_id, data })), 'resolution=merge-duplicates,return=minimal'); for (const [id, d] of up) out[id] = d }
+      localStorage.removeItem(EDITS)
+    }
+  } catch { /* không đẩy được: giữ bản trong trình duyệt */ }
+  return out
 }
-function writeEdits(e: Record<string, Store>): void {
-  try { localStorage.setItem(EDITS, JSON.stringify(e)) } catch { /* không lưu được: giữ trong phiên */ }
+let prevIds = new Set<string>()
+async function writeEdits(e: Edits): Promise<void> {
+  const rows = Object.entries(e).map(([store_id, data]) => ({ store_id, data, updated_at: new Date().toISOString() }))
+  if (rows.length) await rest('POST', 'store_edits?on_conflict=store_id', rows, 'resolution=merge-duplicates,return=minimal')
+  for (const id of prevIds) if (!(id in e)) await rest('DELETE', `store_edits?store_id=eq.${encodeURIComponent(id)}`)
+  prevIds = new Set(Object.keys(e))
 }
 
 const CODES: Record<string, string> = {}
@@ -45,7 +62,8 @@ async function all(): Promise<Store[]> {
     const got = await Promise.all(TABLES.map((t) => fetchTable(t)))
     const rows = Object.fromEntries(TABLES.map((t, i) => [t, got[i]])) as unknown as SupabaseRows
     for (const r of rows.stores as any[]) CODES[r.legacy_id ?? r.id] = r.code
-    const edits = readEdits()
+    const edits = await readEdits()
+    prevIds = new Set(Object.keys(edits))
     // Bản sửa trong trình duyệt chỉ dùng khi seedRev trên Supabase chưa mới hơn (giống localRepo)
     const stores = buildStores(rows).map((s) => {
       const e = edits[s.id]
@@ -61,9 +79,9 @@ async function all(): Promise<Store[]> {
 }
 
 const hdr = () => ({ apikey: KEY_!, Authorization: `Bearer ${KEY_!}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' })
-async function rest(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<void> {
+async function rest(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, prefer?: string): Promise<void> {
   if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY')
-  const r = await fetch(`${URL_}/rest/v1/${path}`, { method, headers: hdr(), body: body === undefined ? undefined : JSON.stringify(body) })
+  const r = await fetch(`${URL_}/rest/v1/${path}`, { method, headers: prefer ? { ...hdr(), Prefer: prefer } : hdr(), body: body === undefined ? undefined : JSON.stringify(body) })
   if (!r.ok) throw new Error(`Supabase ${method} ${path}: ${r.status} ${await r.text()}`)
 }
 // id creative hiển thị (whiskerwall-80-01) → id trong DB (WW-80-01)
@@ -108,7 +126,7 @@ async function persistSocial(prev: Store | undefined, next: Store, storeDb: stri
 }
 const save = (next: Store[]): void => {
   cache = next
-  writeEdits(Object.fromEntries(next.map((s) => [s.id, s])))
+  void writeEdits(Object.fromEntries(next.map((s) => [s.id, s]))).catch((e) => console.error('store_edits:', e))
 }
 
 export const supabaseRepo: StoreRepo = {
@@ -133,5 +151,5 @@ export const supabaseRepo: StoreRepo = {
     return structuredClone(next)
   },
   async remove(id) { save((await all()).filter((s) => s.id !== id)) },
-  async reset() { try { localStorage.removeItem(EDITS) } catch { /* bỏ qua */ } cache = null },
+  async reset() { await rest('DELETE', 'store_edits?store_id=not.is.null'); prevIds = new Set(); cache = null },
 }

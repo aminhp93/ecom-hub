@@ -1,4 +1,4 @@
-/** Dữ liệu tab "Hôm nay": một file mỗi ngày 0-dashboard/dashboard-data/today/YYYY-MM-DD.json (nguồn ở Drive, không nằm trong repo). */
+/** Dữ liệu tab "Hôm nay": một file mỗi ngày 0-setup/dashboard-data/today/YYYY-MM-DD.json (nguồn ở Drive, không nằm trong repo). */
 /** s = nhãn ngắn để nhắc (không có thì dùng t); kw = keyword chính; flow = chuỗi bước (nếu ý có luồng). */
 export interface TodayItem { t: string; s?: string; key?: string }
 export interface TodayIdea { topic: string; t: string; kind: 'has-task' | 'no-task' | 'unverified'; keys: string[]; note?: string; s?: string; kw?: string[]; flow?: string[]; hl?: string[] }

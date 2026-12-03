@@ -10,7 +10,7 @@ const hm = (t: string | null) => (t ? t.slice(11, 16) : null)
 const mins = (a: string, b: string) => Math.max(0, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000))
 const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}g${String(m % 60).padStart(2, '0')}` : `${m} phút`)
 const isVideo = (p: string) => /\.(mp4|mov|webm)$/i.test(p)
-const url = (p: string) => `/preview/0-dashboard/${p}`
+const url = (p: string) => `/preview/0-setup/${p}`
 const label = (p: string) => { const a = p.replace(/\/+$/, '').split('/'); return a[a.length - 1] + (p.endsWith('/') ? '/' : '') }
 const store = (p: string) => (p.match(/\/(heartbond|aquanest|whiskerwall)\//i)?.[1] ?? '').replace(/^./, (c) => c.toUpperCase())
 

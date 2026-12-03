@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Store } from '../data/types'
-import { RESEARCH } from '../data/research'
+import { useSb } from '../data/sb'
+import type { Research } from '../data/research'
 import { Pill } from './ui'
 import { CriteriaTables } from './CriteriaTables'
 import { StatusSummary } from './StatusSummary'
@@ -10,7 +11,11 @@ const TONE = { 'nguồn': 'ok', 'suy luận': 'warn', 'chưa có': 'bad' } as co
 // Tab "Nghiên cứu" (KAN-115 Bước 0, 0A): chân dung khách + tiêu chí video của store, dùng để đánh giá creative.
 export function ResearchTab({ store }: { store: Store }) {
   const [sub, setSub] = useState<'status' | 'persona' | 'criteria'>('status')
-  const r = RESEARCH[store.id]
+  // store_research khóa theo mã store (AQ/HB/WW); web dùng id cũ (aquanest...) = stores.legacy_id.
+  const st = useSb<{ id: string }>(`stores?select=id&legacy_id=eq.${store.id}`)
+  const code = st.data[0]?.id ?? '__none__'
+  const sr = useSb<{ section: string; content: unknown }>(`store_research?select=section,content&store_id=eq.${code}`)
+  const r = sr.data.length ? (Object.fromEntries(sr.data.map((x) => [x.section, x.content])) as unknown as Research) : undefined
   const none = <p className="note">Store này chưa có hồ sơ nghiên cứu.</p>
   const rows = (items: NonNullable<typeof r>['persona']['who']) => (
     <ul className="dc-rules">{items.map((f) => (

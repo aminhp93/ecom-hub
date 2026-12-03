@@ -13,6 +13,7 @@ import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
 import { CreativeRequestForm } from './CreativeRequestForm'
 import { VideoRefLibrary } from './VideoRefLibrary'
+import { CreativeVideoRef } from './CreativeVideoRef'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
 
@@ -479,6 +480,7 @@ function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video;
           <section><h4>Video</h4><div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div></section>
           <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
           {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
+          <section><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
           <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
           <section><h4>Input</h4>{v.inputs ? <InputList v={v} /> : <UsedInputs store={store} v={v} />}</section>
           <section className="wide"><h4>Checklist</h4>{v.flowChecks ? <ChecklistTable v={v} /> : (

@@ -53,6 +53,8 @@ export function buildStores(rows: SupabaseRows): Store[] {
   const reviews = group(rows.creative_reviews, 'creative_id')
   const media: Record<string, Row[]> = {}
   for (const m of rows.media_assets) (media[m.owner_type + ':' + m.owner_id] ||= []).push(m)
+  const prodById = new Map(rows.products.map((r) => [r.id, r]))
+  const creById = new Map(rows.creatives.map((r) => [r.id, r]))
   const owned = (type: string, id: string) => (media[type + ':' + id] ?? []).slice().sort((a, b) => byPos(a, b) || natural.compare(a.path_rel ?? a.drive_url ?? '', b.path_rel ?? b.drive_url ?? ''))
 
   return rows.stores
@@ -108,7 +110,12 @@ export function buildStores(rows: SupabaseRows): Store[] {
         const ch = (chans[s.id] ?? []).find((c) => c.platform === k)
         const ps = (posts[s.id] ?? []).filter((p) => p.platform === k).map((p): Post => {
           const e = p.extra ?? {}
+          // Link mua hàng của SP mà bài này bán: ưu tiên extra.buy_url (hardcode), không có thì ghép domain Shopify của store + handle SP (qua creative.product_id); thiếu thì để trống
+          const prod = prodById.get(creById.get(p.creative_id)?.product_id)
+          const handle = nn(prod?.slug) ?? nn(prod?.extra?.reference?.shopify_handle)
+          const buyUrl = (e.buy_url || undefined) ?? (s.shopify_url && handle ? `${String(s.shopify_url).replace(/\/+$/, '')}/products/${handle}` : undefined)
           return clean({
+            buyUrl, productName: nn(prod?.name),
             id: postId(p.id, s.code, sid), title: p.title, format: p.format, status: p.status, url: nn(p.url),
             date: (p.posted_at ?? p.scheduled_at ? String(p.posted_at ?? p.scheduled_at).slice(0, 10) : undefined) ?? e.date_raw ?? undefined, dbId: p.id, note: nn(p.note), file: nn(e.file), media: nn(e.media), caption: nn(p.caption), hashtags: nn(p.hashtags),
             creative: p.creative_id ? cid(p.creative_id) : nn(e.creative_old), ytTitle: nn(p.yt_title), zernioId: nn(p.zernio_id), kit: nn(p.kit),
