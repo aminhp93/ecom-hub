@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { SOCIAL_NAV } from '../socialNav'
+import { CREATIVE_NAV, hasPendingCreative } from '../creativeNav'
 import type { Store } from '../data/types'
 import { ProductInfoTable } from '../components/ProductInfoTable'
 import { CreativeBoard } from '../components/CreativeBoard'
@@ -17,8 +18,9 @@ interface Props {
 type Tab = 'product' | 'mrsp' | 'creative' | 'social'
 
 export function StoreDetail({ store, onBack, onSave }: Props) {
-  const [tab, setTab] = useState<Tab>('product')
+  const [tab, setTab] = useState<Tab>(() => (hasPendingCreative() ? 'creative' : 'product'))
   useEffect(() => { const h = () => setTab('social'); window.addEventListener(SOCIAL_NAV, h); return () => window.removeEventListener(SOCIAL_NAV, h) }, [])
+  useEffect(() => { const h = () => setTab('creative'); window.addEventListener(CREATIVE_NAV, h); return () => window.removeEventListener(CREATIVE_NAV, h) }, [])
   const tabs: Array<[Tab, string]> = [
     ['product', '1. Store info'],
     ['mrsp', '2. Sản phẩm'],

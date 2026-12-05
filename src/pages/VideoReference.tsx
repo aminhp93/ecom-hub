@@ -1,12 +1,29 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchVideoRefs, SOURCE_LABEL, STORE_LABEL, STATUSES, type RefSource, type VideoRef } from '../data/videoRefs'
+import { fetchVideoRefs, fetchRefUses, type RefUse, SOURCE_LABEL, STORE_LABEL, STATUSES, type RefSource, type VideoRef } from '../data/videoRefs'
 import { drivePreviewUrl, driveFileUrl, fmtNum } from '../data/savedVideos'
 import { Pill } from '../components/ui'
 import { Modal } from '../components/Modal'
+import type { Store } from '../data/types'
+import { requestOpenCreative } from '../creativeNav'
 
 const PAGE_SIZE = 10
 const n = (v: number | null | undefined) => (v == null ? '—' : fmtNum(v))
 const usd = (v: number | null | undefined) => (v == null ? '—' : `$${fmtNum(v)}`)
+/** Một creative đã dùng ref: mã hiển thị + store để mở đúng chi tiết. */
+interface Used { id: string; sid: string; legacy?: boolean }
+
+/** Link mã creative; bấm mở chi tiết creative trong store tương ứng. */
+function UsedList({ used }: { used: Used[] }) {
+  if (!used.length) return <span className="note">—</span>
+  return <>{used.map((u, i) => (
+    <span key={u.id}>{i > 0 && ', '}<button type="button" className="link" style={{ padding: 0, font: 'inherit' }} onClick={() => requestOpenCreative(u.sid, u.id)} title={u.legacy ? `Suy từ creatives.extra.ref_video_id (chưa có trong video_ref_uses). Mở chi tiết ${u.id}` : `Mở chi tiết ${u.id}`}>{u.id}{u.legacy ? '*' : ''}</button></span>
+  ))}</>
+}
+
+const EyeIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" /><circle cx="12" cy="12" r="3" /></svg>
+)
+
 const TONE: Record<string, string> = { 'đề xuất': 'idle', 'đã lưu Drive': 'ok', 'đã chọn': 'warn', 'đã gen': 'ok', loại: 'bad' }
 
 /** Số liệu quan trọng theo từng nguồn, hiện trong một cột để bảng không quá rộng. */
@@ -20,7 +37,7 @@ function metrics(v: VideoRef): string {
   return p.join(' · ') || '—'
 }
 
-function Detail({ v, onClose }: { v: VideoRef; onClose: () => void }) {
+function Detail({ v, used, onClose }: { v: VideoRef; used: Used[]; onClose: () => void }) {
   const row = (k: string, val: React.ReactNode) => <p style={{ margin: '0 0 4px' }}><b>{k}:</b> {val ?? '—'}</p>
   return (
     <Modal title={`VR-${v.ref_no} · ${v.product_name ?? v.creator ?? v.id}`} onClose={onClose} wide>
@@ -46,7 +63,7 @@ function Detail({ v, onClose }: { v: VideoRef; onClose: () => void }) {
       <h3 style={{ margin: '12px 0 4px' }}>Quản lý</h3>
       {row('Trạng thái', <Pill tone={TONE[v.status] ?? 'idle'}>{v.status}</Pill>)}
       {row('Quyền dùng', v.rights_status)}
-      {row('Creative đã dùng', v.used_creative_id)}
+      {row('Creative đã dùng', <UsedList used={used} />)}
       {row('Điểm tiềm năng', v.potential_score)}
       {row('Mã cũ', v.old_ref)}
       {v.caption && <p className="note" style={{ whiteSpace: 'pre-wrap' }}>{v.caption}</p>}
@@ -59,25 +76,61 @@ function Detail({ v, onClose }: { v: VideoRef; onClose: () => void }) {
   )
 }
 
-export function VideoReference() {
+export function VideoReference({ stores = [] }: { stores?: Store[] }) {
   const [rows, setRows] = useState<VideoRef[] | null>(null)
+  const [uses, setUses] = useState<RefUse[] | null>(null)
+  const [usesErr, setUsesErr] = useState('')
   const [err, setErr] = useState('')
   const [store, setStore] = useState('all')
   const [source, setSource] = useState<'all' | RefSource>('all')
   const [status, setStatus] = useState('all')
   const [product, setProduct] = useState('all')
   const [q, setQ] = useState('')
-  const [sort, setSort] = useState<'ref_no' | 'views' | 'orders' | 'sales_28d'>('ref_no')
+  const [sort, setSort] = useState<'ref_no' | 'views' | 'orders' | 'sales_28d' | 'unused_first'>('ref_no')
+  const [usageFilter, setUsageFilter] = useState<'all' | 'unused' | 'used'>('all')
   const [openId, setOpenId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
 
   useEffect(() => {
     let live = true
     fetchVideoRefs().then((r) => { if (live) setRows(r) }).catch((e: unknown) => { if (live) setErr(String(e)) })
+    fetchRefUses().then((u) => { if (live) setUses(u) }).catch((e: unknown) => { if (live) { setUses([]); setUsesErr(String(e)) } })
     return () => { live = false }
   }, [])
 
-  useEffect(() => { setPage(1) }, [store, source, status, product, q, sort])
+  useEffect(() => { setPage(1) }, [store, source, status, product, q, sort, usageFilter])
+
+  // Nguồn chuẩn: bảng video_ref_uses (nhiều-nhiều, KAN-157). Dữ liệu cũ chỉ làm fallback cho creative CHƯA có dòng trong bảng:
+  // creatives.extra.ref_video_id → video_refs.video_id và video_refs.used_creative_id; các mã đó có dấu * (chưa backfill).
+  const usage = useMemo(() => {
+    const m = new Map<string, Used[]>()
+    const add = (ref: string, u: Used) => { const l = m.get(ref) ?? []; if (!l.some((x) => x.id === u.id)) l.push(u); m.set(ref, l) }
+    // DB id (AQ-77-01) → creative trên web (aquanest-77-01) theo store và đuôi số
+    const webId = (dbId: string, storeCode: string | undefined): Used => {
+      const tail = dbId.replace(/^[A-Za-z]+-/, '')
+      const st = stores.find((s) => s.name === (storeCode ? STORE_LABEL[storeCode] : undefined))
+      const v = st?.creative.find((c) => c.id.endsWith(`-${tail}`))
+      return v && st ? { id: v.id, sid: st.id } : { id: dbId, sid: st?.id ?? '' }
+    }
+    const linked = new Set<string>()
+    for (const u of uses ?? []) { const w = webId(u.creative_id, u.creatives?.store_id); linked.add(w.id); add(u.ref_id, w) }
+    const byVideo = new Map<string, string[]>()
+    for (const r of rows ?? []) if (r.video_id) byVideo.set(r.video_id, [...(byVideo.get(r.video_id) ?? []), r.id])
+    for (const st of stores) for (const c of st.creative) {
+      if (linked.has(c.id)) continue
+      const rv = (c as unknown as Record<string, unknown>).ref_video_id
+      if (rv != null && String(rv)) for (const rid of byVideo.get(String(rv)) ?? []) add(rid, { id: c.id, sid: st.id, legacy: true })
+    }
+    return m
+  }, [stores, uses, rows])
+  const usedOf = (r: VideoRef): Used[] => {
+    const out = [...(usage.get(r.id) ?? [])]
+    if (r.used_creative_id && !out.some((x) => x.id === r.used_creative_id)) {
+      const st = stores.find((s) => s.creative.some((c) => c.id === r.used_creative_id))
+      if (st) out.push({ id: r.used_creative_id, sid: st.id, legacy: true })
+    }
+    return out
+  }
 
   const products = useMemo(() => [...new Set((rows ?? []).filter((r) => store === 'all' || r.store_id === store).map((r) => r.product_name).filter(Boolean) as string[])].sort(), [rows, store])
   const list = useMemo(() => {
@@ -87,13 +140,17 @@ export function VideoReference() {
       if (source !== 'all' && r.source_type !== source) return false
       if (status !== 'all' && r.status !== status) return false
       if (product !== 'all' && r.product_name !== product) return false
-      if (needle && !`${r.product_name ?? ''} ${r.creator ?? ''} ${r.caption ?? ''} ${r.url ?? ''} ${r.id} VR-${r.ref_no} ${r.used_creative_id ?? ''}`.toLowerCase().includes(needle)) return false
+      if (usageFilter !== 'all' && (usedOf(r).length > 0) !== (usageFilter === 'used')) return false
+      if (needle && !`${r.product_name ?? ''} ${r.creator ?? ''} ${r.caption ?? ''} ${r.url ?? ''} ${r.id} VR-${r.ref_no} ${usedOf(r).map((u) => u.id).join(' ')}`.toLowerCase().includes(needle)) return false
       return true
     })
     const num = (x: number | null | undefined) => x ?? -1
-    out.sort((a, b) => sort === 'ref_no' ? a.ref_no - b.ref_no : num(b[sort]) - num(a[sort]))
+    out.sort((a, b) => sort === 'ref_no' ? a.ref_no - b.ref_no
+      : sort === 'unused_first' ? (usedOf(a).length > 0 ? 1 : 0) - (usedOf(b).length > 0 ? 1 : 0) || num(b.views) - num(a.views) || a.ref_no - b.ref_no
+      : num(b[sort]) - num(a[sort]))
     return out
-  }, [rows, store, source, status, product, q, sort])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, store, source, status, product, q, sort, usageFilter, usage])
   const cnt = (f: (r: VideoRef) => boolean) => (rows ?? []).filter(f).length
   const open = rows?.find((r) => r.id === openId) ?? null
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
@@ -108,7 +165,7 @@ export function VideoReference() {
         Dữ liệu đọc live từ bảng Supabase <code>video_refs</code> (KAN-157). Ref phải có file trong Drive trước khi dùng gen (Cổng 0).
       </p>
       {err ? <div className="card"><p><b>Không đọc được bảng video_refs.</b> {err}</p></div>
-        : rows === null ? <p className="note">Đang tải…</p> : (
+        : rows === null || uses === null ? <p className="note">Đang tải…</p> : (
         <>
           <p style={{ margin: '0 0 10px' }}>
             <b>{rows.length} video</b>
@@ -134,8 +191,13 @@ export function VideoReference() {
               <option value="all">Mọi trạng thái</option>
               {STATUSES.map((s) => <option key={s}>{s}</option>)}
             </select>
+            <select style={{ width: 'auto' }} value={usageFilter} onChange={(e) => setUsageFilter(e.target.value as 'all' | 'unused' | 'used')} aria-label="Lọc đã dùng / chưa dùng">
+              <option value="all">Tất cả (đã + chưa dùng)</option>
+              <option value="unused">Chưa dùng ({cnt((r) => usedOf(r).length === 0)})</option>
+              <option value="used">Đã dùng ({cnt((r) => usedOf(r).length > 0)})</option>
+            </select>
             <select style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sắp xếp">
-              <option value="ref_no">Mã VR</option><option value="views">View cao nhất</option><option value="orders">Đơn cao nhất</option><option value="sales_28d">Bán 28 ngày cao nhất</option>
+              <option value="ref_no">Mã VR</option><option value="unused_first">Chưa dùng trước (view cao)</option><option value="views">View cao nhất</option><option value="orders">Đơn cao nhất</option><option value="sales_28d">Bán 28 ngày cao nhất</option>
             </select>
           </div>
           {list.length === 0 ? <p className="note">Không có video nào khớp bộ lọc.</p> : (
@@ -143,11 +205,11 @@ export function VideoReference() {
               <table className="sp">
                 <thead><tr>
                   <th>ID</th><th>Nguồn</th><th>Store</th><th>Sản phẩm</th><th>Creator</th><th>Nền tảng</th><th>Thời lượng</th>
-                  <th>Số liệu video</th><th>Bán 28 / 90 ngày (SP)</th><th>File Drive</th><th>Trạng thái</th><th>Creative đã dùng</th>
+                  <th>Số liệu video</th><th>Bán 28 / 90 ngày (SP)</th><th>File Drive</th><th>Trạng thái</th><th>Creative đã dùng</th><th>Xem</th>
                 </tr></thead>
                 <tbody>
                   {shown.map((v) => (
-                    <tr key={v.id} style={{ cursor: 'pointer' }} onClick={() => setOpenId(v.id)}>
+                    <tr key={v.id}>
                       <td style={{ whiteSpace: 'nowrap' }}><b>VR-{v.ref_no}</b></td>
                       <td>{SOURCE_LABEL[v.source_type]}</td>
                       <td>{v.store_id ? STORE_LABEL[v.store_id] ?? v.store_id : <span className="note">—</span>}</td>
@@ -157,14 +219,15 @@ export function VideoReference() {
                       <td>{v.duration_s ? `${v.duration_s}s` : '—'}</td>
                       <td>{metrics(v)}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>{v.sales_28d != null || v.sales_90d != null ? `${n(v.sales_28d)} / ${n(v.sales_90d)}` : '—'}</td>
-                      <td>{v.drive_url ? <a href={v.drive_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>Mở</a> : <span className="note">Chưa</span>}</td>
+                      <td>{v.drive_url ? <a href={v.drive_url} target="_blank" rel="noreferrer">Mở</a> : <span className="note">Chưa</span>}</td>
                       <td><Pill tone={TONE[v.status] ?? 'idle'}>{v.status}</Pill></td>
-                      <td>{v.used_creative_id ?? <span className="note">—</span>}</td>
+                      <td><UsedList used={usedOf(v)} /></td>
+                      <td><button type="button" className="link" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết VR-${v.ref_no}`} title="Xem chi tiết" style={{ padding: 4, display: 'inline-flex' }}><EyeIcon /></button></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="note">{list.length}/{rows.length} video. Bấm một dòng để xem video và đủ cột số liệu.</p>
+              <p className="note">{list.length}/{rows.length} video. Bấm icon mắt ở cột Xem để mở video và đủ cột số liệu; bấm mã creative để mở chi tiết creative. Nguồn “Creative đã dùng”: bảng video_ref_uses (liên kết đã backfill có bằng chứng); mã có dấu * là suy từ dữ liệu cũ, chưa có trong bảng.{usesErr ? ` Không đọc được video_ref_uses (${usesErr}); đang dùng dữ liệu cũ.` : ''}</p>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', margin: '8px 0' }}>
                 <button className="link" disabled={cur <= 1} onClick={() => setPage(1)}>«</button>
                 <button className="link" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>‹ Trước</button>
@@ -176,7 +239,7 @@ export function VideoReference() {
           )}
         </>
       )}
-      {open ? <Detail v={open} onClose={() => setOpenId(null)} /> : null}
+      {open ? <Detail v={open} used={usedOf(open)} onClose={() => setOpenId(null)} /> : null}
     </div>
   )
 }

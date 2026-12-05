@@ -67,3 +67,19 @@ export async function fetchVideoRefs(): Promise<VideoRef[]> {
     if (rows.length < PAGE) return out
   }
 }
+
+/** Liên kết ref ↔ creative (bảng video_ref_uses, KAN-157): nguồn chuẩn cho cột "Creative đã dùng". */
+export interface RefUse { ref_id: string; creative_id: string; confidence: string; evidence_type: string; creatives: { store_id: string } | null }
+export async function fetchRefUses(): Promise<RefUse[]> {
+  if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY trong .env.local')
+  const out: RefUse[] = []
+  for (let from = 0; ; from += PAGE) {
+    const r = await fetch(`${URL_}/rest/v1/video_ref_uses?select=ref_id,creative_id,confidence,evidence_type,creatives(store_id)&order=id.asc`, {
+      headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}`, 'Range-Unit': 'items', Range: `${from}-${from + PAGE - 1}` },
+    })
+    if (!r.ok) throw new Error(`Supabase video_ref_uses: ${r.status}`)
+    const rows = (await r.json()) as RefUse[]
+    out.push(...rows)
+    if (rows.length < PAGE) return out
+  }
+}

@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { Store, Video, VideoInput } from '../data/types'
 import { uid } from '../data/template'
 import { Modal } from './Modal'
@@ -7,6 +7,7 @@ import type { GenKit, GateState, VideoFlow } from '../data/types'
 import { FlowGates } from './VideoFlowTab'
 import { groupCreatives, parseVid } from '../data/creativeGroups'
 import { requestOpenPost } from '../socialNav'
+import { CREATIVE_NAV, takePendingCreative } from '../creativeNav'
 import type { CreativeGroup } from '../data/creativeGroups'
 import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
@@ -105,6 +106,14 @@ export function CreativeBoard({ store, onChange }: Props) {
   const [reqOpen, setReqOpen] = useState(false)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
+
+  // Mở popup khi được trỏ từ trang Video reference (KAN-157)
+  useEffect(() => {
+    const go = () => { const id = takePendingCreative(); if (!id) return; const hit = store.creative.find((x) => x.id === id); if (hit) setPopup(hit) }
+    go()
+    window.addEventListener(CREATIVE_NAV, go)
+    return () => window.removeEventListener(CREATIVE_NAV, go)
+  }, [store])
 
   const upsert = (v: Video) => {
     const exists = store.creative.some((x) => x.id === v.id)

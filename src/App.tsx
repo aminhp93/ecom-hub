@@ -160,7 +160,7 @@ export default function App() {
       ) : tasksPage ? (
         <Tasks />
       ) : savedVideos ? (
-        <VideoReference />
+        <VideoReference stores={stores} />
       ) : evalPage ? (
         <div className="stack"><div className="db-top"><div><h1>Đánh giá chung</h1><p className="note">Tổng kết cơ hội và rủi ro của 4 store và các ngách, lưu theo lần.</p></div></div><NicheEvals /></div>
       ) : tiktok ? (
