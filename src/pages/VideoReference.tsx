@@ -5,8 +5,10 @@ import { Pill } from '../components/ui'
 import { Modal } from '../components/Modal'
 import type { Store } from '../data/types'
 import { requestOpenCreative } from '../creativeNav'
+import { DEFAULT_SORT, SORT_LABEL, nextSort, sortRows, sortText, type SortKey, type SortState } from '../data/videoRefSort'
 
 const PAGE_SIZE = 10
+const SORT_KEYS: SortKey[] = ['ref_no', 'duration_s', 'views', 'likes', 'orders', 'gmv_usd', 'sales_28d', 'sales_90d']
 const n = (v: number | null | undefined) => (v == null ? '—' : fmtNum(v))
 const usd = (v: number | null | undefined) => (v == null ? '—' : `$${fmtNum(v)}`)
 /** Một creative đã dùng ref: mã hiển thị + store để mở đúng chi tiết. */
@@ -35,6 +37,17 @@ function metrics(v: VideoRef): string {
   if (v.gmv_usd != null) p.push(`GMV ${usd(v.gmv_usd)}`)
   if (v.ad_days_running != null) p.push(`ad chạy ${v.ad_days_running} ngày`)
   return p.join(' · ') || '—'
+}
+
+/** Nút sort trong header: hiện mũi tên chiều khi đang sort theo cột này. */
+function SortBtn({ k, label, sort, onSort, title }: { k: SortKey; label: string; sort: SortState; onSort: (k: SortKey) => void; title?: string }) {
+  const on = sort.key === k
+  const arrow = on ? (sort.dir === 'asc' ? '↑' : '↓') : '↕'
+  return (
+    <button type="button" className="link" onClick={() => onSort(k)} aria-pressed={on} title={title ?? `Sắp xếp theo ${SORT_LABEL[k]}${on ? (sort.dir === 'asc' ? ' (đang tăng, bấm để giảm)' : ' (đang giảm, bấm để tăng)') : ''}`}
+      aria-label={`Sắp xếp theo ${SORT_LABEL[k]}${on ? (sort.dir === 'asc' ? ', đang tăng' : ', đang giảm') : ''}`}
+      style={{ padding: '0 3px', font: 'inherit', fontWeight: on ? 700 : 400, textDecoration: on ? 'underline' : 'none', whiteSpace: 'nowrap' }}>{label} <span aria-hidden="true" style={{ opacity: on ? 1 : 0.45 }}>{arrow}</span></button>
+  )
 }
 
 function Detail({ v, used, onClose }: { v: VideoRef; used: Used[]; onClose: () => void }) {
@@ -86,7 +99,7 @@ export function VideoReference({ stores = [] }: { stores?: Store[] }) {
   const [status, setStatus] = useState('all')
   const [product, setProduct] = useState('all')
   const [q, setQ] = useState('')
-  const [sort, setSort] = useState<'ref_no' | 'views' | 'orders' | 'sales_28d' | 'unused_first'>('ref_no')
+  const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
   const [usageFilter, setUsageFilter] = useState<'all' | 'unused' | 'used'>('all')
   const [openId, setOpenId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
@@ -144,13 +157,10 @@ export function VideoReference({ stores = [] }: { stores?: Store[] }) {
       if (needle && !`${r.product_name ?? ''} ${r.creator ?? ''} ${r.caption ?? ''} ${r.url ?? ''} ${r.id} VR-${r.ref_no} ${usedOf(r).map((u) => u.id).join(' ')}`.toLowerCase().includes(needle)) return false
       return true
     })
-    const num = (x: number | null | undefined) => x ?? -1
-    out.sort((a, b) => sort === 'ref_no' ? a.ref_no - b.ref_no
-      : sort === 'unused_first' ? (usedOf(a).length > 0 ? 1 : 0) - (usedOf(b).length > 0 ? 1 : 0) || num(b.views) - num(a.views) || a.ref_no - b.ref_no
-      : num(b[sort]) - num(a[sort]))
-    return out
+    return sortRows(out, sort, (r) => usedOf(r).length > 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, store, source, status, product, q, sort, usageFilter, usage])
+  const onSort = (k: SortKey) => setSort((cur) => nextSort(cur, k))
   const cnt = (f: (r: VideoRef) => boolean) => (rows ?? []).filter(f).length
   const open = rows?.find((r) => r.id === openId) ?? null
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE))
@@ -196,16 +206,22 @@ export function VideoReference({ stores = [] }: { stores?: Store[] }) {
               <option value="unused">Chưa dùng ({cnt((r) => usedOf(r).length === 0)})</option>
               <option value="used">Đã dùng ({cnt((r) => usedOf(r).length > 0)})</option>
             </select>
-            <select style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sắp xếp">
-              <option value="ref_no">Mã VR</option><option value="unused_first">Chưa dùng trước (view cao)</option><option value="views">View cao nhất</option><option value="orders">Đơn cao nhất</option><option value="sales_28d">Bán 28 ngày cao nhất</option>
+            <select style={{ width: 'auto' }} value={`${sort.key}:${sort.dir}`} onChange={(e) => { const [key, dir] = e.target.value.split(':'); setSort({ key: key as SortKey, dir: dir as SortState['dir'] }) }} aria-label="Sắp xếp">
+              <option value="unused_first:desc">Chưa dùng trước (view cao)</option>
+              {SORT_KEYS.flatMap((k) => (['asc', 'desc'] as const).map((d) => <option key={`${k}:${d}`} value={`${k}:${d}`}>{SORT_LABEL[k]} {d === 'asc' ? '↑ tăng' : '↓ giảm'}</option>))}
             </select>
+            <span className="meta" aria-live="polite">Đang sắp xếp: <b>{sortText(sort)}</b></span>
           </div>
           {list.length === 0 ? <p className="note">Không có video nào khớp bộ lọc.</p> : (
             <div className="scroll">
               <table className="sp">
                 <thead><tr>
-                  <th>ID</th><th>Nguồn</th><th>Store</th><th>Sản phẩm</th><th>Creator</th><th>Nền tảng</th><th>Thời lượng</th>
-                  <th>Số liệu video</th><th>Bán 28 / 90 ngày (SP)</th><th>File Drive</th><th>Trạng thái</th><th>Creative đã dùng</th><th>Xem</th>
+                  <th><SortBtn k="ref_no" label="ID" sort={sort} onSort={onSort} /></th><th>Nguồn</th><th>Store</th><th>Sản phẩm</th><th>Creator</th><th>Nền tảng</th>
+                  <th><SortBtn k="duration_s" label="Thời lượng" sort={sort} onSort={onSort} /></th>
+                  <th>Số liệu video<div className="note" style={{ fontWeight: 400 }}>Sắp theo:{' '}
+                    <SortBtn k="views" label="View" sort={sort} onSort={onSort} /><SortBtn k="likes" label="Like" sort={sort} onSort={onSort} /><SortBtn k="orders" label="Đơn" sort={sort} onSort={onSort} /><SortBtn k="gmv_usd" label="GMV" sort={sort} onSort={onSort} /></div></th>
+                  <th>Bán 28 / 90 ngày (SP)<div className="note" style={{ fontWeight: 400 }}>Sắp theo:{' '}
+                    <SortBtn k="sales_28d" label="28 ngày" sort={sort} onSort={onSort} /><SortBtn k="sales_90d" label="90 ngày" sort={sort} onSort={onSort} /></div></th><th>File Drive</th><th>Trạng thái</th><th>Creative đã dùng</th><th>Xem</th>
                 </tr></thead>
                 <tbody>
                   {shown.map((v) => (
