@@ -77,6 +77,38 @@ function Detail({ e, urls }: { e: Ev; urls: Record<string, string> }) {
   )
 }
 
+
+const STORE_EVALS: { key: string; name: string; html?: string; meta?: string }[] = [
+  { key: 'aquanest', name: 'AquaNest', html: '/danh-gia/aquanest.html', meta: 'Lần 1 · 05/12/2026 · KAN-165' },
+  { key: 'whiskerwall', name: 'WhiskerWall' },
+  { key: 'heartbond', name: 'HeartBond' },
+  { key: 'gracecanvas', name: 'GraceCanvas' },
+]
+/** Đánh giá riêng từng store (Amin/Andrew 05/12/2026): mỗi store một trang HTML tĩnh trong public/danh-gia/<store>.html, file markdown gốc lưu trên Drive tại 1-dropship/docs/danh-gia-nganh/<store>/. */
+function StoreEvals() {
+  const [sel, setSel] = useState('aquanest')
+  const cur = STORE_EVALS.find((s) => s.key === sel) ?? STORE_EVALS[0]
+  return (
+    <section className="ne-card">
+      <h3>Đánh giá từng store</h3>
+      <p className="note">Mỗi store một bản đánh giá riêng dạng HTML tĩnh (file markdown gốc lưu kèm trên Drive). Chọn store để xem; store chưa có bản đánh giá sẽ bổ sung ở các lần sau.</p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 14px' }}>
+        {STORE_EVALS.map((s) => (
+          <button key={s.key} type="button" className="jr-wlbtn" onClick={() => setSel(s.key)} style={sel === s.key ? { fontWeight: 700, textDecoration: 'underline' } : undefined}>{s.name}{s.html ? '' : ' (chưa có)'}</button>
+        ))}
+      </div>
+      {cur.html ? (
+        <>
+          <p className="note">{cur.meta} · <a href={cur.html} target="_blank" rel="noreferrer">Mở toàn màn hình</a></p>
+          <iframe src={cur.html} title={`Đánh giá ${cur.name}`} style={{ width: '100%', height: 1500, border: '1px solid var(--border, #26314a)', borderRadius: 12, background: '#0f1420' }} />
+        </>
+      ) : (
+        <p className="note">Chưa có đánh giá cho {cur.name}.</p>
+      )}
+    </section>
+  )
+}
+
 export function NicheEvals() {
   const q = useSb<Ev>('niche_evaluations?select=*&order=niche.asc,round.asc')
   const urls = useDriveUrls()
@@ -87,6 +119,7 @@ export function NicheEvals() {
   return (
     <div className="stack">
       <GeneralEval urls={urls} />
+      <StoreEvals />
       <details className="ne-hist"><summary><b>Lịch sử đánh giá từng ngành theo lần (lần 1, 2, 3…)</b></summary>
       <p className="note">Mỗi ngành được đánh giá nhiều lần (lần 1, 2, 3…), lưu theo ngày để so lần sau với lần trước. Cột Δ là chênh với lần trước của cùng ngành. % win là ước tính của người đánh giá, không phải dự báo doanh thu.</p>
       {niches.map((n) => {
