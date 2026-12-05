@@ -435,7 +435,16 @@ function docsPlugin(): Plugin {
     return out
   }
   const handler = (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => void) => {
-    if (req.url?.split('?')[0] !== '/docs/tree') return next()
+    const u = new URL(req.url ?? '', 'http://x')
+    if (u.pathname === '/docs/file') {
+      // chỉ đọc file .md trong docs/danh-gia-nganh (đánh giá chung)
+      const rel = u.searchParams.get('path') ?? ''
+      const f = path.resolve(root, rel), okDir = path.join(base, 'danh-gia-nganh') + path.sep
+      if (!f.startsWith(okDir) || !f.endsWith('.md') || !fs.existsSync(f)) { res.statusCode = 404; return res.end('not found') }
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+      return res.end(fs.readFileSync(f, 'utf8'))
+    }
+    if (u.pathname !== '/docs/tree') return next()
     res.setHeader('Content-Type', 'application/json')
     try {
       if (!cache || Date.now() - cache.at > 60000) cache = { at: Date.now(), body: JSON.stringify({ base: path.relative(root, base), items: walk(base, 1) }) }
@@ -591,8 +600,7 @@ function researchPlugin(): Plugin {
   }
 }
 
-// Dev/preview only: cầu nối CHỈ ĐỌC tới worklog chuẩn (worklog/1, KAN-97). Gọi đúng parser chuẩn `quy-trinh/worklog.py` (validate + query --current-session),
-// trả nguyên đầu ra worklog-query/1. Không ghi file, không tự lọc/suy thêm. GET /worklog/query?task=KAN-118[&section=A], GET /worklog/active.
+// Dev/preview only: cầu nối CHỈ ĐỌC tới worklog chuẩn (worklog/1, KAN-97). Đọc Supabase (view v_worklog_latest), dựng đầu ra worklog-query/1 bằng queryState (port của worklog.py cũ, đã archive). Không ghi file, không tự lọc/suy thêm. GET /worklog/query?task=KAN-118[&section=A], GET /worklog/active.
 function worklogPlugin(): Plugin {
   const root = workingRoot()
   if (!root) return { name: 'store-hub-noop' }

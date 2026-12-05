@@ -36,6 +36,6 @@ export interface TaskDetail extends Task {
   links: TaskLink[]
   comments: TaskComment[]
   commentTotal: number
-  /** Worklog chi tiết đọc từ worklog.jsonl ở Drive (bản rev cao nhất mỗi item); rỗng nếu task chưa có worklog. */
+  /** Worklog chi tiết đọc từ Supabase worklog_events (view v_worklog_latest) (bản rev cao nhất mỗi item); rỗng nếu task chưa có worklog. */
   worklog: WorklogItem[]
 }

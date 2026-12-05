@@ -3,10 +3,9 @@ import { useFetchJson as useFetch } from '../useFetchJson'
 import { SavedSummaries } from './WorklogSummary'
 import { WL_RE, openerKind, rememberReturn, returnHash, wlHref } from '../worklogNav'
 import { runningSection } from '../activeSection'
-import { useSb } from '../data/sb'
 import { WL_STATUSES, type WlCounts, type WlItem, type WlQuery, type WlStatus } from '../data/worklogTypes'
 
-/** "Nhật ký phiên hiện tại" (KAN-117 theo worklog/1). Chỉ đọc: gọi cầu nối /worklog/* (dev) chạy parser chuẩn worklog.py; không localStorage, không ghi, không đoán giờ/credit. */
+/** "Nhật ký phiên hiện tại" (KAN-117 theo worklog/1). Chỉ đọc: gọi cầu nối /worklog/* (dev) đọc Supabase worklog_events (view v_worklog_latest); không localStorage, không ghi, không đoán giờ/credit. */
 
 const hm = (t: string | null) => (t ? t.slice(11, 16) : null)
 const mins = (a: string, b: string) => Math.max(0, Math.round((new Date(b).getTime() - new Date(a).getTime()) / 60000))
@@ -123,9 +122,11 @@ export function WorklogCards({ date }: { date: string }) {
   const all = useFetch<{ items: AllItem[] }>('/worklog/all')
   const today = date
   const items = all.data?.items ?? []
-  const tk = useSb<{ key: string; title: string; status: string }>('tasks?select=key,title,status')
-  const doneKeys = new Set(tk.data.filter((t) => t.status === 'Done').map((t) => t.key))
-  const title = new Map(tk.data.map((t) => [t.key, t.title] as const))
+  // 05/12/2026 (Amin): danh sách task lấy thẳng từ Jira (cầu nối /jira/all), không đọc bảng Supabase `tasks` nữa.
+  const tk = useFetch<{ issues: { key: string; summary: string; status: string | null }[] }>('/jira/all')
+  const issues = tk.data?.issues ?? []
+  const doneKeys = new Set(issues.filter((t) => t.status === 'Done').map((t) => t.key))
+  const title = new Map(issues.map((t) => [t.key, t.summary] as const))
   const keys = Array.from(new Set(items.filter((i) => i.date === today).map((i) => i.key)))
   const cards = keys.map((key) => {
     const mine = items.filter((i) => i.key === key)

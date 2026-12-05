@@ -1,4 +1,4 @@
-/** Kiểu dữ liệu đầu ra `worklog-query/1` của quy-trinh/worklog.py (chuẩn worklog/1, KAN-97). UI chỉ đọc. */
+/** Kiểu dữ liệu đầu ra `worklog-query/1` do cầu nối /worklog/* trong vite.config.ts dựng từ Supabase (chuẩn worklog/1, KAN-97). UI chỉ đọc. */
 export type WlStatus = 'Còn lại' | 'Đang làm' | 'Chờ' | 'Đã xong'
 export const WL_STATUSES: WlStatus[] = ['Còn lại', 'Đang làm', 'Chờ', 'Đã xong']
 export interface WlItem {

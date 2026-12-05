@@ -27,7 +27,7 @@ export function AllWorklog({ date, merged }: { date: string; merged?: boolean })
       <div className="td-body">
         {err && <p className="aw-block">{err}</p>}
         {rows && <>
-          <p className="aw-note">{tasks.length} task · Đã xong {cnt('Đã xong')} · Đang làm {cnt('Đang làm')} · Chờ {cnt('Chờ')} · Còn lại {cnt('Còn lại')}. Chỉ đọc từ progress/worklog.jsonl.</p>
+          <p className="aw-note">{tasks.length} task · Đã xong {cnt('Đã xong')} · Đang làm {cnt('Đang làm')} · Chờ {cnt('Chờ')} · Còn lại {cnt('Còn lại')}. Chỉ đọc từ Supabase worklog_events.</p>
           <div className="aw-flt">
             <select value={task} onChange={(e) => setTask(e.target.value)}><option value="all">Mọi task</option>{tasks.map((k) => <option key={k}>{k}</option>)}</select>
             <select value={st} onChange={(e) => setSt(e.target.value as 'all' | St)}><option value="all">Mọi trạng thái</option>{(['Đã xong', 'Đang làm', 'Chờ', 'Còn lại'] as St[]).map((s) => <option key={s}>{s}</option>)}</select>
@@ -58,7 +58,7 @@ export function AllWorklog({ date, merged }: { date: string; merged?: boolean })
       <div className="td-body">
         {err && <p className="aw-block">{err}</p>}
         {rows && <>
-          <p className="aw-note">{tasks.length} task · Đã xong {cnt('Đã xong')} · Đang làm {cnt('Đang làm')} · Chờ {cnt('Chờ')} · Còn lại {cnt('Còn lại')}. Chỉ đọc từ progress/worklog.jsonl.</p>
+          <p className="aw-note">{tasks.length} task · Đã xong {cnt('Đã xong')} · Đang làm {cnt('Đang làm')} · Chờ {cnt('Chờ')} · Còn lại {cnt('Còn lại')}. Chỉ đọc từ Supabase worklog_events.</p>
           <div className="aw-flt">
             <select value={task} onChange={(e) => setTask(e.target.value)}><option value="all">Mọi task</option>{tasks.map((k) => <option key={k}>{k}</option>)}</select>
             <select value={st} onChange={(e) => setSt(e.target.value as 'all' | St)}><option value="all">Mọi trạng thái</option>{(['Đã xong', 'Đang làm', 'Chờ', 'Còn lại'] as St[]).map((s) => <option key={s}>{s}</option>)}</select>

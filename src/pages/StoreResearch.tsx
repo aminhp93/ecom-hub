@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useStores } from '../useStores'
+import { ResearchTab } from '../components/ResearchTab'
 import { mr, useMr } from '../data/mrRepo'
 import type { FmVid, FmProd as FmProdT } from '../data/mrTypes'
 import type { Store as HubStore, StoreProduct } from '../data/types'
@@ -381,17 +383,32 @@ function Products({ s, pt }: { s: Store; pt: PTab }) {
 
 export function StoreResearch({ id }: { id: StoreId }) {
   const g = useMr()
-  const [sub, setSub] = useState<'ov' | PTab>('ov')
+  const [sub, setSub] = useState<'ov' | 'insight' | PTab>('ov')
+  const { stores } = useStores()
   if (g.state !== 'ready') return <MrGate g={g} />
   const s = STORES.find((x) => x.id === id) ?? STORES[0]
-  const tabs: Array<['ov' | PTab, string]> = [['ov', 'Tổng quan thị trường'], ...productTabs(s)]
+  type K = 'ov' | 'insight' | PTab
+  const pts = productTabs(s)
+  const lbl = (k: PTab) => pts.find((t) => t[0] === k)?.[1] ?? ''
+  // Nhóm 1 = đã chốt (đang dùng); nhóm 2 = nghiên cứu, brainstorm, đào sâu thêm (Amin 04/12/2026).
+  const groups: Array<{ title: string; hint: string; items: Array<[K, string]> }> = [
+    { title: 'Đã chốt', hint: 'thị trường và sản phẩm store đang dùng', items: [['ov', 'Tổng quan thị trường'], ['now', 'Sản phẩm đã chốt + video']] },
+    { title: 'Đào sâu thêm', hint: 'nghiên cứu, brainstorm, cập nhật thường xuyên', items: [['top', lbl('top')], ...(altsOf(s).length ? [['alt', lbl('alt')] as [K, string]] : []), ['cmp', lbl('cmp')], ['insight', 'Insight & chân dung khách']] },
+  ]
+  const tabs = groups.flatMap((g2) => g2.items)
+  const hubStore = stores.find((x) => x.id === id)
   const cur = tabs.some((t) => t[0] === sub) ? sub : 'ov'
   return (
     <div className="stack">
-      <div className="tabs" role="tablist">
-        {tabs.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={cur === k} className={`tab${cur === k ? ' active' : ''}`} onClick={() => setSub(k)}>{l}</button>)}
-      </div>
-      {cur === 'ov' ? <Overview s={s} /> : <Products s={s} pt={cur} />}
+      {groups.map((g2) => (
+        <div key={g2.title} className="mr-grp">
+          <p className="mr-grp-h"><b>{g2.title}</b> <span className="note">· {g2.hint}</span></p>
+          <div className="tabs" role="tablist" aria-label={g2.title}>
+            {g2.items.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={cur === k} className={`tab${cur === k ? ' active' : ''}`} onClick={() => setSub(k)}>{l}</button>)}
+          </div>
+        </div>
+      ))}
+      {cur === 'ov' ? <Overview s={s} /> : cur === 'insight' ? (hubStore ? <ResearchTab store={hubStore} /> : <p className="note">Đang tải…</p>) : <Products s={s} pt={cur} />}
     </div>
   )
 }

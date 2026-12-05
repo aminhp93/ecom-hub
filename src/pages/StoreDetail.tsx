@@ -5,7 +5,6 @@ import { ProductInfoTable } from '../components/ProductInfoTable'
 import { CreativeBoard } from '../components/CreativeBoard'
 import { ChecklistPanel } from '../components/ChecklistPanel'
 import { SocialChannels } from '../components/SocialChannels'
-import { ResearchTab } from '../components/ResearchTab'
 import { StoreResearchProducts } from './StoreResearch'
 
 interface Props {
@@ -15,7 +14,7 @@ interface Props {
   onRemove: (id: string) => Promise<void>
 }
 
-type Tab = 'product' | 'mrsp' | 'creative' | 'social' | 'research'
+type Tab = 'product' | 'mrsp' | 'creative' | 'social'
 
 export function StoreDetail({ store, onBack, onSave }: Props) {
   const [tab, setTab] = useState<Tab>('product')
@@ -25,7 +24,6 @@ export function StoreDetail({ store, onBack, onSave }: Props) {
     ['mrsp', '2. Sản phẩm'],
     ['creative', '3. Creative'],
     ['social', '4. Social'],
-    ['research', '5. Nghiên cứu & insight'],
   ]
 
   return (
@@ -53,7 +51,6 @@ export function StoreDetail({ store, onBack, onSave }: Props) {
       <div className="stack">
         {tab === 'product' && <ProductInfoTable store={store} onChange={onSave} />}
         {tab === 'mrsp' && <StoreResearchProducts store={store} />}
-        {tab === 'research' && <ResearchTab store={store} />}
         {tab === 'creative' && <CreativeBoard store={store} onChange={onSave} />}
         {tab === 'social' && <SocialChannels key={`${store.id}-${store.updated}`} store={store} onChange={onSave} />}
       </div>

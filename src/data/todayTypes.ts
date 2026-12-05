@@ -1,7 +1,7 @@
 /** Dữ liệu tab "Hôm nay": một file mỗi ngày 0-setup/dashboard-data/today/YYYY-MM-DD.json (nguồn ở Drive, không nằm trong repo). */
 /** s = nhãn ngắn để nhắc (không có thì dùng t); kw = keyword chính; flow = chuỗi bước (nếu ý có luồng). */
 export interface TodayItem { t: string; s?: string; key?: string }
-export interface TodayIdea { topic: string; t: string; kind: 'has-task' | 'no-task' | 'unverified'; keys: string[]; note?: string; s?: string; kw?: string[]; flow?: string[]; hl?: string[] }
+export interface TodayIdea { topic: string; t: string; kind: 'has-task' | 'no-task' | 'unverified'; keys: string[]; note?: string; s?: string; kw?: string[]; flow?: string[]; hl?: string[]; ev?: { v: 'task' | 'into' | 'later' | 'none' | 'check'; text: string; fit?: string } }
 /** Đánh giá một ý Brainstorm với tình hình task hiện tại (Plan). */
 export interface PlanEval { idea: number; verdict: 'first' | 'into-task' | 'new-task' | 'later' | 'done'; key?: string; state: string; today: 'yes' | 'wait' | 'no'; todayNote?: string; why: string }
 /** Summary theo task (giống sidebar): mỗi task một dòng, bên trong là việc hôm qua đã làm + còn dở/chờ + vướng. */
@@ -14,7 +14,7 @@ export interface DayJournal {
   tasks: { key: string; title: string; status: JournalLine[]; open: JournalLine[]; worklog?: JournalWork[] }[]
   general: { label?: string; t: string }[]
 }
-export interface TodayTop extends TodayItem { done?: boolean; topic?: string }
+export interface TodayTop extends TodayItem { done?: boolean; topic?: string; note?: string[] }
 export interface TodayDay {
   date: string
   status: 'draft' | 'published'

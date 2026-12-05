@@ -14,12 +14,14 @@ interface Props {
   onChange: (s: Store) => void
 }
 
+// Nhớ kênh đang xem theo store: SocialChannels bị mount lại mỗi lần lưu (key theo store.updated), nên state cục bộ sẽ về FB
+const lastFilter: Record<string, ChannelKey | 'all'> = {}
 export function SocialChannels({ store, onChange }: Props) {
   const [adding, setAdding] = useState<ChannelKey | null>(null)
-  const [filter, setFilterRaw] = useState<ChannelKey | 'all'>('FB')
+  const [filter, setFilterRaw] = useState<ChannelKey | 'all'>(lastFilter[store.id] ?? 'FB')
   const [page, setPage] = useState(1)
   const PAGE = 10
-  const setFilter = (f: ChannelKey | 'all') => { setFilterRaw(f); setPage(1) }
+  const setFilter = (f: ChannelKey | 'all') => { lastFilter[store.id] = f; setFilterRaw(f); setPage(1) }
   const [openId, setOpenId] = useState<string | null>(null)
   useEffect(() => { const t = takePendingPost(); if (t) { setFilterRaw(t.k as ChannelKey); setOpenId(t.k + t.id) } }, [])
   const [more, setMore] = useState<Record<string, boolean>>({})

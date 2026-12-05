@@ -4,6 +4,7 @@ import { useStores } from './useStores'
 import { StoreList } from './pages/StoreList'
 import { StoreDetail } from './pages/StoreDetail'
 import { MarketResearch } from './pages/MarketResearch'
+import { NicheEvals } from './pages/NicheEvals'
 import { ProductPage } from './pages/StoreResearch'
 import { TikTok } from './pages/TikTok'
 import { VideoReference } from './pages/VideoReference'
@@ -32,6 +33,8 @@ const isToday = (): boolean => effectiveHash() === '#/today' || effectiveHash().
 const isTasks = (): boolean => effectiveHash() === '#/tasks' || effectiveHash().startsWith('#/tasks/')
 
 
+const EV = '#/danh-gia-chung'
+const isEval = (): boolean => effectiveHash() === EV || effectiveHash().startsWith(`${EV}/`)
 const isTiktok = (): boolean => effectiveHash() === '#/tiktok'
 
 const isSavedVideos = (): boolean => effectiveHash() === '#/video-reference' || effectiveHash() === '#/saved-videos'
@@ -44,6 +47,7 @@ const ICON = {
   mr: 'M8 2l5 2.5v7L8 14l-5-2.5v-7zM3 4.5L8 7l5-2.5M8 7v7',
   today: 'M8 2v2M8 12v2M2 8h2M12 8h2M4 4l1.2 1.2M10.8 10.8L12 12M12 4l-1.2 1.2M5.2 10.8L4 12M8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
   dash: 'M2 2h5v6H2zM9 2h5v3H9zM9 7h5v7H9zM2 10h5v4H2z',
+  eval: 'M3 13V6M8 13V3M13 13V9M2 13.5h12',
   tiktok: 'M3 3v10M3 3h8l-2 3 2 3H3',
   savedVideos: 'M2 3h12v10H2zM2 7h12M6 3v10M10 3v10',
   tasks: 'M2 3h3v10H2zM6.5 3h3v6h-3zM11 3h3v8h-3z',
@@ -54,6 +58,7 @@ const NAV: (NavItem | { group: string; items: NavItem[] })[] = [
   { href: '#/today', label: 'Hôm nay', icon: ICON.today },
   { href: '#/tasks', label: 'Task', icon: ICON.tasks },
   { group: 'Dropship', items: [
+    { href: EV, label: 'Đánh giá chung', icon: ICON.eval },
     { href: '#/', label: 'Store', icon: ICON.store },
     { href: MR, label: 'Market Research', icon: ICON.mr },
     { href: '#/video-reference', label: 'Video reference', icon: ICON.savedVideos },
@@ -84,6 +89,7 @@ export default function App() {
   const [today, setToday] = useState(isToday)
   const [tasksPage, setTasksPage] = useState(isTasks)
   const [tiktok, setTiktok] = useState(isTiktok)
+  const [evalPage, setEvalPage] = useState(isEval)
   const [savedVideos, setSavedVideos] = useState(isSavedVideos)
   const [docs, setDocs] = useState(isDocs)
   const [, setTick] = useState(0)
@@ -95,7 +101,7 @@ export default function App() {
   })
 
   useEffect(() => {
-    const on = () => { legacyProducts(); setId(parse()); setProducts(isProducts()); setToday(isToday()); setTasksPage(isTasks()); setTiktok(isTiktok()); setSavedVideos(isSavedVideos()); setDocs(isDocs()); setTick((t) => t + 1) }
+    const on = () => { legacyProducts(); setId(parse()); setProducts(isProducts()); setToday(isToday()); setTasksPage(isTasks()); setTiktok(isTiktok()); setEvalPage(isEval()); setSavedVideos(isSavedVideos()); setDocs(isDocs()); setTick((t) => t + 1) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -103,7 +109,7 @@ export default function App() {
   const open = (sid: string) => { window.location.hash = `#/store/${encodeURIComponent(sid)}` }
   const back = () => { window.location.hash = '' }
   const store = id ? stores.find((s) => s.id === id) : undefined
-  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : savedVideos ? '#/video-reference' : tiktok ? '#/tiktok' : today ? '#/today' : products ? MR : '#/'
+  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : savedVideos ? '#/video-reference' : evalPage ? EV : tiktok ? '#/tiktok' : today ? '#/today' : products ? MR : '#/'
   const toggle = () => {
     setCollapsed((c) => {
       try { localStorage.setItem('sh-side-collapsed', c ? '0' : '1') } catch { /* không lưu được thì bỏ qua */ }
@@ -157,6 +163,8 @@ export default function App() {
         <Tasks />
       ) : savedVideos ? (
         <VideoReference />
+      ) : evalPage ? (
+        <div className="stack"><div className="db-top"><div><h1>Đánh giá chung</h1><p className="note">Tổng kết cơ hội và rủi ro của 4 store và các ngách, lưu theo lần.</p></div></div><NicheEvals /></div>
       ) : tiktok ? (
         <TikTok />
       ) : today ? (

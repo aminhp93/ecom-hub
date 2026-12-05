@@ -2,8 +2,8 @@ import type { Task, TaskDetail, WorklogItem } from './taskTypes'
 
 /**
  * Lớp API Task Management, nguồn là JIRA (Amin 2026-11-29). Chỉ ĐỌC, qua cầu nối server (dev/preview) trong vite.config.ts:
- * /jira/all, /jira/task, và /worklog/task (worklog.jsonl ở Drive). Token Jira ở .env.local phía server. Chưa nối vào UI.
- * Bản Supabase giữ làm backup ở taskRepoSupabase.ts, không dùng làm nguồn.
+ * /jira/all, /jira/task, và /worklog/task (Supabase worklog_events). Token Jira ở .env.local phía server. Chưa nối vào UI.
+ * Bản Supabase (bảng tasks) đã đổi tên zz_backup_tasks_20261205 và bỏ code đọc (05/12/2026).
  */
 async function getJson<T>(url: string): Promise<T> {
   const r = await fetch(url)

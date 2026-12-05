@@ -67,8 +67,8 @@ async function all(): Promise<Store[]> {
     // Bản sửa trong trình duyệt chỉ dùng khi seedRev trên Supabase chưa mới hơn (giống localRepo)
     const stores = buildStores(rows).map((s) => {
       const e = edits[s.id]
-      // Bài social luôn lấy từ Supabase (nguồn thật), không dùng bản cũ trong trình duyệt
-      return e && (s.seedRev ?? 0) <= (e.seedRev ?? 0) ? { ...e, social: s.social } : s
+      // Bài social và creative luôn lấy từ Supabase (nguồn thật), không dùng bản cũ trong store_edits (đã gây lệch ID khi đổi số)
+      return e && (s.seedRev ?? 0) <= (e.seedRev ?? 0) ? { ...e, social: s.social, creative: s.creative, creativeArchive: s.creativeArchive, products: s.products } : s
     })
     const have = new Set(stores.map((s) => s.id))
     for (const e of Object.values(edits)) if (!have.has(e.id)) stores.push(e)

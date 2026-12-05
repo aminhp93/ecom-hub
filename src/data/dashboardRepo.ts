@@ -1,7 +1,7 @@
 import type { DashboardData, DashTask } from './dashboardTypes'
 
 /**
- * Nguồn dữ liệu của trang Bảng điều khiển. Bản đầu: dữ liệu trong 0-setup/dashboard-data/dashboard.json (nguồn chính, đọc qua virtual:working-data).
+ * Nguồn dữ liệu của trang Bảng điều khiển. Từ 05/12/2026: task đọc thẳng từ Jira (/jira/tasks); dashboard.json đã bỏ.
  * Khi Amin duyệt Supabase: viết supabaseDashboardRepo cùng giao diện và đổi một dòng ở data/index.ts.
  */
 export interface DashboardRepo {
@@ -21,7 +21,7 @@ const PROJ: Record<string, string> = { KAN: 'Dropship', GA: 'AI', GEN: 'Cá nhâ
 const SITE = 'https://phamsworkspace-42448765.atlassian.net/browse/'
 
 /** Ghép trạng thái Jira (trực tiếp) vào dữ liệu: đổi nhóm/trạng thái theo Jira, giữ nguyên input/output/ghi chú đã có. */
-// Jira vẫn là nguồn chính; link chỉ có trong dashboard.json (chưa lên Jira) được giữ lại, không bị ghi đè.
+// Jira vẫn là nguồn chính; (dashboard.json đã bỏ 05/12/2026.)
 const withLocal = <T extends { label: string; url?: string; path?: string }>(jira: T[], local?: { label: string; url?: string; path?: string }[]): { label: string; url?: string; path?: string }[] => {
   const seen = new Set(jira.map((l) => l.url ?? l.path))
   return [...jira, ...(local ?? []).filter((l) => !seen.has(l.url ?? l.path))]

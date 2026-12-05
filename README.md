@@ -15,7 +15,7 @@ npm run build    # kiểm kiểu + build
 - `src/components/`: bảng Product info, Creative, kênh Social, form, modal.
 - `src/data/types.ts`: kiểu dữ liệu. `template.ts`: template store mới (20 dòng Product info, 4 kênh).
 - `src/data/repo.ts`: giao diện lưu trữ. `localRepo.ts`: bản đang dùng (localStorage). `index.ts`: nơi chọn repo.
-- Dữ liệu seed không nằm trong code: `0-setup/dashboard-data/dashboard.json` và `1-dropship/stores/<store>/store.json` (thứ tự `stores/_index.json`) trong thư mục Working (`WORKING_ROOT`), nạp qua module ảo `virtual:working-data` (xem `vite.config.ts`). Sau khi sửa JSON, tải lại trang; store có `seedRev` mới hơn bản đã lưu thì được nạp lại, hoặc dùng nút "Đưa về dữ liệu mẫu".
+- Dữ liệu seed không nằm trong code (dashboard.json đã bỏ 05/12/2026, task đọc thẳng từ Jira): `1-dropship/stores/<store>/store.json` (thứ tự `stores/_index.json`) trong thư mục Working (`WORKING_ROOT`), nạp qua module ảo `virtual:working-data` (xem `vite.config.ts`). Sau khi sửa JSON, tải lại trang; store có `seedRev` mới hơn bản đã lưu thì được nạp lại, hoặc dùng nút "Đưa về dữ liệu mẫu".
 
 ## Chuyển sang Supabase
 Viết `supabaseRepo.ts` cùng giao diện `StoreRepo` rồi đổi một dòng trong `src/data/index.ts`. UI không đổi.
