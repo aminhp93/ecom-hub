@@ -80,9 +80,9 @@ function Detail({ e, urls }: { e: Ev; urls: Record<string, string> }) {
 
 const STORE_EVALS: { key: string; name: string; html?: string; meta?: string }[] = [
   { key: 'aquanest', name: 'AquaNest', html: '/danh-gia/aquanest.html', meta: 'Lần 1 · 05/12/2026 · KAN-165' },
-  { key: 'whiskerwall', name: 'WhiskerWall' },
-  { key: 'heartbond', name: 'HeartBond' },
-  { key: 'gracecanvas', name: 'GraceCanvas' },
+  { key: 'whiskerwall', name: 'WhiskerWall', html: '/danh-gia/whiskerwall.html', meta: 'Lần 1 · 05/12/2026 · KAN-168' },
+  { key: 'heartbond', name: 'HeartBond', html: '/danh-gia/heartbond.html', meta: 'Lần 1 · 05/12/2026 · KAN-169' },
+  { key: 'gracecanvas', name: 'GraceCanvas', html: '/danh-gia/gracecanvas.html', meta: 'Lần 1 · 05/12/2026 · KAN-166' },
 ]
 /** Đánh giá riêng từng store (Amin/Andrew 05/12/2026): mỗi store một trang HTML tĩnh trong public/danh-gia/<store>.html, file markdown gốc lưu trên Drive tại 1-dropship/docs/danh-gia-nganh/<store>/. */
 function StoreEvals() {
