@@ -43,6 +43,8 @@ export interface ProductInfoItem {
 /** Sản phẩm của store (nạp từ 1-info/products.json). Ảnh có thể thay bằng ảnh Muse sau, chỉ đổi path. */
 export interface StoreProduct {
   id: string
+  /** ID chuẩn trong Supabase (products.id, vd "AQ-P01") — ID hiển thị chính thức. `id` nội bộ vẫn giữ legacy để join dữ liệu thị trường cũ. */
+  real_id?: string
   code: string
   name: string
   slug?: string
