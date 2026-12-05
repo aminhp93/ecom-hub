@@ -11,8 +11,7 @@ import { VideoReference } from './pages/VideoReference'
 import { Docs, DOC_PAGES, docSlug } from './pages/Docs'
 import { Today } from './pages/Today'
 import { Tasks } from './pages/Tasks'
-import { FocusDock } from './focusTimer'
-import { WorklogPanel, SessionDock, useWorklogRoute, useWorklogSection } from './components/WorklogPanel'
+import { WorklogPanel, useWorklogRoute, useWorklogSection } from './components/WorklogPanel'
 import { effectiveHash } from './worklogNav'
 
 const SIDE_WD = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
@@ -119,8 +118,7 @@ export default function App() {
 
   return (
     <div className={`shell${collapsed ? ' collapsed' : ''}`}>
-    <FocusDock />
-    <SessionDock />
+    {/* 05/12/2026 (Amin): bỏ timer góc trái dưới (FocusDock, SessionDock); code còn trong focusTimer.tsx / WorklogPanel.tsx */}
     {wlTask && <WorklogPanel key={wlTask} task={wlTask} section0={wlSec} />}
     <aside className="side">
       <div className="side-head">
