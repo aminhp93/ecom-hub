@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStores } from '../useStores'
 import { ResearchTab } from '../components/ResearchTab'
 import { mr, useMr } from '../data/mrRepo'
-import type { FmVid, FmProd as FmProdT } from '../data/mrTypes'
+import type { FmProd as FmProdT } from '../data/mrTypes'
 import type { Store as HubStore, StoreProduct } from '../data/types'
 import type { Listing } from '../data/mrRepo'
 import { Modal } from '../components/Modal'
@@ -413,39 +413,8 @@ export function StoreResearch({ id }: { id: StoreId }) {
   )
 }
 
-const num = (x: number) => x.toLocaleString('en-US')
 const mediaSrc = (path: string) => (path.startsWith('http') ? path : `/media/${path}`)
 const usdS = (n: number | null | undefined) => (n == null ? '—' : `$${n.toFixed(2).replace(/\.00$/, '')}`)
-function priceCmp(sell: number, price: string | null): { text: string; tone: string } | null {
-  if (!price) return null
-  const n = price.split('–').map(Number).filter((x) => !Number.isNaN(x))
-  if (!n.length) return null
-  const lo = Math.min(...n), hi = Math.max(...n)
-  if (sell < lo) return { text: `thấp hơn thị trường (${Math.round((100 * (lo - sell)) / lo)}%)`, tone: 'warn' }
-  if (sell > hi) return { text: `cao hơn thị trường (+${Math.round((100 * (sell - hi)) / hi)}%)`, tone: 'warn' }
-  return { text: 'trong khung giá thị trường', tone: 'ok' }
-}
-/** Lý do video được liệt kê ở vị trí đó: video đã xếp theo đơn bán 90 ngày giảm dần, nên thứ tự = mức ưu tiên làm ref. */
-type VidFilter = 'all' | 'orders' | 'conv' | 'views'
-const FILTERS: Array<[VidFilter, string]> = [
-  ['all', 'Tất cả (10 video đầu)'],
-  ['orders', 'Top 3 nhiều đơn nhất'],
-  ['conv', 'Top 3 đơn / 1.000 view cao nhất'],
-  ['views', 'Top 3 nhiều view nhất'],
-]
-const convOf = (y: FmVid) => (y.plays > 0 ? (y.u / y.plays) * 1000 : 0)
-/** Lọc video của một sản phẩm: mỗi kiểu lấy tối đa 3 video đứng đầu theo tiêu chí; 'all' giữ nguyên thứ tự (đơn bán giảm dần). */
-function pickVids(v: FmVid[], f: VidFilter): FmVid[] {
-  if (f === 'all') return v
-  const key = f === 'orders' ? (y: FmVid) => y.u : f === 'conv' ? convOf : (y: FmVid) => y.plays
-  return v.slice().sort((a, b) => key(b) - key(a) || b.u - a.u).slice(0, 3)
-}
-function vidReason(y: FmVid, _i: number, _n: number, _f: VidFilter = 'all'): string {
-  return `${num(y.u)} đơn / 90 ngày · GMV ${usd(y.gmv)} · ${convOf(y).toFixed(1)} đơn/1.000 view · ${num(y.plays)} view`
-}
-
-
-
 /** Bản public tiếng Anh (bảng product_listings): đúng nội dung sẽ hiện cho khách. */
 export function PublicListing({ l }: { l?: Listing }) {
   if (!l) return <><h4 style={{ margin: '12px 0 4px' }}>B. Bản public (English)</h4><p className="note">Chưa có bản English cho sản phẩm này.</p></>
@@ -510,8 +479,8 @@ function KV({ k, children }: { k: string; children: React.ReactNode }) {
 const lst = (a?: string[]) => (a && a.length ? <ul style={{ margin: 0, paddingLeft: 18 }}>{a.map((x, i) => <li key={i}>{x}</li>)}</ul> : '—')
 /** Đường dẫn trang chi tiết SP: #/product/<id> (vd. #/product/WW-P11). */
 export const productHref = (id: string): string => `#/product/${encodeURIComponent(id)}`
-export function ProductDetail({ p, x, onClose }: { p: StoreProduct; x?: FmProdT; onClose: () => void }) {
-  return <Modal title={`${dispId(p.id)}. ${p.name}`} onClose={onClose} wide><ProductBody p={p} x={x} onClose={onClose} /></Modal>
+export function ProductDetail({ p, x, onClose, hideFm }: { p: StoreProduct; x?: FmProdT; onClose: () => void; hideFm?: boolean }) {
+  return <Modal title={`${p.real_id ?? dispId(p.id)}. ${p.name}`} onClose={onClose} wide><ProductBody p={p} x={x} onClose={onClose} hideFm={hideFm} /></Modal>
 }
 /** Trang riêng của một SP (thay pop-up): mở bằng #/product/<id>. */
 export function ProductPage({ pid }: { pid: string }) {
@@ -524,12 +493,12 @@ export function ProductPage({ pid }: { pid: string }) {
   return (
     <div className="card">
       <p className="note" style={{ margin: '0 0 6px' }}><a href={`#/store/${encodeURIComponent(st.id)}`}>{st.name}</a> › Sản phẩm</p>
-      <h2 style={{ margin: '0 0 10px' }}>{dispId(p.id)}. {p.name}</h2>
+      <h2 style={{ margin: '0 0 10px' }}>{p.real_id ?? dispId(p.id)}. {p.name}</h2>
       <ProductBody p={p} x={(mr.fm[st.id] ?? []).find((f) => f.id === p.id)} onClose={back} closeLabel="Quay lại" />
     </div>
   )
 }
-function ProductBody({ p, x, onClose, closeLabel = 'Đóng' }: { p: StoreProduct; x?: FmProdT; onClose: () => void; closeLabel?: string }) {
+function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: StoreProduct; x?: FmProdT; onClose: () => void; closeLabel?: string; hideFm?: boolean }) {
   const m = p.margin
   const [tab, setTab] = useState<'int' | 'shop'>('int')
   const l = mr.listings[p.id]
@@ -579,10 +548,10 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng' }: { p: StoreProduct
           <KV k="Rủi ro">{lst(p.risks)}</KV>
           <KV k="Trạng thái ảnh">{p.image_status ?? '—'}</KV>
           {p.detail_path ? <KV k="File chi tiết"><code>{p.detail_path}</code></KV> : null}
-          <KV k={`FastMoss ${mr.asof}`}>{x?.pid ? <>
+          {!hideFm && <KV k={`FastMoss ${mr.asof}`}>{x?.pid ? <>
             {x.ft ?? x.name} · {x.shop ?? '—'} · <a href={detailOf(x.pid)} target="_blank" rel="noreferrer"><code>{x.pid}</code></a>
             <div className="note">Giá ${x.price ?? '—'} · đơn 28/90 ngày {x.u28 ?? '—'}/{x.u90 ?? '—'} · GMV 90 {x.g90 === null ? '—' : usd(x.g90)} · đơn tổng {x.to ?? '—'} · rating {x.rating ?? '—'} · video/creator {x.lv ?? '—'}/{x.lc ?? '—'} · ra mắt {x.launch ?? '—'}</div>
-          </> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</KV>
+          </> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</KV>}
         </tbody></table></>}
         {tab === 'shop' && <ShopifySplit p={p} l={l} />}
         <div className="rowact"><button className="btn" onClick={onClose}>{closeLabel}</button>{closeLabel === 'Đóng' && <a className="btn" href={productHref(p.id)} target="_blank" rel="noreferrer">Mở ở tab mới ↗</a>}</div>
@@ -591,62 +560,37 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng' }: { p: StoreProduct
   )
 }
 
-/** Bảng mapping (chỉ tham chiếu, không gộp): SP đã chốt của store (ảnh, tên, giá bán chốt) ↔ SP tìm được trên FastMoss (giá thị trường, video related). */
+/** Bảng SP đã chốt của store (tab Sản phẩm): chỉ thông tin đã chốt — ID chuẩn Supabase, ảnh, tên, giá bán chốt.
+ *  Phân tích thị trường (giá FastMoss, listing tương ứng, video related) nằm ở Market Research & Insight, không hiện ở đây. */
 function StoreMapping({ store }: { store: HubStore }) {
-  const [open, setOpen] = useState<string | null>(null)
-  const [flt, setFlt] = useState<VidFilter>('all')
-  const fm = mr.fm[store.id] ?? []
   const [detail, setDetail] = useState<StoreProduct | null>(null)
   const list = store.products ?? []
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
     <div className="stack">
-      <p className="note"><b>{list.length} sản phẩm đã chốt</b> (gồm SP cũ và SP mới; Shopify có thể nhiều hơn nếu còn SP sót ngoài danh sách này). ID chuẩn: 2 chữ store + số (WW01…).</p>
-      <div className="tabs" role="group" aria-label="Lọc video highlight">
-        <span className="note">Lọc video highlight:</span>
-        {FILTERS.map(([k, label]) => (
-          <button key={k} type="button" className={`tab${flt === k ? ' active' : ''}`} aria-pressed={flt === k} onClick={() => setFlt(k)}>{label}</button>
-        ))}
-      </div>
+      <p className="note"><b>{list.length} sản phẩm đã chốt</b> (gồm SP cũ và SP mới; Shopify có thể nhiều hơn nếu còn SP sót ngoài danh sách này). ID hiển thị là ID chuẩn trong Supabase (AQ-P01…).</p>
       <div className="sr-tw">
         <table className="sr-table">
-          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th><th>Giá FastMoss (đề xuất tham chiếu)</th><th>Listing FastMoss tương ứng</th><th>Video related</th></tr></thead>
+          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th></tr></thead>
           <tbody>
             {list.map((p, ri) => {
-              const x = fm.find((f) => f.id === p.id)
               const im = p.images.find((i) => i.role === 'main') ?? p.images[0]
-              const cmp = x ? priceCmp(p.price_sell_usd, x.price) : null
-              const shown = x ? pickVids(x.vids, flt) : []
-              const isOpen = flt !== 'all' ? shown.length > 0 : open === p.id
-              return [
+              const label = p.real_id ?? dispId(p.id)
+              return (
                 <tr key={p.id}>
                   <td>{ri + 1}</td>
-                  <td><code><b>{dispId(p.id)}</b></code></td>
+                  <td><code><b>{label}</b></code></td>
                   <td><div style={{ display: 'flex', gap: 4 }}><button type="button" className="btn" title="Xem chi tiết (pop-up)" aria-label={`Xem chi tiết ${p.name}`} onClick={() => setDetail(p)} style={{ padding: '2px 8px' }}>🔍</button><a className="btn" title="Mở trang sản phẩm ở tab mới" aria-label={`Mở ${p.name} ở tab mới`} href={productHref(p.id)} target="_blank" rel="noreferrer" style={{ padding: '2px 8px' }}>↗</a></div></td>
                   <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
-                  <td className="sr-pn"><b>{dispId(p.id)}. {p.name}</b></td>
+                  <td className="sr-pn"><b>{label}. {p.name}</b></td>
                   <td><b>{usdS(p.price_sell_usd)}</b></td>
-                  <td>{x?.price ? <>${x.price}{cmp && <div><span className={`badge ${cmp.tone === 'ok' ? 'ok' : 'warn'}`}>{cmp.text}</span></div>}</> : '—'}</td>
-                  <td className="sr-pn">{x?.pid ? <><span>{x.ft}</span><div className="note">{x.shop} · <a href={detailOf(x.pid)} target="_blank" rel="noreferrer"><code>{x.pid}</code></a></div></> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</td>
-                  <td>{x && x.vids.length ? <button type="button" className="mr-fold" aria-expanded={isOpen} onClick={() => flt === 'all' && setOpen(open === p.id ? null : p.id)}><span className="mr-chev" aria-hidden="true">{isOpen ? '▾' : '▸'}</span><b>{shown.length}</b>{x.vt !== null && x.vt > x.vids.length && <span className="note">/{num(x.vt)}</span>}</button> : '—'}</td>
-                </tr>,
-                isOpen && x && (
-                  <tr key={p.id + '-v'}><td colSpan={9}>
-                    <table className="sr-table">
-                      <thead><tr><th>#</th><th>Creator</th><th>Caption</th><th>Lý do video ở vị trí này</th><th>Link</th></tr></thead>
-                      <tbody>{shown.map((y, i) => (
-                        <tr key={y.v}><td>{i + 1}</td><td>@{y.h}</td><td className="note">{y.cap}</td><td>{vidReason(y, i, shown.length, flt)}</td><td><a href={`https://www.tiktok.com/@${y.h}/video/${y.v}`} target="_blank" rel="noreferrer">TikTok</a> · <a href={`https://www.fastmoss.com/media-source/video/${y.v}`} target="_blank" rel="noreferrer">FastMoss</a></td></tr>
-                      ))}</tbody>
-                    </table>
-                    {x.vt !== null && x.vt > x.vids.length && <p className="note">Còn trang 2+ chưa lấy (tổng {num(x.vt)} video).</p>}
-                  </td></tr>
-                ),
-              ]
+                </tr>
+              )
             })}
           </tbody>
         </table>
       </div>
-      {detail && <ProductDetail p={detail} x={fm.find((f) => f.id === detail.id)} onClose={() => setDetail(null)} />}
+      {detail && <ProductDetail p={detail} hideFm onClose={() => setDetail(null)} />}
     </div>
   )
 }
