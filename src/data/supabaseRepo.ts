@@ -124,6 +124,37 @@ async function persistSocial(prev: Store | undefined, next: Store, storeDb: stri
     for (const [key, old] of before) if (!seen.has(key) && old.dbId) await rest('DELETE', `social_posts?id=eq.${encodeURIComponent(old.dbId)}`)
   }
 }
+/** Đọc 1 dòng creatives hiện tại (để merge extra khi ghi duyệt, không ghi đè trắng các key khác). */
+async function fetchCreativeRow(dbId: string): Promise<Record<string, any> | null> {
+  if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY trong .env.local')
+  const r = await fetch(`${URL_}/rest/v1/creatives?id=eq.${encodeURIComponent(dbId)}&select=id,draft,extra`, {
+    headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}` },
+  })
+  if (!r.ok) throw new Error(`Supabase creatives: ${r.status}`)
+  const rows = (await r.json()) as Record<string, any>[]
+  return rows[0] ?? null
+}
+/**
+ * Ghi bền việc DUYỆT creative về bảng creatives — nguồn thật mà all() luôn lấy để ghi đè phần creative trong store_edits.
+ * Creative nào vừa có approved_by/approved_at mới (hoặc vừa bỏ draft) thì PATCH draft=false + merge approved_* vào extra HIỆN TẠI của dòng đó.
+ * Ghi lỗi (mạng/RLS) thì ném ra: update() dừng lại, không lưu store_edits — UI báo lỗi và creative giữ nguyên Draft, không âm thầm coi như đã duyệt.
+ */
+async function persistCreativeApproval(prev: Store | undefined, next: Store, storeId: string): Promise<void> {
+  if (!prev) return
+  const before = new Map([...(prev.creative ?? []), ...(prev.creativeArchive ?? [])].map((v) => [v.id, v]))
+  for (const v of [...(next.creative ?? []), ...(next.creativeArchive ?? [])]) {
+    if (!v.approved_by) continue
+    const old = before.get(v.id)
+    const changed = !old || old.approved_by !== v.approved_by || old.approved_at !== v.approved_at || (!!old.draft && !v.draft)
+    if (!changed) continue
+    const dbId = dbCreative(v.id, storeId)
+    if (!dbId) throw new Error(`Không map được id creative ${v.id} sang id trong Supabase để ghi duyệt`)
+    const row = await fetchCreativeRow(dbId)
+    if (!row) throw new Error(`Không tìm thấy creative ${dbId} trong Supabase để ghi duyệt`)
+    const extra = { ...((row.extra as Record<string, unknown> | null) ?? {}), approved_by: v.approved_by, ...(v.approved_at ? { approved_at: v.approved_at } : {}) }
+    await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { draft: false, extra })
+  }
+}
 const save = (next: Store[]): void => {
   cache = next
   void writeEdits(Object.fromEntries(next.map((s) => [s.id, s]))).catch((e) => console.error('store_edits:', e))
@@ -147,6 +178,7 @@ export const supabaseRepo: StoreRepo = {
     const storeDb = CODES[store.id] ?? store.id
     const next = structuredClone(store)
     await persistSocial(prev, next, storeDb)
+    await persistCreativeApproval(prev, next, store.id)
     save(cur.map((s) => (s.id === store.id ? next : s)))
     return structuredClone(next)
   },
