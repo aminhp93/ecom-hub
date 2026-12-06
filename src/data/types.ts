@@ -259,6 +259,10 @@ export interface Store {
   // Tăng số này trong seed để ghi đè bản đã lưu trong trình duyệt (chỉ store có seedRev)
   seedRev?: number
   note?: string
+  // Định vị chính thức của store (từ stores.extra.positioning); hiển thị ở tab Store info
+  positioning?: string
+  // Theme creative chung áp dụng khi tạo creative (từ stores.extra.creative_theme)
+  creative_theme?: string
   // Avatar của store (đường dẫn trong Drive working/, phục vụ qua /media/)
   avatar?: string
   /** Ảnh tham chiếu sản phẩm để xem nhanh (đường dẫn tương đối từ thư mục working, phục vụ qua /media/). */
