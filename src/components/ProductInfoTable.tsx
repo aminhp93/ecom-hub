@@ -133,12 +133,12 @@ export function ProductInfoTable({ store, onChange }: Props) {
           )
         })}
         <div className="pi-row">
-          <span className="pi-lab">Định vị</span>
+          <span className="pi-lab">Positioning</span>
           <span className="pi-val">{store.positioning ? <Linkify text={store.positioning} /> : <Pill>Chưa cập nhật</Pill>}</span>
           <span />
         </div>
         <div className="pi-row">
-          <span className="pi-lab">Theme creative</span>
+          <span className="pi-lab">Creative theme</span>
           <span className="pi-val">{store.creative_theme ? <Linkify text={store.creative_theme} /> : <Pill>Chưa cập nhật</Pill>}</span>
           <span />
         </div>
