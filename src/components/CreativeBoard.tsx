@@ -120,6 +120,8 @@ export function CreativeBoard({ store, onChange }: Props) {
     onChange({ ...store, creative: exists ? store.creative.map((x) => (x.id === v.id ? v : x)) : [...store.creative, v] })
     setEditing(null)
   }
+  // Duyệt chính thức (Amin 06/12/2026): Draft → Chính thức; ghi người duyệt + ngày duyệt, đi qua đúng đường upsert/onChange.
+  const approve = (v: Video) => upsert({ ...v, draft: false, approved_by: 'Amin', approved_at: new Date().toISOString().slice(0, 10) })
   const [filter, setFilterRaw] = useState<'all' | 'draft' | 'video'>('all')
   const [page, setPage] = useState(1)
   const PAGE = 10
@@ -177,15 +179,15 @@ export function CreativeBoard({ store, onChange }: Props) {
           {view === 'list' ? (
                 <div className="vlist-wrap">
                   <table className="vlist vl-fit">
-                    <colgroup><col style={{ width: '17%' }} /><col style={{ width: '13%' }} /><col style={{ width: '33%' }} /><col style={{ width: '25%' }} /><col style={{ width: '12%' }} /></colgroup>
+                    <colgroup><col style={{ width: '13%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '13%' }} /><col style={{ width: '21%' }} /><col style={{ width: '17%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /></colgroup>
                     <thead><tr>
-                      <th>ID</th><th>Video</th><th>Angle / hook</th><th>Social</th><th>Cập nhật</th>
+                      <th>ID</th><th>Video</th><th>Loại</th><th>Reference</th><th>Variant / thay đổi</th><th>Social</th><th>Cập nhật</th><th>Duyệt</th>
                     </tr></thead>
                     <tbody>
                       {shown.map((v) => {
                         return (
                           <Fragment key={v.id}>
-                            <CompactRow store={store} v={v} g={gOf.get(v.id)} onPopup={() => setPopup(v)} />
+                            <CompactRow store={store} v={v} g={gOf.get(v.id)} onPopup={() => setPopup(v)} onApprove={() => approve(v)} />
                           </Fragment>
                         )
                       })}
@@ -468,16 +470,20 @@ function CostLine({ v, full }: { v: Video; full?: boolean }) {
 }
 
 // Hàng gọn: mỗi ô tối đa 1–2 dòng, chỉ tóm tắt; mở hàng để xem đủ.
-function CompactRow({ store, v, g, onPopup }: { store: Store; v: Video; g?: CreativeGroup; onPopup: () => void }) {
+function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Video; g?: CreativeGroup; onPopup: () => void; onApprove: () => void }) {
   const nMedia = v.media ? mediaList(v.media).length : 0
   const nOld = (g?.history.length ?? 0) + (v.archive?.length ?? 0)
+  const draft = v.draft ?? !v.media
   return (
     <tr className="vl-cz" id={`row-${v.id}`}>
-      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{(v.draft ?? !v.media) ? <Pill tone="warn">Draft</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
+      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
       <td className="vl-media">{nMedia ? <Thumb list={mediaList(v.media!)} /> : <span className="note">Chưa có</span>}</td>
-      <td className="vl-angle"><div className="cz-clamp">{v.angle || v.hook || v.title || '—'}</div></td>
+      <td className="vl-type">{v.video_type === 'sales' ? <Pill tone="ok">Bán hàng</Pill> : v.video_type === 'social' ? <Pill>Social</Pill> : <span className="note">—</span>}</td>
+      <td className="vl-ref">{v.ref_drive_url ? <><a href={v.ref_drive_url} target="_blank" rel="noreferrer">Xem ref</a>{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</> : <span className="note">No reference</span>}</td>
+      <td className="vl-var"><div className="cz-clamp">{v.variant_change || 'No change (control)'}</div></td>
       <td className="vl-soc"><SocialCell store={store} v={v} /></td>
       <td className="vl-upd" style={{ whiteSpace: 'nowrap' }}>{v.last_updated ?? <span className="note">—</span>}</td>
+      <td className="vl-appr">{draft ? <button type="button" className="btn" onClick={onApprove}>Duyệt</button> : <Pill tone="ok">Chính thức</Pill>}</td>
     </tr>
   )
 }
@@ -488,6 +494,7 @@ function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video;
         <div className="vl-dgrid">
           <section><h4>Video</h4><div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div></section>
           <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
+          <section><h4>Loại / Reference / Variant</h4><div><b>Loại:</b> {v.video_type === 'sales' ? 'Bán hàng' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Reference:</b> {v.ref_drive_url ? <a href={v.ref_drive_url} target="_blank" rel="noreferrer">Xem ref</a> : 'No reference'}{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</div><div><b>Variant / thay đổi:</b> {v.variant_change || 'No change (control)'}</div><div><b>Trạng thái duyệt:</b> {(v.draft ?? !v.media) ? 'Draft' : 'Chính thức'}{v.approved_by ? <div className="note">Duyệt bởi {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</div></section>
           {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
           <section><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
           <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
