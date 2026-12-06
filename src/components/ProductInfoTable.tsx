@@ -73,7 +73,6 @@ export function ProductInfoTable({ store, onChange }: Props) {
   const [zoom, setZoom] = useState<{ src: string; label: string } | null>(null)
   const keyNums = store.products?.length ? KEY_ROWS.filter((n) => !DUP_WITH_PRODUCTS.includes(n)) : KEY_ROWS
   const keyRows = keyNums.map((n) => store.productInfo.find((r) => r.n === n)).filter((r): r is ProductInfoItem => !!r)
-  const rest = store.productInfo.filter((r) => !keyNums.includes(r.n))
 
   const saveRow = (row: ProductInfoItem) => {
     onChange({ ...store, productInfo: store.productInfo.map((r) => (r.n === row.n ? row : r)) })
@@ -133,32 +132,17 @@ export function ProductInfoTable({ store, onChange }: Props) {
             </div>
           )
         })}
-      </div>
-      <details className="card pi-more">
-        <summary><b>Thông tin chi tiết</b> <span className="note">(bấm để xem; mỗi dòng có nguồn và nhãn bằng chứng, ô chưa có dữ liệu để trống)</span></summary>
-        <div className="scroll">
-          <table className="rt">
-            <thead>
-              <tr>
-                <th>#</th><th>Nhóm</th><th>Thông tin</th><th>Giá trị</th><th>Bằng chứng</th><th>Nguồn · ngày</th><th />
-              </tr>
-            </thead>
-            <tbody>
-              {rest.map((r) => (
-                <tr key={r.n}>
-                  <td className="mono" data-label="#">{r.n}</td>
-                  <td data-label="Nhóm">{r.group}</td>
-                  <td data-label="Thông tin"><b>{r.name}</b></td>
-                  <td className="val" data-label="Giá trị">{r.value ? <Linkify text={r.value} /> : <Pill>Trống</Pill>}</td>
-                  <td data-label="Bằng chứng">{r.evidence && <Pill tone={EVIDENCE_LABEL[r.evidence].tone}>{EVIDENCE_LABEL[r.evidence].label}</Pill>}</td>
-                  <td className="note" data-label="Nguồn · ngày">{r.source}{r.date && ` · ${r.date}`}</td>
-                  <td><button className="link" onClick={() => setEditing(r)}>Sửa</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="pi-row">
+          <span className="pi-lab">Định vị</span>
+          <span className="pi-val">{store.positioning ? <Linkify text={store.positioning} /> : <Pill>Chưa cập nhật</Pill>}</span>
+          <span />
         </div>
-      </details>
+        <div className="pi-row">
+          <span className="pi-lab">Theme creative</span>
+          <span className="pi-val">{store.creative_theme ? <Linkify text={store.creative_theme} /> : <Pill>Chưa cập nhật</Pill>}</span>
+          <span />
+        </div>
+      </div>
       {preview && store.avatar && (
         <Modal title={`Avatar ${store.name}`} onClose={() => setPreview(false)}>
           <img className="avatar-big" src={`/media/${store.avatar}`} alt={`Avatar ${store.name}`} />
