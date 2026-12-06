@@ -12,8 +12,6 @@ import type { CreativeGroup } from '../data/creativeGroups'
 import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
-import { CreativeRequestForm } from './CreativeRequestForm'
-import { VideoRefLibrary } from './VideoRefLibrary'
 import { CreativeVideoRef } from './CreativeVideoRef'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
@@ -113,10 +111,8 @@ interface Props {
 }
 
 export function CreativeBoard({ store, onChange }: Props) {
-  const [sub, setSub] = useState<'list' | 'ref'>('list')
   const [editing, setEditing] = useState<Video | 'new' | null>(null)
   const [popup, setPopup] = useState<Video | null>(null)
-  const [reqOpen, setReqOpen] = useState(false)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
 
@@ -142,10 +138,10 @@ export function CreativeBoard({ store, onChange }: Props) {
       alert(`Chưa ghi được việc duyệt "${v.id}" lên Supabase — creative vẫn ở trạng thái Draft, chưa phải bản chính thức.\n${e instanceof Error ? e.message : String(e)}`)
     })
   }
-  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'video'>('all')
+  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>('all')
   const [page, setPage] = useState(1)
   const PAGE = 10
-  const setFilter = (f: 'all' | 'draft' | 'video') => { setFilterRaw(f); setPage(1) }
+  const setFilter = (f: 'all' | 'draft' | 'nodraft') => { setFilterRaw(f); setPage(1) }
   // Nhóm theo Creative ID: grid chỉ hiện version đang hiện (active) của mỗi ID; version khác nằm trong "Lịch sử phiên bản" của thẻ
   const groups = groupCreatives(store.creative).map((g) => {
     // Bản cũ đã ngưng hiện (is_active = false) cùng Creative ID thì đưa vào Lịch sử phiên bản của nhóm
@@ -157,7 +153,7 @@ export function CreativeBoard({ store, onChange }: Props) {
   const isDraft = (v: Video) => v.draft ?? !v.media
   const drafts = actives.filter(isDraft).length
   // Draft (chưa có video) lên đầu, giữ nguyên thứ tự còn lại
-  const allShown = [...actives.filter((v) => (filter === 'video' ? !!v.media : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (Number(b.id.match(/-(\d+)-\d+$/)?.[1] ?? 0) - Number(a.id.match(/-(\d+)-\d+$/)?.[1] ?? 0)) || b.id.localeCompare(a.id))
+  const allShown = [...actives.filter((v) => (filter === 'nodraft' ? !isDraft(v) : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (Number(b.id.match(/-(\d+)-\d+$/)?.[1] ?? 0) - Number(a.id.match(/-(\d+)-\d+$/)?.[1] ?? 0)) || b.id.localeCompare(a.id))
   const pages = Math.max(1, Math.ceil(allShown.length / PAGE))
   const cur = Math.min(page, pages)
   const shown = allShown.slice((cur - 1) * PAGE, cur * PAGE)
@@ -170,23 +166,12 @@ export function CreativeBoard({ store, onChange }: Props) {
   ) : null
   const remove = (id: string) => onChange({ ...store, creative: store.creative.filter((x) => x.id !== id) })
 
-  const subTabs = (
-    <div className="tabs" role="tablist" aria-label="Creative">
-      {([['list', 'Danh sách creative'], ['ref', 'Kho video ref']] as const).map(([k, l]) => (
-        <button key={k} className="tab" role="tab" aria-selected={sub === k} onClick={() => setSub(k)}>{l}</button>
-      ))}
-    </div>
-  )
-  if (sub === 'ref') return <>{subTabs}<VideoRefLibrary store={store} /></>
-
   return (
     <>
-      {subTabs}
       <div className="bar">
         <h2>Creative</h2>
         <span className="sp" />
-        <button className="btn pri" onClick={() => setReqOpen(true)}>+ Yêu cầu creative mới</button>
-        {([['all', `Tất cả ${actives.length}`], ['draft', `Draft ${drafts}`], ['video', `Có video ${actives.filter((v) => !!v.media).length}`]] as const).map(([k, l]) => (
+        {([['all', `Tất cả (gồm draft) ${actives.length}`], ['draft', `Có draft ${drafts}`], ['nodraft', `Không draft ${actives.length - drafts}`]] as const).map(([k, l]) => (
           <button key={k} className={filter === k ? 'btn pri' : 'btn'} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
         <button className={view === 'card' ? 'btn pri' : 'btn'} aria-pressed={view === 'card'} aria-label="Xem dạng thẻ" title="Dạng thẻ" onClick={() => setView('card')}>▦</button>
@@ -259,7 +244,6 @@ export function CreativeBoard({ store, onChange }: Props) {
           {pager}
         </>
       )}
-      {reqOpen && <CreativeRequestForm store={store} onClose={() => setReqOpen(false)} />}
       {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={popup} g={gOf.get(popup.id)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
     </>
