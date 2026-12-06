@@ -102,6 +102,16 @@ export interface Video {
   // Checklist riêng theo flow (KAN-120/P15, từ F3): 4 nhóm, mức M/C/O, chỉ tiêu chí M hoặc C đang bật quyết định kết luận. Có thì bảng Creative dùng thay cho cổng A/C/B; gateChecks/gates cũ giữ để tương thích.
   // Cột Draft (Amin 25/11/2026): true = bản nháp chưa chốt/chưa gen; bỏ trường này thì suy từ việc chưa có video
   draft?: boolean
+  // Phân loại video (Amin 06/12/2026): 'sales' = video bán hàng (có cấu trúc bán hàng / CTA), 'social' = video social chỉ để tăng tương tác. Nằm trong extra của creative trên Supabase.
+  video_type?: 'sales' | 'social'
+  // Link Drive của video reference để xem preview / so sánh trực tiếp; ref_label là nhãn phụ của ref. Không có thì UI hiện "No reference".
+  ref_drive_url?: string
+  ref_label?: string
+  // Variant: thay đổi so với bản control (vd đổi bối cảnh, đổi hook); trống thì UI hiện "No change (control)".
+  variant_change?: string
+  // Duyệt chính thức (Amin 06/12/2026): ai duyệt + ngày duyệt (YYYY-MM-DD); khi duyệt thì draft=false.
+  approved_by?: string
+  approved_at?: string
   flowChecks?: { schema: string; source?: string; groups: Array<{ id: string; name: string; items: Array<{ k: string; t: string; tier: 'M' | 'C' | 'O'; s: 'ok' | 'bad' | 'unk' | 'na'; n?: string; cond?: string; ft?: 'Chặn' | 'Hậu kỳ'; stage?: 'G' | 'P' }> }>; flow?: string; gateGen?: string }
   brief?: { goal: string; channel?: string; duration?: string; cta?: boolean; text?: boolean; voice?: boolean; music?: boolean; ai?: boolean; source?: string }
   // Flow 3: tài nguyên đầu vào thực sự đã dùng (cột Input). Không có file/bằng chứng thì để path rỗng, UI ghi "Chưa có bằng chứng".
