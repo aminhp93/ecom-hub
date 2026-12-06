@@ -1,10 +1,12 @@
 import type { Store } from '../data/types'
 import { checkStore } from '../data/checklist'
+import { useProductTemplate } from '../data/productTemplate'
 import { Pill } from './ui'
 
 // Bảng checklist đầu trang store: thấy ngay thiếu gì, đang làm gì, kênh nào đang có.
 export function ChecklistPanel({ store }: { store: Store }) {
-  const c = checkStore(store)
+  const { rows } = useProductTemplate()
+  const c = checkStore(store, rows)
   return (
     <div className="check">
       <div>

@@ -13,3 +13,10 @@ test('flowLabelMap', () => {
   assert.deepEqual(flowLabelMap([{ flow: 'A', label: 'x', legacy: false, position: 1 }]), { A: 'x' })
 })
 test('criteria.ts hardcode đã bị xóa', () => { assert.equal(existsSync(new URL('../src/data/criteria.ts', import.meta.url)), false) })
+
+import { pickDoc, type DocPage } from '../src/data/docPagesLogic.ts'
+const dp = (slug: string, position: number): DocPage => ({ slug, grp: 'g', title: slug, short: slug, folder: slug, description: null, open_items: [], position })
+test('pickDoc chọn đúng slug, không có thì lấy trang đầu', () => {
+  const ps = [dp('a', 1), dp('b', 2)]
+  assert.equal(pickDoc(ps, 'b')?.slug, 'b'); assert.equal(pickDoc(ps, 'zzz')?.slug, 'a'); assert.equal(pickDoc([], 'a'), undefined)
+})

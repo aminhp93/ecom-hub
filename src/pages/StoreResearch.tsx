@@ -488,7 +488,7 @@ export function ProductPage({ pid }: { pid: string }) {
   if (g.state === 'loading') return <p className="note">Đang tải…</p>
   const st = hub.stores.find((h) => h.products?.some((q) => q.id === pid))
   const p = st?.products?.find((q) => q.id === pid)
-  const back = () => { if (window.history.length > 1) window.history.back(); else window.location.hash = '#/market-research' }
+  const back = () => { if (window.history.length > 1) window.history.back(); else window.location.hash = '#/' }
   if (!p || !st) return <div className="card"><p>Không tìm thấy sản phẩm “{pid}”.</p><button className="btn" onClick={back}>Quay lại</button></div>
   return (
     <div className="card">

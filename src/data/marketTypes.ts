@@ -5,7 +5,7 @@ export interface MarketProduct {
   name: string // Tên
   desc: string // Mô tả đầy đủ trong ô Tên (nếu có), rỗng nếu không
   nameUrl: string // Link gắn trên ô Tên (nếu có)
-  image: string // Ảnh: đường dẫn trong public/ (vd market/01.jpg)
+  image: string // Ảnh: URL từ Supabase/Drive (không để file trong public/)
   facebook: string // cột Facebook (D)
   website: string // cột Website (E)
   review: string // Đánh giá sơ bộ

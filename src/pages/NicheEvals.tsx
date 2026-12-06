@@ -97,9 +97,9 @@ function AutoIframe({ src, title }: { src: string; title: string }) {
 }
 
 /** 5 tab (Amin 06/12/2026): tổng hợp 4 store + từng store. Mỗi tab có nhiều VERSION đánh giá (v1, v2…); chọn version để xem, mặc định là mới nhất. */
-function VersionedEvals({ urls, children }: { urls: Record<string, string>; children?: React.ReactNode }) {
+function VersionedEvals({ urls, keys, children }: { urls: Record<string, string>; keys: string[]; children?: React.ReactNode }) {
   const q = useSb<EvalVersion>('eval_versions?select=*&order=tab_order.asc,v.desc')
-  const tabs = groupTabs(q.data)
+  const tabs = groupTabs(q.data).filter((t) => keys.includes(t.key))
   const [tabKey, setTabKey] = useState('')
   const [pick, setPick] = useState<Record<string, number>>({})
   const [asMd, setAsMd] = useState(false)
@@ -110,9 +110,9 @@ function VersionedEvals({ urls, children }: { urls: Record<string, string>; chil
   const cur: EvalVersion | undefined = tab.versions.find((x) => x.v === pick[tab.key]) ?? latest
   return (
     <section className="ne-card">
-      <div className="tabs" role="tablist" aria-label="Đánh giá theo tab">
+      {tabs.length > 1 && <div className="tabs" role="tablist" aria-label="Đánh giá theo tab">
         {tabs.map((t) => <button key={t.key} className="tab" role="tab" aria-selected={tab.key === t.key} onClick={() => setTabKey(t.key)}>{t.name} <span className="note">v{latestVersion(t)?.v ?? '—'}</span></button>)}
-      </div>
+      </div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '12px 0' }} role="group" aria-label="Chọn version">
         <b>Version:</b>
         {versionsNewestFirst(tab).map((x) => (
@@ -140,6 +140,12 @@ function VersionedEvals({ urls, children }: { urls: Record<string, string>; chil
   )
 }
 
+/** Tab 0 "Đánh giá chung" trong trang chi tiết từng store (Amin 06/12/2026): đúng phần đánh giá của store đó (các version v1, v2…). */
+export function StoreEval({ storeId }: { storeId: string }) {
+  const urls = useDriveUrls()
+  return <div className="stack"><VersionedEvals urls={urls} keys={[storeId]} /></div>
+}
+
 export function NicheEvals() {
   const q = useSb<Ev>('niche_evaluations?select=*&order=niche.asc,round.asc')
   const urls = useDriveUrls()
@@ -149,7 +155,7 @@ export function NicheEvals() {
   const niches = [...new Set(q.data.map((e) => e.niche))].filter((n) => n !== 'chung')
   return (
     <div className="stack">
-      <VersionedEvals urls={urls}>
+      <VersionedEvals urls={urls} keys={['general']}>
       <details className="ne-hist"><summary><b>Lịch sử đánh giá từng ngành theo lần (lần 1, 2, 3…)</b></summary>
       <p className="note">Mỗi ngành được đánh giá nhiều lần (lần 1, 2, 3…), lưu theo ngày để so lần sau với lần trước. Cột Δ là chênh với lần trước của cùng ngành. % win là ước tính của người đánh giá, không phải dự báo doanh thu.</p>
       {niches.map((n) => {

@@ -89,12 +89,12 @@ function Detail({ v, used, onClose }: { v: VideoRef; used: Used[]; onClose: () =
   )
 }
 
-export function VideoReference({ stores = [] }: { stores?: Store[] }) {
+export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; fixedStore?: string }) {
   const [rows, setRows] = useState<VideoRef[] | null>(null)
   const [uses, setUses] = useState<RefUse[] | null>(null)
   const [usesErr, setUsesErr] = useState('')
   const [err, setErr] = useState('')
-  const [store, setStore] = useState('all')
+  const [store, setStore] = useState(fixedStore ?? 'all')
   const [source, setSource] = useState<'all' | RefSource>('all')
   const [status, setStatus] = useState('all')
   const [product, setProduct] = useState('all')
@@ -106,9 +106,10 @@ export function VideoReference({ stores = [] }: { stores?: Store[] }) {
 
   useEffect(() => {
     let live = true
-    fetchVideoRefs().then((r) => { if (live) setRows(r) }).catch((e: unknown) => { if (live) setErr(String(e)) })
+    fetchVideoRefs().then((r) => { if (live) setRows(fixedStore ? r.filter((x) => x.store_id === fixedStore) : r) }).catch((e: unknown) => { if (live) setErr(String(e)) })
     fetchRefUses().then((u) => { if (live) setUses(u) }).catch((e: unknown) => { if (live) { setUses([]); setUsesErr(String(e)) } })
     return () => { live = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => { setPage(1) }, [store, source, status, product, q, sort, usageFilter])
@@ -171,7 +172,7 @@ export function VideoReference({ stores = [] }: { stores?: Store[] }) {
     <div>
       <h1 style={{ margin: '0 0 4px' }}>Video reference</h1>
       <p className="note" style={{ margin: '0 0 12px' }}>
-        Một bảng gộp mọi video ref của mọi store từ 4 nguồn: FastMoss (video liên quan của sản phẩm trong Market Research), ad đối thủ, Facebook Reel đối thủ, link public Amin thêm (TikTok/YouTube/Instagram).
+        {fixedStore ? `Video ref của ${STORE_LABEL[fixedStore] ?? fixedStore}, lọc từ bảng chung. Nguồn: ` : 'Một bảng gộp mọi video ref của mọi store từ 4 nguồn: '} FastMoss (video liên quan của sản phẩm trong Market Research), ad đối thủ, Facebook Reel đối thủ, link public Amin thêm (TikTok/YouTube/Instagram).
         Dữ liệu đọc live từ bảng Supabase <code>video_refs</code> (KAN-157). Ref phải có file trong Drive trước khi dùng gen (Cổng 0).
       </p>
       {err ? <div className="card"><p><b>Không đọc được bảng video_refs.</b> {err}</p></div>
@@ -184,11 +185,11 @@ export function VideoReference({ stores = [] }: { stores?: Store[] }) {
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12, alignItems: 'center' }}>
             <input className="search" type="search" placeholder="Tìm mã VR, sản phẩm, creator, caption, link…" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 240 }} />
-            <select style={{ width: 'auto' }} value={store} onChange={(e) => { setStore(e.target.value); setProduct('all') }} aria-label="Lọc store">
+            {!fixedStore && <select style={{ width: 'auto' }} value={store} onChange={(e) => { setStore(e.target.value); setProduct('all') }} aria-label="Lọc store">
               <option value="all">Tất cả store</option>
               {Object.entries(STORE_LABEL).map(([k, l]) => <option key={k} value={k}>{l} ({cnt((r) => r.store_id === k)})</option>)}
               <option value="none">Chưa gắn store ({cnt((r) => !r.store_id)})</option>
-            </select>
+            </select>}
             <select style={{ width: 'auto' }} value={product} onChange={(e) => setProduct(e.target.value)} aria-label="Lọc sản phẩm">
               <option value="all">Tất cả sản phẩm</option>
               {products.map((p) => <option key={p} value={p}>{p}</option>)}

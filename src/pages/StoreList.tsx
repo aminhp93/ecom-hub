@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Store } from '../data/types'
 import { StoreForm } from '../components/StoreForm'
 import { checkStore } from '../data/checklist'
+import { useProductTemplate } from '../data/productTemplate'
 import { Modal } from '../components/Modal'
 
 interface Props {
@@ -19,6 +20,7 @@ const videoCount = (s: Store) => s.creative.filter((v) => v.media).length
 
 export function StoreList({ stores, onOpen, onCreate, onSave, onRemove, onReset }: Props) {
   const [dialog, setDialog] = useState<Dialog>(null)
+  const { rows: tplRows } = useProductTemplate()
 
   const rows = stores
 
@@ -49,7 +51,7 @@ export function StoreList({ stores, onOpen, onCreate, onSave, onRemove, onReset 
                       <span>{s.product}</span>
                     </div>
                   </td>
-                  <td data-label="Còn thiếu" className="miss">{checkStore(s).product.missing.join(', ') || 'Đủ'}</td>
+                  <td data-label="Còn thiếu" className="miss">{checkStore(s, tplRows).product.missing.join(', ') || 'Đủ'}</td>
                   <td data-label="Creative">{videoCount(s)} video · {s.creative.length} mục</td>
                   <td className="mono" data-label="Cập nhật">{s.updated}</td>
                   <td onClick={(e) => e.stopPropagation()}>

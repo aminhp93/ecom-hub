@@ -1,22 +1,8 @@
 import type { ChannelKey, Store } from './types'
 import { CHANNELS } from './types'
+import { rowsToTemplate, type TplRow } from './productTemplateLogic.ts'
 
-// Các mục BẮT BUỘC phải có của Product info (số thứ tự trong template 20 dòng).
-// Thiếu mục nào thì store chưa đủ điều kiện sang bước tiếp theo.
-export const REQUIRED_PRODUCT: Array<[number, string]> = [
-  [1, 'Tên sản phẩm'],
-  [3, 'Thông tin / mô tả'],
-  [4, 'Khách hàng mục tiêu'],
-  [6, 'Ảnh sản phẩm'],
-  [8, 'Nhà cung cấp'],
-  [10, 'Giá mua'],
-  [12, 'Giá bán'],
-  [16, 'Hướng dẫn sử dụng'],
-  [19, 'Claim được / không được'],
-]
-
-// Khi store đã có danh sách products (mỗi SP có ảnh, giá mua, giá bán), 3 mục này tính theo từng SP, không đọc từ productInfo (P18, KAN-125).
-const COVERED_BY_PRODUCTS = new Set([6, 10, 12])
+// Mục bắt buộc và mục tính theo từng SP lấy từ Supabase product_info_template (cột required, covered_by_products).
 function productsCover(s: Store, n: number): boolean {
   const ps = s.products ?? []
   if (!ps.length) return false
@@ -33,7 +19,8 @@ export interface Check {
   missingCount: number
 }
 
-export function checkStore(s: Store): Check {
+export function checkStore(s: Store, tpl: TplRow[]): Check {
+  const { required: REQUIRED_PRODUCT, covered: COVERED_BY_PRODUCTS } = rowsToTemplate(tpl)
   const missing = REQUIRED_PRODUCT.filter(([n]) => !(COVERED_BY_PRODUCTS.has(n) && productsCover(s, n)) && !s.productInfo.find((r) => r.n === n)?.value).map(([, l]) => l)
   // Qua cổng = cổng A và B đều "Đạt", cổng C "Đạt" hoặc "Không áp dụng". Chưa có gates thì dùng status cũ.
   const ok = (x?: string) => x === 'Đạt'

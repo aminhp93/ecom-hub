@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Market, Store, StoreStatus } from '../data/types'
 import { newStore } from '../data/template'
+import { useProductTemplate } from '../data/productTemplate'
 import { Modal } from './Modal'
 import { Field } from './ui'
 
@@ -17,14 +18,19 @@ export function StoreForm({ store, onSubmit, onClose }: Props) {
   const [market, setMarket] = useState<Market>(store?.market ?? 'US')
   const [status, setStatus] = useState<StoreStatus>(store?.status ?? 'Đang làm')
   const [error, setError] = useState('')
+  const tpl = useProductTemplate()
 
   const submit = () => {
     if (!name.trim()) {
       setError('Nhập tên store.')
       return
     }
+    if (!store && !tpl.ready) {
+      setError('Mẫu Product info chưa tải xong từ Supabase, thử lại sau vài giây.')
+      return
+    }
     const base = { name: name.trim(), product: product.trim(), jira: jira.trim(), market, status }
-    onSubmit(store ? { ...store, ...base } : newStore(base))
+    onSubmit(store ? { ...store, ...base } : newStore(base, tpl.rows))
   }
 
   return (

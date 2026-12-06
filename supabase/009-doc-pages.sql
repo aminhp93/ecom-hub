@@ -1,0 +1,2 @@
+-- 009: ĐÃ APPLY 06/12/2026 (Amin: "làm tiếp cho đến khi finish"). 4 tài liệu chuẩn của trang Tài liệu chuyển từ hardcode (Docs.tsx SECTIONS) sang Supabase.
+-- Bảng doc_pages(slug pk, grp, title, short, folder, description, open_items jsonb, position) + RLS web_read/web_insert/web_update. Dữ liệu: xem bảng trên Supabase.

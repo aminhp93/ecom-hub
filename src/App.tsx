@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import { hub } from './data/hubStores'
 import { useStores } from './useStores'
-import { StoreList } from './pages/StoreList'
 import { StoreDetail } from './pages/StoreDetail'
-import { MarketResearch } from './pages/MarketResearch'
 import { NicheEvals } from './pages/NicheEvals'
 import { ProductPage } from './pages/StoreResearch'
 import { TikTok } from './pages/TikTok'
-import { VideoReference } from './pages/VideoReference'
-import { Docs, DOC_PAGES, docSlug } from './pages/Docs'
+import { Docs, docSlug } from './pages/Docs'
+import { useDocPages } from './data/docPages'
 import { Today } from './pages/Today'
 import { Tasks } from './pages/Tasks'
 import { WorklogPanel, useWorklogRoute, useWorklogSection } from './components/WorklogPanel'
@@ -16,14 +14,16 @@ import { effectiveHash } from './worklogNav'
 
 const SIDE_WD = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
 
-// Route mới #/market-research (và #/market-research/quy-trinh). #/products là link cũ: vẫn mở được, tự chuyển sang route mới (giữ phần sau, vd. #/products/x).
-const MR = '#/market-research'
-const isProducts = (): boolean => effectiveHash() === MR || effectiveHash().startsWith(`${MR}/`) || effectiveHash() === '#/products' || effectiveHash().startsWith('#/products/')
-const legacyProducts = (): void => {
+// Market Research và Video reference đã chuyển vào từng store (Amin 06/12/2026): #/store/<id>/market-research và #/store/<id>/video-reference.
+// Link cũ (#/market-research[/<store>], #/products, #/video-reference, #/saved-videos) tự chuyển sang store tương ứng.
+const SLUGS = ['whiskerwall', 'aquanest', 'heartbond', 'gracecanvas']
+const legacyRoutes = (): void => {
   const h = window.location.hash
-  if (h === '#/products' || h.startsWith('#/products/')) window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${MR}${h.slice('#/products'.length)}`)
+  const m = h.match(/^#\/(?:market-research|products)(?:\/([a-z]+))?/)
+  if (m) { const sid = SLUGS.includes(m[1]) ? m[1] : SLUGS[0]; window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/store/${sid}/market-research`); return }
+  if (h === '#/video-reference' || h === '#/saved-videos') window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#/store/${SLUGS[0]}/video-reference`)
 }
-legacyProducts()
+legacyRoutes()
 
 const productId = (): string | null => { const m = effectiveHash().match(/^#\/product\/(.+)$/); return m ? decodeURIComponent(m[1]) : null }
 
@@ -35,8 +35,6 @@ const isTasks = (): boolean => effectiveHash() === '#/tasks' || effectiveHash().
 const EV = '#/danh-gia-chung'
 const isEval = (): boolean => effectiveHash() === EV || effectiveHash().startsWith(`${EV}/`)
 const isTiktok = (): boolean => effectiveHash() === '#/tiktok'
-
-const isSavedVideos = (): boolean => effectiveHash() === '#/video-reference' || effectiveHash() === '#/saved-videos'
 
 const isDocs = (): boolean => effectiveHash() === '#/docs' || effectiveHash().startsWith('#/docs/')
 
@@ -58,16 +56,13 @@ const NAV: (NavItem | { group: string; items: NavItem[] })[] = [
   { href: '#/tasks', label: 'Task', icon: ICON.tasks },
   { group: 'Dropship', items: [
     { href: EV, label: 'Đánh giá chung', icon: ICON.eval },
-    { href: '#/', label: 'Store', icon: ICON.store },
-    { href: MR, label: 'Market Research', icon: ICON.mr },
-    { href: '#/video-reference', label: 'Video reference', icon: ICON.savedVideos },
   ] },
   { href: '#/tiktok', label: 'TikTok Shop US', icon: ICON.tiktok },
   { href: '#/docs', label: 'Tài liệu', icon: ICON.docs },
 ]
 
 const parse = (): string | null => {
-  const m = effectiveHash().match(/^#\/store\/(.+)$/)
+  const m = effectiveHash().match(/^#\/store\/([^/]+)/)
   return m ? decodeURIComponent(m[1]) : null
 }
 
@@ -81,17 +76,16 @@ function NavLink({ n, current, kid }: { n: NavItem; current: string; kid?: boole
 }
 
 export default function App() {
-  const { stores, loaded, create, save, remove, reset } = useStores()
+  const { stores, loaded, save, remove } = useStores()
   hub.stores = stores
   const [id, setId] = useState<string | null>(parse)
-  const [products, setProducts] = useState(isProducts)
   const [today, setToday] = useState(isToday)
   const [tasksPage, setTasksPage] = useState(isTasks)
   const [tiktok, setTiktok] = useState(isTiktok)
   const [evalPage, setEvalPage] = useState(isEval)
-  const [savedVideos, setSavedVideos] = useState(isSavedVideos)
   const [docs, setDocs] = useState(isDocs)
   const [, setTick] = useState(0)
+  const { pages: docPages } = useDocPages()
   const prodId = productId()
   const wlTask = useWorklogRoute()
   const wlSec = useWorklogSection()
@@ -100,15 +94,17 @@ export default function App() {
   })
 
   useEffect(() => {
-    const on = () => { legacyProducts(); setId(parse()); setProducts(isProducts()); setToday(isToday()); setTasksPage(isTasks()); setTiktok(isTiktok()); setEvalPage(isEval()); setSavedVideos(isSavedVideos()); setDocs(isDocs()); setTick((t) => t + 1) }
+    const on = () => { legacyRoutes(); setId(parse()); setToday(isToday()); setTasksPage(isTasks()); setTiktok(isTiktok()); setEvalPage(isEval()); setDocs(isDocs()); setTick((t) => t + 1) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
 
-  const open = (sid: string) => { window.location.hash = `#/store/${encodeURIComponent(sid)}` }
   const back = () => { window.location.hash = '' }
-  const store = id ? stores.find((s) => s.id === id) : undefined
-  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : savedVideos ? '#/video-reference' : evalPage ? EV : tiktok ? '#/tiktok' : today ? '#/today' : products ? MR : '#/'
+  const otherPage = !!(prodId || docs || tasksPage || evalPage || tiktok || today)
+  // Không còn trang danh sách store: mở app (hash rỗng) thì vào store đầu tiên.
+  const sid = id ?? (!otherPage ? stores[0]?.id ?? null : null)
+  const store = sid ? stores.find((s) => s.id === sid) : undefined
+  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : evalPage ? EV : tiktok ? '#/tiktok' : today ? '#/today' : sid ? `#/store/${sid}` : '#/'
   const toggle = () => {
     setCollapsed((c) => {
       try { localStorage.setItem('sh-side-collapsed', c ? '0' : '1') } catch { /* không lưu được thì bỏ qua */ }
@@ -132,17 +128,18 @@ export default function App() {
           <div key={n.group} className="side-grp side-dropship">
             <p className="side-dg">{n.group}</p>
             {n.items.map((c) => <NavLink key={c.href} n={c} current={current} kid />)}
+            {stores.map((st) => <NavLink key={st.id} n={{ href: `#/store/${encodeURIComponent(st.id)}`, label: st.name, icon: ICON.store }} current={current} kid />)}
           </div>
         ) : (
           <div key={n.href} className="side-grp">
             <NavLink n={n} current={current} />
             {n.href === '#/docs' && docs && (
               <div className="side-sub">
-                {DOC_PAGES.map((p, i) => (
+                {docPages.map((p, i) => (
                   <div key={p.slug} className="side-dgw">
-                    {(i === 0 || DOC_PAGES[i - 1].group !== p.group) && <p className="side-dg">{p.group}</p>}
-                    <a className="side-item side-subitem" href={`#/docs/${p.slug}`} title={p.label} aria-current={p.slug === docSlug() ? 'location' : undefined}>
-                      <span className="side-label">{p.label}</span>
+                    {(i === 0 || docPages[i - 1].grp !== p.grp) && <p className="side-dg">{p.grp}</p>}
+                    <a className="side-item side-subitem" href={`#/docs/${p.slug}`} title={p.short} aria-current={p.slug === (docSlug() || docPages[0]?.slug) ? 'location' : undefined}>
+                      <span className="side-label">{p.short}</span>
                     </a>
                   </div>
                 ))}
@@ -159,27 +156,21 @@ export default function App() {
         <Docs />
       ) : tasksPage ? (
         <Tasks />
-      ) : savedVideos ? (
-        <VideoReference stores={stores} />
       ) : evalPage ? (
-        <div className="stack"><div className="db-top"><div><h1>Đánh giá chung</h1><p className="note">Tổng kết cơ hội và rủi ro của 4 store và các ngách, lưu theo lần.</p></div></div><NicheEvals /></div>
+        <div className="stack"><div className="db-top"><div><h1>Đánh giá chung</h1><p className="note">Tổng hợp cơ hội và rủi ro của 4 store. Đánh giá riêng từng store nằm ở tab 0 trong trang store.</p></div></div><NicheEvals /></div>
       ) : tiktok ? (
         <TikTok />
       ) : today ? (
         <Today />
-      ) : products ? (
-        <MarketResearch />
       ) : !loaded ? (
         <p className="note">Đang tải…</p>
-      ) : id && store ? (
-        <StoreDetail key={store.id} store={store} onBack={back} onSave={save} onRemove={remove} />
-      ) : id ? (
+      ) : store ? (
+        <StoreDetail key={store.id} store={store} stores={stores} onSave={save} onRemove={remove} />
+      ) : (
         <div className="card">
           <p>Không tìm thấy store “{id}”. Có thể store đã bị xóa.</p>
-          <div><button className="btn" onClick={back}>Về danh sách</button></div>
+          <div><button className="btn" onClick={back}>Về store đầu tiên</button></div>
         </div>
-      ) : (
-        <StoreList stores={stores} onOpen={open} onCreate={create} onSave={save} onRemove={remove} onReset={reset} />
       )}
     </div>
     </div>
