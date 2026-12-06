@@ -79,6 +79,19 @@ function Thumb({ list }: { list: string[] }) {
     </span>
   )
 }
+/** Ô Reference: preview xem ngay ở trên (cùng pattern Thumb của cột Video), dưới là nhãn ref + link mở Drive. Ưu tiên ref_path_rel ('/media/…'); không có thì fallback iframe Drive preview suy từ ref_drive_url. */
+function RefCell({ v }: { v: Video }) {
+  const path = v.ref_path_rel
+  const driveId = !path ? v.ref_drive_url?.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1] : undefined
+  if (!path && !driveId && !v.ref_drive_url) return <span className="note">No reference</span>
+  return (
+    <>
+      {path ? <Thumb list={[path]} /> : driveId ? <Thumb list={[`https://drive.google.com/file/d/${driveId}/preview`]} /> : null}
+      {v.ref_label ? <div className="note">{v.ref_label}</div> : null}
+      {v.ref_drive_url ? <div><a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a></div> : null}
+    </>
+  )
+}
 function SocialCell({ store, v }: { store: Store; v: Video }) {
   const m = socialOf(store, v)
   return (
@@ -188,7 +201,7 @@ export function CreativeBoard({ store, onChange }: Props) {
                   <table className="vlist vl-fit">
                     <colgroup><col style={{ width: '13%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '13%' }} /><col style={{ width: '21%' }} /><col style={{ width: '17%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /></colgroup>
                     <thead><tr>
-                      <th>ID</th><th>Video</th><th>Loại</th><th>Reference</th><th>Variant / thay đổi</th><th>Social</th><th>Cập nhật</th><th>Duyệt</th>
+                      <th>ID</th><th>Video</th><th>Type</th><th>Reference</th><th>Variant</th><th>Social</th><th>Updated</th><th>Approve</th>
                     </tr></thead>
                     <tbody>
                       {shown.map((v) => {
@@ -485,12 +498,12 @@ function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Vide
     <tr className="vl-cz" id={`row-${v.id}`}>
       <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
       <td className="vl-media">{nMedia ? <Thumb list={mediaList(v.media!)} /> : <span className="note">Chưa có</span>}</td>
-      <td className="vl-type">{v.video_type === 'sales' ? <Pill tone="ok">Bán hàng</Pill> : v.video_type === 'social' ? <Pill>Social</Pill> : <span className="note">—</span>}</td>
-      <td className="vl-ref">{v.ref_drive_url ? <><a href={v.ref_drive_url} target="_blank" rel="noreferrer">Xem ref</a>{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</> : <span className="note">No reference</span>}</td>
-      <td className="vl-var"><div className="cz-clamp">{v.variant_change || 'No change (control)'}</div></td>
+      <td className="vl-type">{v.video_type === 'sales' ? <Pill tone="ok">Sales</Pill> : v.video_type === 'social' ? <Pill>Social</Pill> : <span className="note">—</span>}</td>
+      <td className="vl-ref"><RefCell v={v} /></td>
+      <td className="vl-var"><div className="cz-clamp">{v.variant_change || 'No change'}</div></td>
       <td className="vl-soc"><SocialCell store={store} v={v} /></td>
       <td className="vl-upd" style={{ whiteSpace: 'nowrap' }}>{v.last_updated ?? <span className="note">—</span>}</td>
-      <td className="vl-appr">{draft ? <button type="button" className="btn" onClick={onApprove}>Duyệt</button> : <Pill tone="ok">Chính thức</Pill>}</td>
+      <td className="vl-appr">{draft ? <button type="button" className="btn" onClick={onApprove}>Approve</button> : <Pill tone="ok">Approved</Pill>}</td>
     </tr>
   )
 }
@@ -501,7 +514,7 @@ function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video;
         <div className="vl-dgrid">
           <section><h4>Video</h4><div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div></section>
           <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
-          <section><h4>Loại / Reference / Variant</h4><div><b>Loại:</b> {v.video_type === 'sales' ? 'Bán hàng' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Reference:</b> {v.ref_drive_url ? <a href={v.ref_drive_url} target="_blank" rel="noreferrer">Xem ref</a> : 'No reference'}{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</div><div><b>Variant / thay đổi:</b> {v.variant_change || 'No change (control)'}</div><div><b>Trạng thái duyệt:</b> {(v.draft ?? !v.media) ? 'Draft' : 'Chính thức'}{v.approved_by ? <div className="note">Duyệt bởi {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</div></section>
+          <section><h4>Type / Reference / Variant</h4><div><b>Type:</b> {v.video_type === 'sales' ? 'Sales' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Reference:</b> {v.ref_drive_url ? <a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a> : 'No reference'}{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</div><div><b>Variant:</b> {v.variant_change || 'No change'}</div><div><b>Approval status:</b> {(v.draft ?? !v.media) ? 'Draft' : 'Approved'}{v.approved_by ? <div className="note">Approved by {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</div></section>
           {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
           <section><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
           <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>

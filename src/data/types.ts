@@ -107,7 +107,9 @@ export interface Video {
   // Link Drive của video reference để xem preview / so sánh trực tiếp; ref_label là nhãn phụ của ref. Không có thì UI hiện "No reference".
   ref_drive_url?: string
   ref_label?: string
-  // Variant: thay đổi so với bản control (vd đổi bối cảnh, đổi hook); trống thì UI hiện "No change (control)".
+  // Đường dẫn tương đối (path_rel) của file video reference trong thư mục working — cột Reference ở bảng Creative nối '/media/' để preview ngay giống cột Video.
+  ref_path_rel?: string
+  // Variant: thay đổi so với bản control (vd đổi bối cảnh, đổi hook); trống thì UI hiện "No change".
   variant_change?: string
   // Duyệt chính thức (Amin 06/12/2026): ai duyệt + ngày duyệt (YYYY-MM-DD); khi duyệt thì draft=false.
   approved_by?: string
