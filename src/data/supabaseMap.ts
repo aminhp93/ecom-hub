@@ -139,6 +139,7 @@ export function buildStores(rows: SupabaseRows): Store[] {
       return clean({
         id: sid, name: s.name, product: s.product ?? '', jira: s.jira_key ?? '', market: s.market, status: s.status, email: s.email ?? '', domain: s.domain ?? '',
         updated: s.extra?.updated ?? String(s.updated_at).slice(0, 10), seedRev: nn(s.seed_rev), note: s.note ?? '',
+        positioning: nn(s.extra?.positioning), creative_theme: nn(s.extra?.creative_theme),
         avatar: nn(avatar), productImages: refs.length ? refs : undefined,
         productInfo: (info[s.id] ?? []).slice().sort((a, b) => a.n - b.n).map((r) => ({ n: r.n, group: r.group_name, name: r.name, value: r.value, evidence: r.evidence ?? '', source: r.source ?? '', date: r.date ?? '' })),
         products: (prods[s.id] ?? []).map(mkProduct),
