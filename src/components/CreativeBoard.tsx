@@ -96,7 +96,7 @@ function SocialCell({ store, v }: { store: Store; v: Video }) {
 
 interface Props {
   store: Store
-  onChange: (s: Store) => void
+  onChange: (s: Store) => void | Promise<void>
 }
 
 export function CreativeBoard({ store, onChange }: Props) {
@@ -117,11 +117,18 @@ export function CreativeBoard({ store, onChange }: Props) {
 
   const upsert = (v: Video) => {
     const exists = store.creative.some((x) => x.id === v.id)
-    onChange({ ...store, creative: exists ? store.creative.map((x) => (x.id === v.id ? v : x)) : [...store.creative, v] })
+    return onChange({ ...store, creative: exists ? store.creative.map((x) => (x.id === v.id ? v : x)) : [...store.creative, v] })
     setEditing(null)
   }
   // Duyệt chính thức (Amin 06/12/2026): Draft → Chính thức; ghi người duyệt + ngày duyệt, đi qua đúng đường upsert/onChange.
-  const approve = (v: Video) => upsert({ ...v, draft: false, approved_by: 'Amin', approved_at: new Date().toISOString().slice(0, 10) })
+  // Việc ghi bền draft=false + approved_* về bảng creatives do supabaseRepo.update() lo (persistCreativeApproval);
+  // nếu ghi lỗi (mạng/RLS) thì báo rõ cho người dùng — creative vẫn giữ trạng thái Draft, không coi như đã duyệt.
+  const approve = (v: Video) => {
+    void Promise.resolve(upsert({ ...v, draft: false, approved_by: 'Amin', approved_at: new Date().toISOString().slice(0, 10) })).catch((e) => {
+      console.error('Duyệt creative:', e)
+      alert(`Chưa ghi được việc duyệt "${v.id}" lên Supabase — creative vẫn ở trạng thái Draft, chưa phải bản chính thức.\n${e instanceof Error ? e.message : String(e)}`)
+    })
+  }
   const [filter, setFilterRaw] = useState<'all' | 'draft' | 'video'>('all')
   const [page, setPage] = useState(1)
   const PAGE = 10
