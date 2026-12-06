@@ -625,7 +625,7 @@ function worklogPlugin(): Plugin {
     if (!r.ok) throw new Error(`log_work ${r.status}: ${(await r.text()).slice(0, 300)}`)
   }
   const vn = (s: unknown) => (typeof s === 'string' && s ? new Date(new Date(s).getTime() + 7 * 3600000).toISOString().slice(0, 19) + '+07:00' : null)
-  const norm = (r: Record<string, any>) => ({ ...r, started_at: vn(r.started_at), updated_at: vn(r.updated_at), ended_at: vn(r.ended_at), evidence: r.evidence ?? [] })
+  const norm = (r: Record<string, any>): Record<string, any> => ({ ...r, started_at: vn(r.started_at), updated_at: vn(r.updated_at), ended_at: vn(r.ended_at), evidence: r.evidence ?? [] })
   const latestOf = async (key: string) => (await sbGet(`v_worklog_latest?task_key=eq.${key}&order=id.asc`)).map(norm)
   const todayVN = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)
   const send = (res: import('node:http').ServerResponse, code: number, body: unknown) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) }

@@ -27,8 +27,8 @@ export interface TkNext { who: 'Amin' | 'Claude' | 'Huy'; t: string }
 export interface TikTokData {
   snapshotAt: string
   title: string
-  mentorProgress: Record<string, unknown>
-  task: Record<string, unknown>
+  mentorProgress: { done: number; total: number; note?: string; [k: string]: unknown }
+  task: { key: string; status: string; url: string; [k: string]: unknown }
   taskFiles: TkFileGroup[]
   goals: TkGoal[]
   next: TkNext[]

@@ -20,7 +20,7 @@ export interface ShopifyPreview {
   folder: string
 }
 
-const JIRA = 'https://phamsworkspace-42448765.atlassian.net/browse/'
-const COMMON_MISSING = ['Checkout và thanh toán thật', 'Email đơn hàng', 'Pixel Meta/TikTok', 'Domain', 'Đơn test end-to-end', 'Store Shopify thật (chưa tạo)']
-const STYLE = 'Style Noctanest: nền tối #070B14, chữ kem, nhấn hổ phách, serif + Inter, nút viên thuốc'
+export const JIRA = 'https://phamsworkspace-42448765.atlassian.net/browse/'
+export const COMMON_MISSING = ['Checkout và thanh toán thật', 'Email đơn hàng', 'Pixel Meta/TikTok', 'Domain', 'Đơn test end-to-end', 'Store Shopify thật (chưa tạo)']
+export const STYLE = 'Style Noctanest: nền tối #070B14, chữ kem, nhấn hổ phách, serif + Inter, nút viên thuốc'
 

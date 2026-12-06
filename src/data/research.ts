@@ -12,7 +12,7 @@ export interface Research {
   competitors: string[]
 }
 
-const COMMON: Crit[] = [
+export const COMMON: Crit[] = [
   { c: 'Không watermark hiển thị (✦ của Flow, chữ "Veo")', map: 'G5' },
   { c: 'Không footage, chữ, logo, nhạc của đối thủ', map: 'G3' },
   { c: 'Có dòng ledger cho asset dùng trong video', map: 'G4' },
