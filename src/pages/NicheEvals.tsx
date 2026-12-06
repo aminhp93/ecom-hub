@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSb } from '../data/sb'
+import { groupTabs, latestVersion, nextVersionNo, previewUrl, versionsNewestFirst, type EvalVersion } from '../data/evalVersions'
 
 /** Tab "Đánh giá chung" của Market Research (Amin 04/12/2026): mỗi ngành nhiều LẦN đánh giá (lần 1, 2, 3…), lưu theo ngày, để so lần sau với lần trước.
  *  Dữ liệu: Supabase bảng niche_evaluations; file gốc Muse: 1-dropship/docs/danh-gia-nganh/<ngành>/lan-<n>-<ngày>-<ngành>.md. */
@@ -30,7 +31,6 @@ function useDriveUrls(): Record<string, string> {
 }
 
 
-const GEN_PATH = '1-dropship/docs/danh-gia-nganh/chung/lan-1-2026-12-04-chung.md'
 const inline = (t: string) => t.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x))
 /** Markdown tối giản: #/##/### , gạch đầu dòng, danh sách số, blockquote, đoạn. */
 function Md({ src }: { src: string }) {
@@ -50,16 +50,16 @@ function Md({ src }: { src: string }) {
   flush()
   return <>{out}</>
 }
-function GeneralEval({ urls }: { urls: Record<string, string> }) {
+function MdEval({ path, urls }: { path: string; urls: Record<string, string> }) {
   const [md, setMd] = useState<string | null>(null)
   const [err, setErr] = useState('')
-  useEffect(() => { fetch(`/docs/file?path=${encodeURIComponent(GEN_PATH)}`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))).then(setMd).catch((e) => setErr(String(e))) }, [])
-  const link = urls[GEN_PATH]
+  useEffect(() => { fetch(`/docs/file?path=${encodeURIComponent(path)}`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))).then(setMd).catch((e) => setErr(String(e))) }, [path])
+  const link = urls[path]
   return (
-    <section className="ne-card ne-gen">
-      {err ? <p className="note">Không đọc được tổng kết chung (chỉ có khi chạy dev/preview với thư mục Working trên Drive): {err}</p> : md == null ? <p className="note">Đang đọc tổng kết chung…</p> : <Md src={md} />}
-      <p className="note">Lần 1 · 04/12/2026 · File gốc: {link ? <a href={link} target="_blank" rel="noreferrer">{GEN_PATH}</a> : <code>{GEN_PATH}</code>}</p>
-    </section>
+    <div className="ne-gen">
+      {err ? <p className="note">Không đọc được nội dung (chỉ có khi chạy dev/preview với thư mục Working trên Drive): {err}</p> : md == null ? <p className="note">Đang đọc…</p> : <Md src={md} />}
+      <p className="note">File gốc: {link ? <a href={link} target="_blank" rel="noreferrer">{path}</a> : <code>{path}</code>}</p>
+    </div>
   )
 }
 
@@ -78,33 +78,64 @@ function Detail({ e, urls }: { e: Ev; urls: Record<string, string> }) {
 }
 
 
-const STORE_EVALS: { key: string; name: string; html?: string; meta?: string }[] = [
-  { key: 'aquanest', name: 'AquaNest', html: '/danh-gia/aquanest.html', meta: 'Lần 1 · 05/12/2026 · KAN-165' },
-  { key: 'whiskerwall', name: 'WhiskerWall', html: '/danh-gia/whiskerwall.html', meta: 'Lần 1 · 05/12/2026 · KAN-168' },
-  { key: 'heartbond', name: 'HeartBond', html: '/danh-gia/heartbond.html', meta: 'Lần 1 · 05/12/2026 · KAN-169' },
-  { key: 'gracecanvas', name: 'GraceCanvas', html: '/danh-gia/gracecanvas.html', meta: 'Lần 1 · 05/12/2026 · KAN-166' },
-]
-/** Đánh giá riêng từng store (Amin/Andrew 05/12/2026): mỗi store một trang HTML tĩnh trong public/danh-gia/<store>.html, file markdown gốc lưu trên Drive tại 1-dropship/docs/danh-gia-nganh/<store>/. */
-function StoreEvals() {
-  const [sel, setSel] = useState('aquanest')
-  const cur = STORE_EVALS.find((s) => s.key === sel) ?? STORE_EVALS[0]
+/** Iframe tự cao đúng bằng nội dung (cùng origin) để trang chỉ có MỘT thanh cuộn dọc, không cuộn lồng nhau. */
+function AutoIframe({ src, title }: { src: string; title: string }) {
+  const ref = useRef<HTMLIFrameElement>(null)
+  const [h, setH] = useState(800)
+  useEffect(() => {
+    const f = ref.current
+    if (!f) return
+    let ro: ResizeObserver | undefined
+    const fit = () => { const d = f.contentDocument; if (d) setH(Math.max(d.documentElement.scrollHeight, d.body?.scrollHeight ?? 0)) }
+    const onLoad = () => { fit(); const d = f.contentDocument; if (d?.body) { ro?.disconnect(); ro = new ResizeObserver(fit); ro.observe(d.body) } }
+    f.addEventListener('load', onLoad)
+    if (f.contentDocument?.readyState === 'complete') onLoad()
+    window.addEventListener('resize', fit)
+    return () => { f.removeEventListener('load', onLoad); window.removeEventListener('resize', fit); ro?.disconnect() }
+  }, [src])
+  return <iframe ref={ref} src={src} title={title} scrolling="no" style={{ width: '100%', height: h, display: 'block', border: '1px solid var(--border, #26314a)', borderRadius: 12, background: '#0f1420' }} />
+}
+
+/** 5 tab (Amin 06/12/2026): tổng hợp 4 store + từng store. Mỗi tab có nhiều VERSION đánh giá (v1, v2…); chọn version để xem, mặc định là mới nhất. */
+function VersionedEvals({ urls, children }: { urls: Record<string, string>; children?: React.ReactNode }) {
+  const q = useSb<EvalVersion>('eval_versions?select=*&order=tab_order.asc,v.desc')
+  const tabs = groupTabs(q.data)
+  const [tabKey, setTabKey] = useState('')
+  const [pick, setPick] = useState<Record<string, number>>({})
+  const [asMd, setAsMd] = useState(false)
+  if (q.loading) return <p className="note">Đang đọc danh mục đánh giá…</p>
+  if (q.error || !tabs.length) return <p className="note">Không đọc được danh mục đánh giá (Supabase eval_versions){q.error ? `: ${q.error}` : ''}</p>
+  const tab = tabs.find((t) => t.key === tabKey) ?? tabs[0]
+  const latest = latestVersion(tab)
+  const cur: EvalVersion | undefined = tab.versions.find((x) => x.v === pick[tab.key]) ?? latest
   return (
     <section className="ne-card">
-      <h3>Đánh giá từng store</h3>
-      <p className="note">Mỗi store một bản đánh giá riêng dạng HTML tĩnh (file markdown gốc lưu kèm trên Drive). Chọn store để xem; store chưa có bản đánh giá sẽ bổ sung ở các lần sau.</p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 14px' }}>
-        {STORE_EVALS.map((s) => (
-          <button key={s.key} type="button" className="jr-wlbtn" onClick={() => setSel(s.key)} style={sel === s.key ? { fontWeight: 700, textDecoration: 'underline' } : undefined}>{s.name}{s.html ? '' : ' (chưa có)'}</button>
+      <div className="tabs" role="tablist" aria-label="Đánh giá theo tab">
+        {tabs.map((t) => <button key={t.key} className="tab" role="tab" aria-selected={tab.key === t.key} onClick={() => setTabKey(t.key)}>{t.name} <span className="note">v{latestVersion(t)?.v ?? '—'}</span></button>)}
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '12px 0' }} role="group" aria-label="Chọn version">
+        <b>Version:</b>
+        {versionsNewestFirst(tab).map((x) => (
+          <button key={x.v} type="button" className="jr-wlbtn" aria-pressed={cur?.v === x.v} onClick={() => setPick({ ...pick, [tab.key]: x.v })} style={cur?.v === x.v ? { fontWeight: 700, textDecoration: 'underline' } : undefined}>
+            v{x.v} · {fmtDate(x.evaluated_on)}{x.v === latest?.v ? ' · mới nhất' : ''}
+          </button>
         ))}
       </div>
-      {cur.html ? (
+      {cur ? (
         <>
-          <p className="note">{cur.meta} · <a href={cur.html} target="_blank" rel="noreferrer">Mở toàn màn hình</a></p>
-          <iframe src={cur.html} title={`Đánh giá ${cur.name}`} style={{ width: '100%', height: 1500, border: '1px solid var(--border, #26314a)', borderRadius: 12, background: '#0f1420' }} />
+          <p className="note" style={{ margin: '0 0 10px' }}><b>{tab.name} · version v{cur.v}</b> · đánh giá ngày {fmtDate(cur.evaluated_on)}{cur.task_key ? ` · ${cur.task_key}` : ''}{cur.note ? ` · ${cur.note}` : ''}{cur.v !== latest?.v ? ` · (đây là version cũ, mới nhất là v${latest?.v})` : ''}
+            · <a href={previewUrl(cur.html_path)} target="_blank" rel="noreferrer">Mở HTML toàn màn hình</a></p>
+          <div style={{ display: 'flex', gap: 8, margin: '0 0 10px' }} role="group" aria-label="Chọn dạng hiển thị">
+            <button type="button" className="jr-wlbtn" aria-pressed={!asMd} onClick={() => setAsMd(false)} style={!asMd ? { fontWeight: 700, textDecoration: 'underline' } : undefined}>Visualize (HTML)</button>
+            <button type="button" className="jr-wlbtn" aria-pressed={asMd} onClick={() => setAsMd(true)} style={asMd ? { fontWeight: 700, textDecoration: 'underline' } : undefined}>Markdown (bản gốc)</button>
+          </div>
+          {asMd ? <MdEval key={cur.md_path} path={cur.md_path} urls={urls} />
+            : <AutoIframe key={cur.html_path} src={previewUrl(cur.html_path)} title={`Đánh giá ${tab.name} v${cur.v}`} />}
+          <p className="note">Cả 2 bản đều lưu trên Drive: <code>{cur.md_path}</code> (gốc) · <code>{cur.html_path}</code> (visualize).</p>
         </>
-      ) : (
-        <p className="note">Chưa có đánh giá cho {cur.name}.</p>
-      )}
+      ) : <p className="note">Chưa có đánh giá cho {tab.name}.</p>}
+      <p className="note">Mỗi lần đánh giá lại là một version mới (lần sau của {tab.name} sẽ là <b>v{nextVersionNo(tab)}</b>); version cũ được giữ nguyên để so sánh.</p>
+      {tab.key === 'general' ? children : null}
     </section>
   )
 }
@@ -118,8 +149,7 @@ export function NicheEvals() {
   const niches = [...new Set(q.data.map((e) => e.niche))].filter((n) => n !== 'chung')
   return (
     <div className="stack">
-      <GeneralEval urls={urls} />
-      <StoreEvals />
+      <VersionedEvals urls={urls}>
       <details className="ne-hist"><summary><b>Lịch sử đánh giá từng ngành theo lần (lần 1, 2, 3…)</b></summary>
       <p className="note">Mỗi ngành được đánh giá nhiều lần (lần 1, 2, 3…), lưu theo ngày để so lần sau với lần trước. Cột Δ là chênh với lần trước của cùng ngành. % win là ước tính của người đánh giá, không phải dự báo doanh thu.</p>
       {niches.map((n) => {
@@ -147,6 +177,7 @@ export function NicheEvals() {
         )
       })}
       </details>
+      </VersionedEvals>
     </div>
   )
 }

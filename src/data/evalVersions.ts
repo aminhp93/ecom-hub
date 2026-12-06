@@ -1,0 +1,29 @@
+/** Phiên bản đánh giá của trang "Đánh giá chung" (Amin 06/12/2026): 5 tab = tổng hợp 4 store + từng store.
+ *  Danh mục nằm ở Supabase bảng `eval_versions` (KHÔNG hardcode); file lớn nằm ở Drive.
+ *  LUẬT: mỗi version luôn có đủ 2 file Drive cùng tên: Markdown (bản gốc) + HTML (visualize). Đánh giá lại = thêm dòng version mới (v tăng dần), không ghi đè version cũ.
+ *  Thêm version mới: tạo 2 file Drive `lan-<n>-<ngày>-<tên>.md` + `.html`, rồi insert 1 dòng vào eval_versions. */
+export interface EvalVersion {
+  id: number; tab_key: string; tab_label: string; tab_order: number; v: number
+  /** YYYY-MM-DD */
+  evaluated_on: string
+  task_key: string | null; note: string | null
+  /** Đường dẫn tương đối từ Working/ trên Drive. */
+  md_path: string; html_path: string
+}
+export interface EvalTab { key: string; name: string; versions: EvalVersion[] }
+
+/** Gom các dòng eval_versions thành tab theo tab_order. */
+export function groupTabs(rows: EvalVersion[]): EvalTab[] {
+  const m = new Map<string, EvalTab & { order: number }>()
+  for (const r of rows) {
+    const t = m.get(r.tab_key) ?? { key: r.tab_key, name: r.tab_label, order: r.tab_order, versions: [] }
+    t.versions.push(r); m.set(r.tab_key, t)
+  }
+  return [...m.values()].sort((a, b) => a.order - b.order).map(({ order: _o, ...t }) => t)
+}
+/** Version mới nhất = số v lớn nhất (không phụ thuộc thứ tự). */
+export const latestVersion = (t: EvalTab): EvalVersion | undefined => t.versions.reduce<EvalVersion | undefined>((a, b) => (!a || b.v > a.v ? b : a), undefined)
+export const versionsNewestFirst = (t: EvalTab): EvalVersion[] => [...t.versions].sort((a, b) => b.v - a.v)
+export const nextVersionNo = (t: EvalTab): number => (latestVersion(t)?.v ?? 0) + 1
+/** URL xem file Drive qua cầu dev/preview của web. */
+export const previewUrl = (p: string): string => `/preview/${p.split('/').map(encodeURIComponent).join('/')}`

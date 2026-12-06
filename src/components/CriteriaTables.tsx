@@ -1,4 +1,4 @@
-import { ADS_Q, CRIT_RULES, GATES_G, SOCIAL_S, type CritRow } from '../data/criteria'
+import { useCriteria, type CritRow } from '../data/criteriaDb'
 
 function Table({ title, rows, note }: { title: string; rows: CritRow[]; note?: string }) {
   return (
@@ -13,8 +13,8 @@ function Table({ title, rows, note }: { title: string; rows: CritRow[]; note?: s
               <tr key={r.id}>
                 <td data-label="ID"><b>{r.id}</b></td>
                 <td data-label="Tiêu chí">{r.name}</td>
-                <td data-label="Cách kiểm" className="note">{r.how}</td>
-                <td data-label="Gốc" className="note">{r.src}</td>
+                <td data-label="Cách kiểm" className="note">{r.how ?? ''}</td>
+                <td data-label="Gốc" className="note">{r.src ?? ''}</td>
               </tr>
             ))}
           </tbody>
@@ -26,14 +26,17 @@ function Table({ title, rows, note }: { title: string; rows: CritRow[]; note?: s
 
 // Thang đánh giá video (KAN-115 B2): cổng chặn G1–G7, ADS Q1–Q9, SOCIAL S1–S8, luật kết luận. Dùng ở tab Nghiên cứu và trang Tài liệu.
 export function CriteriaTables() {
+  const { loading, error, sets } = useCriteria()
+  if (loading) return <p className="note">Đang tải tiêu chí từ Supabase…</p>
+  if (error) return <p className="note">Không tải được tiêu chí: {error}</p>
   return (
     <>
-      <Table title="Cổng chặn G1–G7 (Đạt / Sai / Không xác minh được)" rows={GATES_G} />
-      <Table title="ADS Q1–Q9 (0–2 điểm mỗi mục)" rows={ADS_Q} />
-      <Table title="SOCIAL S1–S8 (0–2 điểm mỗi mục)" rows={SOCIAL_S} note='"Gốc" = mã tiêu chí trong output/01; "MỚI" = Claude-A đề xuất, Amin đã duyệt 17/11/2026.' />
+      <Table title="Cổng chặn G1–G7 (Đạt / Sai / Không xác minh được)" rows={sets.gate} />
+      <Table title="ADS Q1–Q9 (0–2 điểm mỗi mục)" rows={sets.ads} />
+      <Table title="SOCIAL S1–S8 (0–2 điểm mỗi mục)" rows={sets.social} note='"Gốc" = mã tiêu chí trong output/01; "MỚI" = Claude-A đề xuất, Amin đã duyệt 17/11/2026.' />
       <div>
         <p className="db-sec">Luật kết luận và ngưỡng</p>
-        <ul className="dc-rules">{CRIT_RULES.map((x) => <li key={x}>{x}</li>)}</ul>
+        <ul className="dc-rules">{sets.rule.map((x) => <li key={x.id}>{x.name}</li>)}</ul>
       </div>
     </>
   )

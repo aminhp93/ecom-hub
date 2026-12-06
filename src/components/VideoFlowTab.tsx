@@ -1,5 +1,6 @@
 import type { Store, Video, VideoFlow } from '../data/types'
-import { FLOW_LABEL, GATES, GATE_TONE, LEDGER_TONE, RIGHTS_TONE } from '../data/videoFlows'
+import { useFlowLabels } from '../data/criteriaDb'
+import { GATES, GATE_TONE, LEDGER_TONE, RIGHTS_TONE } from '../data/videoFlows'
 import { Pill } from './ui'
 
 // Asset ledger của store (KAN-102). Router/flow/cổng nay nằm ở trang Tài liệu và bảng Creative.
@@ -42,6 +43,7 @@ export function VideoFlowTab({ store }: { store: Store }) {
 }
 
 export function FlowPill({ flow }: { flow: VideoFlow }) {
+  const FLOW_LABEL = useFlowLabels()
   return <span title={FLOW_LABEL[flow]}><Pill tone={flow === '2b' ? 'bad' : flow === 'A' || flow === 'B' ? 'ok' : 'idle'}>Flow {flow}</Pill></span>
 }
 

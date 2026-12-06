@@ -1,5 +1,6 @@
 import type { Video, GateKey } from '../data/types'
-import { GATE_TONE, FLOW_LABEL } from '../data/videoFlows'
+import { GATE_TONE } from '../data/videoFlows'
+import { useFlowLabels } from '../data/criteriaDb'
 import { Pill } from './ui'
 import type { Store } from '../data/types'
 import { computeReadiness } from '../data/readiness'
@@ -45,6 +46,7 @@ export function FlowAgentCell({ v, part }: { v: Video; part?: 'flow' | 'agent' }
 
 // Cột "Flow" cho bảng creative: flow v2.0 (A/B) kèm nhãn cũ nếu khác
 export function FlowCell({ v }: { v: Video }) {
+  const FLOW_LABEL = useFlowLabels()
   const raw = v.flow
   if (v.flowName) {
     const code = raw ? `${FLOW_LABEL[raw] ?? `Flow ${raw}`}${v.evaluation?.flowV2 && v.evaluation.flowV2 !== raw ? ` (nhãn cũ ${raw})` : ''}` : ''
