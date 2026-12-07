@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefAnalysis, Store, StoreProduct } from '../data/types'
 import { Modal } from './Modal'
-import { fetchVideoRefs, matchRefToProduct, type VideoRef } from '../data/videoRefs'
+import { fetchVideoRefs, matchRefToProduct, sortRefsByFit, type FitMatch, type VideoRef } from '../data/videoRefs'
 import { drivePreviewUrl, fmtNum } from '../data/savedVideos'
 
 /**
- * Form "Create creative" (Amin 07/12/2026): một màn hình, 3 bước — (1) chọn video reference của đúng store,
- * (2) chọn sản phẩm của đúng store, (3) chọn cách thay thế. Bấm "Tạo prompt" (thay "Tạo Draft", Amin 07/12/2026):
+ * Form "Create creative" (Amin 07/12/2026): một màn hình, 3 bước product-first — (1) chọn sản phẩm của đúng store (kèm số ref khớp),
+ * (2) chọn video reference đã lọc theo fit tag của sản phẩm, (3) chọn cách thay thế. Bấm "Tạo prompt" (thay "Tạo Draft", Amin 07/12/2026):
  * sinh một prompt đầy đủ để copy đưa cho agent làm; KHÔNG ghi DB, không gen video, không publish.
  * Theo QUY-TRINH-TAM-THOI-CREATIVE-TU-REFERENCE.md: mặc định thay Sản phẩm/artwork + Chữ + Nhân vật, mọi yếu tố khác khóa theo reference.
  */
@@ -99,17 +99,22 @@ function ThumbPicker<T>({ items, value, getId, row, onChange, placeholder }: { i
   )
 }
 
+const MATCH_LABEL = { strong: 'Khớp mạnh', good: 'Khớp tốt', none: 'Không khớp' } as const
+
 const refThumbSrc = (r: VideoRef): string | undefined => r.path_rel ? mediaUrl(r.path_rel) : r.drive_file_id ? drivePreviewUrl(r.drive_file_id) : undefined
-const refRow = (r: VideoRef) => (
-  <span className="cc-prow">
-    <LazyThumb src={refThumbSrc(r)} />
-    <span>
-      <b>VR-{r.ref_no}</b> · {(r.creator ?? r.product_name ?? '—').replace(/\s*\(Meta Page ID[^)]*\)?/, '')}{r.duration_s ? <span className="note"> · {r.duration_s}s</span> : null}
-      <br /><span className="note">{r.product_name ?? '—'}</span>
-      <br /><span className="note"><code>{r.id}</code></span>
+const refRow = (x: { ref: VideoRef; match: FitMatch }) => {
+  const r = x.ref
+  return (
+    <span className="cc-prow">
+      <LazyThumb src={refThumbSrc(r)} />
+      <span>
+        <b>VR-{r.ref_no}</b> · {(r.creator ?? r.product_name ?? '—').replace(/\s*\(Meta Page ID[^)]*\)?/, '')}{r.duration_s ? <span className="note"> · {r.duration_s}s</span> : null} · [{MATCH_LABEL[x.match]}]
+        <br /><span className="note">{r.product_name ?? '—'}</span>
+        <br /><span className="note"><code>{r.id}</code></span>
+      </span>
     </span>
-  </span>
-)
+  )
+}
 const prodRow = (p: StoreProduct, countText?: string) => (
   <span className="cc-prow">
     {prodThumb(p) ? <img className="cc-pimg" src={prodThumb(p)} alt="" loading="lazy" /> : <span className="cc-pimg" />}
@@ -198,6 +203,7 @@ export function CreateCreativeModal({ store, onClose }: Props) {
   const [refsErr, setRefsErr] = useState('')
   const [refId, setRefId] = useState('')
   const [productId, setProductId] = useState('')
+  const [showAllRefs, setShowAllRefs] = useState(false)
   const [rep, setRep] = useState({ product: true, text: true, character: true })
   const [prompt, setPrompt] = useState('')
   const [copied, setCopied] = useState(false)
@@ -233,6 +239,16 @@ export function CreateCreativeModal({ store, onClose }: Props) {
     const c = refCounts.get(prodSku(p))
     return c === -1 ? 'chưa gắn fit tag' : `${c ?? 0} ref`
   }
+  // Ref đã lọc theo fit tag của sản phẩm đã chọn (V2 §4.8, product-first).
+  // Chưa chọn SP hoặc SP chưa gắn fit tag thì hiện tất cả ref.
+  const ranked = useMemo(() => {
+    if (!refs) return []
+    if (!prod) return refs.map((ref) => ({ ref, match: 'none' as FitMatch }))
+    const fit = prod.fit ?? null
+    const list = sortRefsByFit(refs, fit)
+    if (!fit || showAllRefs) return list
+    return list.filter((x) => x.match !== 'none')
+  }, [refs, prod, showAllRefs])
 
   const create = () => {
     if (!ref || !prod) return
@@ -249,10 +265,33 @@ export function CreateCreativeModal({ store, onClose }: Props) {
         <p className="note" style={{ marginTop: 0 }}>Tạo prompt để copy đưa cho agent làm. Không tạo Draft, không gen video, không publish.</p>
 
         <section className="cc-step">
-          <h3>1 · Video reference <span className="note">(của {store.name})</span></h3>
+          <h3>1 · Sản phẩm <span className="note">(của {store.name})</span></h3>
+          {products.length === 0 ? <p className="note">Store này chưa có sản phẩm.</p> : (
+            <>
+              <ThumbPicker items={products} value={productId} getId={prodSku} row={(p) => prodRow(p, prodCountText(p))} onChange={(id) => { setProductId(id); setRefId('') }} placeholder="— Chọn sản phẩm —" />
+              {prod && prodThumb(prod) && (
+                <div className="cc-refcard">
+                  <img src={prodThumb(prod)} alt={prod.name} style={{ width: 160, height: 160, objectFit: 'cover', borderRadius: 6 }} />
+                  <div>
+                    <div><b>{prodSku(prod)}</b> · {prod.name}</div>
+                    <div className="note">${prod.price_sell_usd} · {prodCountText(prod)}</div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        <section className="cc-step">
+          <h3>2 · Video reference <span className="note">(của {store.name}{prod ? ` · đã lọc theo ${prodSku(prod)}` : ''})</span></h3>
           {refsErr ? <p><b>Không đọc được bảng video_refs.</b> {refsErr}</p> : refs === null ? <p className="note">Đang tải…</p> : refs.length === 0 ? <p className="note">Store này chưa có video reference trong bảng video_refs. Hãy đăng ký ref ở tab Video reference trước.</p> : (
             <>
-              <ThumbPicker items={refs} value={refId} getId={(r) => r.id} row={refRow} onChange={setRefId} placeholder={`— Chọn video reference (${refs.length}) —`} />
+              <ThumbPicker items={ranked} value={refId} getId={(x) => x.ref.id} row={refRow} onChange={setRefId} placeholder={`— Chọn video reference (${ranked.length}) —`} />
+              {prod?.fit && (
+                <label className="note" style={{ display: 'block', margin: '6px 0' }}>
+                  <input type="checkbox" checked={showAllRefs} onChange={(e) => setShowAllRefs(e.target.checked)} /> Hiện tất cả ref (kể cả ref không khớp / chưa gắn tag)
+                </label>
+              )}
               {ref ? (
                 <div className="cc-refcard">
                   {prev ? (/^https?:/.test(prev) && prev.includes('drive.google.com') ? <iframe title="Reference" className="cc-refv" src={prev} allow="autoplay; encrypted-media" allowFullScreen /> : <video className="cc-refv" src={`${prev}#t=0.1`} controls playsInline preload="metadata" />) : <span className="note">Chưa có file</span>}
@@ -261,17 +300,12 @@ export function CreateCreativeModal({ store, onClose }: Props) {
                     <div className="note">video_refs.id: <code>{ref.id}</code></div>
                     <div className="note">{ref.product_name ?? '—'} · {fmtNum(ref.views ?? 0)} views</div>
                     <div>{ref.drive_url ? <a href={ref.drive_url} target="_blank" rel="noreferrer">Mở Drive</a> : <span className="note">Chưa có file Drive</span>}{ref.url ? <> · <a href={ref.url} target="_blank" rel="noreferrer">Link gốc</a></> : null}</div>
-                    {!resolveAnalysis(ref, store) ? <div className="note">Chưa có phân tích ref trong DB (vẫn tạo Draft được).</div> : null}
+                    {!resolveAnalysis(ref, store) ? <div className="note">Chưa có phân tích ref trong DB (vẫn tạo prompt được).</div> : null}
                   </div>
                 </div>
               ) : null}
             </>
           )}
-        </section>
-
-        <section className="cc-step">
-          <h3>2 · Sản phẩm <span className="note">(của {store.name})</span></h3>
-          {products.length === 0 ? <p className="note">Store này chưa có sản phẩm.</p> : <ThumbPicker items={products} value={productId} getId={prodSku} row={(p) => prodRow(p, prodCountText(p))} onChange={setProductId} placeholder="— Chọn sản phẩm —" />}
         </section>
 
         <section className="cc-step">
@@ -296,7 +330,7 @@ export function CreateCreativeModal({ store, onClose }: Props) {
         <div className="rowact">
           <button className={prompt ? 'btn' : 'btn pri'} disabled={!ready} title={ready ? '' : 'Chọn video reference và sản phẩm trước'} onClick={create}>{prompt ? 'Tạo lại prompt' : 'Tạo prompt'}</button>
           <button className="btn" onClick={onClose}>Đóng</button>
-          {!ready ? <span className="note">Cần chọn {!ref ? 'video reference' : ''}{!ref && !prod ? ' và ' : ''}{!prod ? 'sản phẩm' : ''} mới tạo được prompt.</span> : null}
+          {!ready ? <span className="note">Cần chọn {!prod ? 'sản phẩm' : ''}{!prod && !ref ? ' và ' : ''}{!ref ? 'video reference' : ''} mới tạo được prompt.</span> : null}
         </div>
       </Modal>
     </div>
