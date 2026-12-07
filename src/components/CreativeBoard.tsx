@@ -15,7 +15,7 @@ import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
 import { CreativeVideoRef } from './CreativeVideoRef'
-import { CreateCreativeModal } from './CreateCreative'
+import { CreateCreativeForm } from './CreateCreativeForm'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
 
@@ -251,7 +251,7 @@ export function CreativeBoard({ store, onChange }: Props) {
       )}
       {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={popup} g={gOf.get(popup.id)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
-      {creating && <CreateCreativeModal store={store} onClose={() => setCreating(false)} />}
+      {creating && <CreateCreativeForm store={store} onSave={(v) => { void upsert(v); setCreating(false) }} onClose={() => setCreating(false)} />}
     </>
   )
 }
