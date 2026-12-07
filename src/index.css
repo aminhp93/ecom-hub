@@ -1836,3 +1836,7 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .td-ev.check { border-style: dashed; }
 .td-fit { color: var(--muted); font-size: calc(13px * var(--fs, 1)); }
 @media (max-width: 720px) { .td-bhead { display: none; } .td-bhead, .td-brow { grid-template-columns: 1fr; gap: 6px; } .td-br { border-left: 0; padding-left: 0; } }
+/* Tạo creative (Andrew 07/12/2026) — APPEND vào cuối src/index.css.
+   Popup MỘT thanh cuộn (của .dlg), giống .cz-pop: cao 80vh, list ref phân trang
+   bên trong nên không có vùng cuộn riêng nào trong popup. */
+.cc-pop .dlg { height: 80vh; max-height: 80vh; }
