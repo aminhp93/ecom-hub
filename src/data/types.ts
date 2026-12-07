@@ -69,6 +69,21 @@ export interface StoreProduct {
   detail_path?: string
 }
 
+/** Một version output của creative (creatives.extra.versions, KAN-165). */
+export interface CreativeVersion {
+  v: number
+  form?: string
+  version?: string
+  version_type?: string
+  parent?: string | null
+  output_id?: string
+  change_set?: Array<{ field: string; from?: string; to?: string; changed?: string }>
+  change_reason?: string
+  music?: { track_name?: string; artist?: string }
+  drive_file_id?: string
+  verification_status?: string
+}
+
 export interface Video {
   id: string
   /** Các lần gen cũ của cùng video (số thứ tự trùng, lần gen nhỏ hơn). Chỉ bản mới nhất nằm trong danh sách chính. */
@@ -109,6 +124,13 @@ export interface Video {
   ref_label?: string
   // Đường dẫn tương đối (path_rel) của file video reference trong thư mục working — cột Reference ở bảng Creative nối '/media/' để preview ngay giống cột Video.
   ref_path_rel?: string
+  // KAN-165 (Amin 07/12/2026): các version output + yếu tố đầu vào; từ creatives.extra
+  versions?: CreativeVersion[]
+  text_lines?: Record<string, string>
+  locked_fields?: string[]
+  hypothesis?: string
+  ref_analysis?: { date?: string; source?: string; duration?: string; music?: string; text?: string; scene?: string; image?: string }
+  amin_review?: { date: string; verdict: string; note?: string }
   // Variant: thay đổi so với bản control (vd đổi bối cảnh, đổi hook); trống thì UI hiện "No change".
   variant_change?: string
   // Duyệt chính thức (Amin 06/12/2026): ai duyệt + ngày duyệt (YYYY-MM-DD); khi duyệt thì draft=false.

@@ -1,6 +1,7 @@
 import type { ChannelKey, Store } from './types'
 import { CHANNELS } from './types'
 import { rowsToTemplate, type TplRow } from './productTemplateLogic.ts'
+import { groupCreatives } from './creativeGroups.ts'
 
 // Mục bắt buộc và mục tính theo từng SP lấy từ Supabase product_info_template (cột required, covered_by_products).
 function productsCover(s: Store, n: number): boolean {
@@ -26,17 +27,20 @@ export function checkStore(s: Store, tpl: TplRow[]): Check {
   const ok = (x?: string) => x === 'Đạt'
   const passedOf = (v: Store['creative'][number]) => v.gates ? ok(v.gates.A) && ok(v.gates.B) && (ok(v.gates.C) || v.gates.C === 'Không áp dụng') : v.status === 'Đã qua cổng'
   const failedOf = (v: Store['creative'][number]) => !!v.gates && Object.values(v.gates).some((g) => g?.startsWith('Không đạt'))
-  const passed = s.creative.filter(passedOf).length
-  const failed = s.creative.filter((v) => !passedOf(v) && failedOf(v)).length
-  const rec = (r: string) => s.creative.filter((v) => v.evaluation?.recommend === r).length
+  // Đồng bộ với CreativeBoard: mỗi Creative ID chỉ tính version active, không đếm
+  // các version cũ thành creative riêng trong thẻ tổng quan.
+  const creative = groupCreatives(s.creative).map((g) => g.active)
+  const passed = creative.filter(passedOf).length
+  const failed = creative.filter((v) => !passedOf(v) && failedOf(v)).length
+  const rec = (r: string) => creative.filter((v) => v.evaluation?.recommend === r).length
   const keys = Object.keys(CHANNELS) as ChannelKey[]
   const live = keys.filter((k) => s.social[k].status === 'Đã đăng bài đầu').map((k) => CHANNELS[k])
   const none = keys.filter((k) => s.social[k].status !== 'Đã đăng bài đầu').map((k) => CHANNELS[k])
   const all = keys.flatMap((k) => s.social[k].posts)
   return {
     product: { done: REQUIRED_PRODUCT.length - missing.length, total: REQUIRED_PRODUCT.length, missing },
-    creative: { total: s.creative.length, passed, failed, unreviewed: s.creative.length - passed - failed, evaluated: s.creative.filter((v) => v.evaluation).length, keep: rec('Giữ'), fix: rec('Sửa'), drop: rec('Bỏ'), unknown: rec('Chưa đủ dữ liệu') },
+    creative: { total: creative.length, passed, failed, unreviewed: creative.length - passed - failed, evaluated: creative.filter((v) => v.evaluation).length, keep: rec('Giữ'), fix: rec('Sửa'), drop: rec('Bỏ'), unknown: rec('Chưa đủ dữ liệu') },
     social: { live, none, posts: all.length, posted: all.filter((p) => p.status === 'Đã đăng').length },
-    missingCount: missing.length + (s.creative.length === 0 ? 1 : 0) + (live.length === 0 ? 1 : 0),
+    missingCount: missing.length + (creative.length === 0 ? 1 : 0) + (live.length === 0 ? 1 : 0),
   }
 }

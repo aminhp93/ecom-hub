@@ -15,6 +15,7 @@ import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEv
 import { CreativeVideoRef } from './CreativeVideoRef'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
+import { VersionTable, RefAnalysis } from './CreativeVersions'
 
 // Đối chiếu bài social với creative: post.creative, tiền tố tiêu đề "<ID> · ", tiền tố id bài, tên file media. Chỉ đọc, không ghi.
 const SOC_CH = [['FB', 'FB'], ['IG', 'IG'], ['TT', 'TikTok'], ['YT', 'YT']] as const
@@ -492,29 +493,46 @@ function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Vide
   )
 }
 
-// Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢).
+// Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢). Bố cục (Amin 07/12/2026): trên cùng = YÊU CẦU / ĐẦU VÀO của creative; bên dưới = OUTPUT theo version (v1, v2, ...) kèm bảng thay đổi.
 function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void }) {
+  const hasVersions = !!v.versions?.length
+  const tl = v.text_lines
   return (
+    <div className="cd">
+      <h3 className="cd-h">Yêu cầu · đầu vào</h3>
+      <div className="vl-dgrid">
+        <section><h4>Creative</h4><div><b>{v.id}</b>{(v.draft ?? !v.media) ? <> <Pill tone="warn">Draft</Pill></> : <> <Pill tone="ok">Approved</Pill></>}</div><div className="note">{v.title}</div><div><b>Type:</b> {v.video_type === 'sales' ? 'Sales' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Cập nhật:</b> {v.last_updated ?? '—'}</div>{v.approved_by ? <div className="note">Approved by {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</section>
+        <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div>{v.hypothesis ? <div><b>Giả thuyết:</b> {v.hypothesis}</div> : null}</section>
+        <section className="wide"><h4>Video reference</h4><RefAnalysis v={v} /><CreativeVideoRef v={v} /><div><b>Variant:</b> {v.variant_change || 'No change'}</div></section>
+        {tl ? <section><h4>Chữ trong video</h4>{Object.entries(tl).map(([k, t]) => <div key={k}><b>{k}:</b> {t}</div>)}</section> : null}
+        {v.locked_fields?.length ? <section><h4>Khóa cố định</h4><ul className="cd-ul">{v.locked_fields.map((t, i) => <li key={i}>{t}</li>)}</ul></section> : null}
+        <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
+        <section><h4>Input</h4>{v.inputs ? <InputList v={v} /> : <UsedInputs store={store} v={v} />}</section>
+        <section className="wide"><h4>Checklist đầu vào</h4>{v.flowChecks ? <ChecklistTable v={v} /> : (
+          <div className="vl-gates">
+            <div><span className="gh">Cổng A · Prompt (trước gen)</span><GateCell v={v} k="A" /></div>
+            <div><span className="gh">Cổng C · Ảnh neo</span><GateCell v={v} k="C" /></div>
+            <div><span className="gh">Cổng B · Video (sau gen)</span><GateCell v={v} k="B" /></div>
+          </div>
+        )}</section>
+      </div>
+
+      <h3 className="cd-h">Output theo version{hasVersions ? ` · ${v.versions!.length} version` : ''}</h3>
+      {v.amin_review ? <div className="cd-rev bad">Amin {v.amin_review.date}: <b>{v.amin_review.verdict}</b>{v.amin_review.note ? ` · ${v.amin_review.note}` : ''}</div> : null}
+      {hasVersions ? <VersionTable v={v} /> : (
         <div className="vl-dgrid">
           <section><h4>Video</h4><div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div></section>
-          <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
-          <section><h4>Type / Reference / Variant</h4><div><b>Type:</b> {v.video_type === 'sales' ? 'Sales' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Reference:</b> {v.ref_drive_url ? <a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a> : 'No reference'}{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</div><div><b>Variant:</b> {v.variant_change || 'No change'}</div><div><b>Approval status:</b> {(v.draft ?? !v.media) ? 'Draft' : 'Approved'}{v.approved_by ? <div className="note">Approved by {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</div></section>
           {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
-          <section><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
-          <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
-          <section><h4>Input</h4>{v.inputs ? <InputList v={v} /> : <UsedInputs store={store} v={v} />}</section>
-          <section className="wide"><h4>Checklist</h4>{v.flowChecks ? <ChecklistTable v={v} /> : (
-            <div className="vl-gates">
-              <div><span className="gh">Cổng A · Prompt (trước gen)</span><GateCell v={v} k="A" /></div>
-              <div><span className="gh">Cổng C · Ảnh neo</span><GateCell v={v} k="C" /></div>
-              <div><span className="gh">Cổng B · Video (sau gen)</span><GateCell v={v} k="B" /></div>
-            </div>
-          )}</section>
-          <section><h4>Kết luận</h4><ConclusionCell store={store} v={v} /></section>
-          <section><h4>Đánh giá</h4><ReviewCell v={v} /></section>
-          <section><h4>Social</h4><SocialCell store={store} v={v} /></section>
-          <section><h4>Cập nhật</h4><div>{v.last_updated ?? '—'}</div></section>
-          <section className="vl-dact"><button className="link" onClick={onEdit}>Sửa</button><button className="link bad" onClick={onRemove}>Xóa</button></section>
         </div>
+      )}
+
+      <h3 className="cd-h">Kết luận · social</h3>
+      <div className="vl-dgrid">
+        <section><h4>Kết luận</h4><ConclusionCell store={store} v={v} /></section>
+        <section><h4>Đánh giá</h4><ReviewCell v={v} /></section>
+        <section><h4>Social</h4><SocialCell store={store} v={v} /></section>
+        <section className="vl-dact"><button className="link" onClick={onEdit}>Sửa</button><button className="link bad" onClick={onRemove}>Xóa</button></section>
+      </div>
+    </div>
   )
 }
