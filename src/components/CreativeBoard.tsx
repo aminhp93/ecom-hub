@@ -562,6 +562,7 @@ function VersionList({ versions }: { versions: CreativeVersion[] }) {
             <div className="ver-status">
               {isRef ? <><span className="note">—</span><div className="note">chỉ đối chiếu</div></> : <VerifyPill e={e} />}
             </div>
+            <details className="ver-content"><summary>Nội dung video</summary><RefCriteria analysis={e.analysis} showMissing /></details>
           </div>
         )
       })}
@@ -591,16 +592,14 @@ function CreativeReqs({ v }: { v: Video }) {
 // Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢).
 function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void }) {
   const versions = (v.versions ?? []).slice().sort((a, b) => a.v - b.v)
-  const v0 = versions.find((e) => e.v === 0)
-  const analysis = v0?.analysis ?? v.ref_analysis
+  const videoCount = versions.length ? versions.length : (v.media ? mediaList(v.media).length : 0)
   return (
         <div className="vl-dgrid">
-          <section className="wide"><h4>Yêu cầu</h4>
-            <RefCriteria analysis={analysis} />
-            <CreativeReqs v={v} />
-          </section>
-          <section className="wide"><h4>Danh sách video</h4>
+          <section className="wide"><h4>Danh sách video ({videoCount})</h4>
             {versions.length ? <VersionList versions={versions} /> : <div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div>}
+          </section>
+          <section className="wide"><h4>Yêu cầu</h4>
+            <CreativeReqs v={v} />
           </section>
           <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
           <section><h4>Type / Reference / Variant</h4><div><b>Type:</b> {v.video_type === 'sales' ? 'Sales' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Reference:</b> {v.ref_drive_url ? <a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a> : 'No reference'}{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</div><div><b>Variant:</b> {v.variant_change || 'No change'}</div><div><b>Approval status:</b> {(v.draft ?? !v.media) ? 'Draft' : 'Approved'}{v.approved_by ? <div className="note">Approved by {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</div></section>

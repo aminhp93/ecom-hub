@@ -34,13 +34,14 @@ export function deriveVersions(vs: CreativeVersion[], rootText?: Record<string, 
     }
     if (parent) {
       for (const c of x.change_set ?? []) {
-        const e = FIELD_ELEM[c.field]; if (!e || !c.to) continue
+        const f = c.field; if (!f) continue
+        const e = FIELD_ELEM[f]; if (!e || !c.to) continue
         st[e] = c.field === 'end_text' ? `${st.text} · CTA: ${c.to}` : c.to
       }
     }
     memo.set(key, st); return st
   }
-  return vs.map((ver) => ({ ver, st: stateOf(ver), changed: new Set((ver.change_set ?? []).map((c) => FIELD_ELEM[c.field]).filter(Boolean) as Elem[]) }))
+  return vs.map((ver) => ({ ver, st: stateOf(ver), changed: new Set((ver.change_set ?? []).map((c) => (c.field ? FIELD_ELEM[c.field] : undefined)).filter(Boolean) as Elem[]) }))
 }
 
 function Clamp({ t, n = 150 }: { t: string; n?: number }) {
@@ -78,14 +79,14 @@ export function VersionTable({ v }: { v: Video }) {
               <td className="cv-v"><b>v{ver.v}</b><div>{ver.form ? <Pill tone={ver.form === 'interest_cta' ? 'warn' : 'idle'}>{ver.form}</Pill> : null}</div><div className="note">{ver.version_type ?? ver.version ?? 'bản gốc (control)'}</div>{ver.parent ? <div className="note">từ {vs.find((x) => x.output_id === ver.parent) ? `v${vs.find((x) => x.output_id === ver.parent)!.v}` : '—'}</div> : null}</td>
               <td><VideoCell ver={ver} file={byIndex ? files[i] : undefined} /></td>
               <td className="cv-ch">
-                {(ver.change_set ?? []).length ? <ul>{ver.change_set!.map((c, k) => <li key={k}><b>{FIELD_LABEL[c.field] ?? c.field}</b>{c.from ? <div className="cv-from"><i>trước:</i> <Clamp t={c.from} n={90} /></div> : null}<div className="cv-to"><i>nay:</i> <Clamp t={c.to ?? ''} n={140} /></div></li>)}</ul> : <span className="note">—</span>}
+                {(ver.change_set ?? []).length ? <ul>{ver.change_set!.map((c, k) => <li key={k}><b>{FIELD_LABEL[c.field ?? ''] ?? c.field}</b>{c.from ? <div className="cv-from"><i>trước:</i> <Clamp t={c.from} n={90} /></div> : null}<div className="cv-to"><i>nay:</i> <Clamp t={c.to ?? ''} n={140} /></div></li>)}</ul> : <span className="note">—</span>}
                 {ver.change_reason ? <details className="cv-why"><summary>Lý do</summary>{ver.change_reason}</details> : null}
               </td>
               <td className={changed.has('music') ? 'cv-chg' : ''}><Clamp t={ver.music?.track_name ? `${ver.music.track_name}${ver.music.artist ? ` — ${ver.music.artist}` : ''}` : st.music} n={100} /></td>
               <td className={changed.has('text') ? 'cv-chg' : ''}><Clamp t={st.text} n={140} /></td>
               <td className={changed.has('scene') ? 'cv-chg' : ''}><Clamp t={st.scene} n={140} /></td>
               <td className={changed.has('image') ? 'cv-chg' : ''}><Clamp t={st.image} n={140} /></td>
-              <td className="note"><Clamp t={ver.verification_status ?? ''} n={80} /></td>
+              <td className="note"><Clamp t={ver.verify_status ?? ver.verification_status ?? ''} n={80} /></td>
             </tr>
           ))}
         </tbody>
@@ -100,7 +101,7 @@ export function RefAnalysis({ v }: { v: Video }) {
   const driveId = v.ref_drive_url?.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]
   const a = v.ref_analysis
   const rows: Array<[string, string | undefined]> = [
-    ['Nhạc', a?.music], ['Chữ', a?.text], ['Cảnh', a?.scene], ['Hình ảnh', a?.image], ['Thời lượng', a?.duration],
+    ['Nhạc', a?.music], ['Chữ', a?.text_lines], ['Cảnh', a?.scene], ['Hình ảnh', a?.imagery], ['Thời lượng', a?.duration_s != null ? `${a.duration_s}s` : undefined],
   ]
   return (
     <div className="ra">

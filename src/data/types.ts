@@ -168,6 +168,9 @@ export interface CreativeVersion {
   version_type?: string
   form?: string
   output_id?: string
+  parent?: string
+  music?: { track_name?: string; artist?: string }
+  verification_status?: string
   drive_file_id?: string
   drive_url?: string
   path_rel?: string

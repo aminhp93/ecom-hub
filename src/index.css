@@ -1518,6 +1518,9 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .ver-list { display: flex; flex-direction: column; }
 .ver-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
 .ver-row:first-child { border-top: 0; padding-top: 0; }
+.ver-row .ver-content { grid-column: 1 / -1; }
+.ver-row .ver-content summary { cursor: pointer; font-size: calc(12px * var(--fs)); font-weight: 600; color: var(--accent); }
+.ver-row .ver-content .ref-criteria { margin-top: 6px; }
 .ver-thumb .th-wrap { width: 120px; }
 .ver-thumb .th { width: 120px; height: 213px; }
 .ver-main { min-width: 0; display: grid; gap: 3px; }
@@ -1684,9 +1687,10 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 /* Popup chi tiết creative: 90% rộng, 80% cao, video lớn */
 .cz-pop .dlg { width: 90vw; max-width: 90vw; height: 80vh; max-height: 80vh; overflow: auto; }
 .cz-pop .vl-dgrid > section:first-child { grid-column: span 2; }
+/* Popup chi tiết creative chỉ có MỘT scroll (của .dlg): mọi section trong popup đều bung hết, không scroll riêng. */
+.cz-pop .vl-dgrid > section { max-height: none !important; overflow: visible !important; }
 .cz-pop .vl-media { width: auto; display: flex; flex-wrap: wrap; gap: 12px; }
 .cz-pop .vl-media video, .cz-pop .vl-media img, .cz-pop .vl-media iframe, .cz-pop .vl-media video.media, .cz-pop .vl-media img.media, .cz-pop .vl-media iframe.media { width: auto !important; max-width: min(100%, 420px) !important; height: auto; max-height: 380px !important; }
-.cz-pop .vl-dgrid > section:first-child { max-height: none !important; overflow: visible !important; }
 
 /* Worklog dạng bảng: Việc ở trái, Trạng thái / Ai làm / Giờ / Ghi chú ở bên phải */
 .wl-table ul { list-style: none; margin: 0; padding: 0; display: block; }
