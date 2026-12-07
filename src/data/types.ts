@@ -78,6 +78,9 @@ export interface StoreProduct {
   price_rationale?: string
   image_status?: string
   detail_path?: string
+  /** SP nháp (products.is_draft) — tab StoreMapping ẩn SP này (KAN-177). */
+  draft?: boolean
+  draft_note?: string
 }
 
 export interface Video {
@@ -129,6 +132,10 @@ export interface Video {
   // Duyệt chính thức (Amin 06/12/2026): ai duyệt + ngày duyệt (YYYY-MM-DD); khi duyệt thì draft=false.
   approved_by?: string
   approved_at?: string
+  // Chọn version Final (Amin 07/12/2026, KAN-135): số version đã chọn (v trong extra.versions), ai chọn, ngày chọn (YYYY-MM-DD). Ghi bền qua persistFinalVersion.
+  final_version?: number
+  final_by?: string
+  final_at?: string
   flowChecks?: { schema: string; source?: string; groups: Array<{ id: string; name: string; items: Array<{ k: string; t: string; tier: 'M' | 'C' | 'O'; s: 'ok' | 'bad' | 'unk' | 'na'; n?: string; cond?: string; ft?: 'Chặn' | 'Hậu kỳ'; stage?: 'G' | 'P' }> }>; flow?: string; gateGen?: string }
   brief?: { goal: string; channel?: string; duration?: string; cta?: boolean; text?: boolean; voice?: boolean; music?: boolean; ai?: boolean; source?: string }
   // Flow 3: tài nguyên đầu vào thực sự đã dùng (cột Input). Không có file/bằng chứng thì để path rỗng, UI ghi "Chưa có bằng chứng".

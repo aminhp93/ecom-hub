@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchVideoRefs, fetchRefUses, type RefUse, SOURCE_LABEL, STORE_LABEL, STATUSES, type RefSource, type VideoRef } from '../data/videoRefs'
-import { drivePreviewUrl, driveFileUrl, driveDownloadUrl, fmtNum } from '../data/savedVideos'
+import { drivePreviewUrl, driveFileUrl, driveDownloadUrl, driveThumbUrl, fmtNum } from '../data/savedVideos'
 import { Pill } from '../components/ui'
 import { Modal } from '../components/Modal'
 import { RefCriteria } from '../components/RefAnalysis'
@@ -236,7 +236,7 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
             <div className="scroll">
               <table className="sp">
                 <thead><tr>
-                  <th><SortBtn k="ref_no" label="ID" sort={sort} onSort={onSort} /></th><th>Nguồn</th><th>Store</th><th>Sản phẩm</th><th>Creator</th><th>Nền tảng</th>
+                  <th><SortBtn k="ref_no" label="ID" sort={sort} onSort={onSort} /></th><th>Thumbnail</th><th>Nguồn</th>{!fixedStore && <th>Store</th>}<th>Sản phẩm</th><th>Creator</th><th>Nền tảng</th>
                   <th><SortBtn k="duration_s" label="Thời lượng" sort={sort} onSort={onSort} /></th>
                   <th>Số liệu video<div className="note" style={{ fontWeight: 400 }}>Sắp theo:{' '}
                     <SortBtn k="views" label="View" sort={sort} onSort={onSort} /><SortBtn k="likes" label="Like" sort={sort} onSort={onSort} /><SortBtn k="orders" label="Đơn" sort={sort} onSort={onSort} /><SortBtn k="gmv_usd" label="GMV" sort={sort} onSort={onSort} /></div></th>
@@ -247,8 +247,11 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
                   {shown.map((v) => (
                     <tr key={v.id}>
                       <td style={{ whiteSpace: 'nowrap' }}><b>VR-{v.ref_no}</b></td>
+                      <td>{v.drive_file_id
+                        ? <button type="button" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết VR-${v.ref_no}`} title="Bấm để xem video" style={{ padding: 0, border: 0, background: 'none', cursor: 'pointer', display: 'block' }}><img src={driveThumbUrl(v.drive_file_id, 200)} alt={`Thumbnail VR-${v.ref_no}`} loading="lazy" style={{ width: 54, height: 96, objectFit: 'cover', borderRadius: 4, display: 'block' }} /></button>
+                        : <span className="note">—</span>}</td>
                       <td>{SOURCE_LABEL[v.source_type]}</td>
-                      <td>{v.store_id ? STORE_LABEL[v.store_id] ?? v.store_id : <span className="note">—</span>}</td>
+                      {!fixedStore && <td>{v.store_id ? STORE_LABEL[v.store_id] ?? v.store_id : <span className="note">—</span>}</td>}
                       <td>{v.product_name ?? <span className="note">—</span>}</td>
                       <td>{v.creator ?? '—'}</td>
                       <td>{v.platform ?? '—'}</td>
