@@ -146,6 +146,14 @@ export interface Video {
   // V0 + tiêu chí phân tích ref (Andrew 07/12/2026): danh sách version trong extra.versions của creative (V0 = video ref gốc); phân tích ref trong extra.ref_analysis.
   versions?: CreativeVersion[]
   ref_analysis?: RefAnalysis
+  /** Version Amin chọn làm "creative OK" / Final (Amin 07/12/2026): số `v` trong versions; lưu ở creatives.extra.final_version. */
+  final_version?: number
+  final_by?: string
+  final_at?: string
+  /** Quy trình tạm thời 07/12/2026: ba nhóm được thay + đường dẫn tài liệu quy trình (ghi lúc tạo Draft). */
+  locked_fields?: string[]
+  replacements_selected?: { product: boolean; text: boolean; character: boolean } | null
+  process_doc_path?: string | null
   reference_id?: string
   replacement_product?: { id?: string; name?: string; price?: number; reason?: string } | string
   text_lines?: { hook?: string; mid?: string; cta_interest?: string }

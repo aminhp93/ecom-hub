@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useStores } from '../useStores'
 import { ResearchTab } from '../components/ResearchTab'
 import { mr, useMr } from '../data/mrRepo'
@@ -291,50 +291,50 @@ function ProdTable({ rows, chosen, mx, na, sk }: { rows: Row[]; chosen: Set<stri
   )
 }
 
-/** KAN-148/P1: SP hiện tại của store, số FastMoss mới + video liên quan (sắp theo đơn bán 90 ngày giảm dần). "—" = chưa lấy được. */
-function FmNow({ storeId }: { storeId: string }) {
+/** Tab "Sản phẩm" (Amin 07/12/2026): chỉ liệt kê các sản phẩm store đang bán (bảng products) kèm số FastMoss của đúng các sản phẩm đó. "—" = chưa lấy được. Không còn mô tả/ghi chú nguồn thừa. */
+function FmNow({ storeId, products }: { storeId: string; products?: StoreProduct[] }) {
   const [open, setOpen] = useState<string | null>(null)
-  const list = mr.fm[storeId]
-  const v = (x: number | null) => (x === null ? '—' : fmt(x))
-  if (!list) return <div className="stack"><h3>SP hiện tại: FastMoss {mr.asof}</h3><p className="note">Store chưa có danh sách sản phẩm nên chưa có dữ liệu FastMoss và video.</p></div>
+  const fm = mr.fm[storeId] ?? []
+  const v = (x: number | null | undefined) => (x === null || x === undefined ? '—' : fmt(x))
+  if (!products) return <p className="note">Đang tải…</p>
+  if (!products.length) return <p className="note">Store chưa có sản phẩm.</p>
+  const rows = products.map((sp) => {
+    const f = fm.find((x) => x.id === sp.id || (!!sp.real_id && x.id === sp.real_id))
+    return { sp, f, key: sp.real_id ?? sp.id }
+  })
   return (
     <div className="stack">
-      <h3>SP hiện tại của store: FastMoss {mr.asof} + video liên quan</h3>
-      <p className="note">FastMoss MCP, US. Ô "—" = chưa lấy được (hết credit hoặc không có listing khớp). Đơn 28/90 ngày mới chỉ có cho một số SP; số trong ngoặc = KAN-135 ngày 27/11 (cửa sổ khác). Video: 10 video đầu của FastMoss (top theo GMV), xếp theo đơn bán 90 ngày giảm dần; chỉ link, không tải.</p>
+      <h3>Sản phẩm ({rows.length})</h3>
       <div className="sr-tw">
         <table className="sr-table">
-          <thead><tr><th>SP</th><th>Giá $</th><th>Đơn 28 (cũ)</th><th>Đơn 90 (cũ)</th><th>GMV 90</th><th>Đơn tổng</th><th>Rating</th><th>Shop</th><th>Video / creator</th><th>Giá nhập ref</th><th>Video</th></tr></thead>
+          <thead><tr><th>Sản phẩm</th><th>Giá bán $</th><th>Đơn 28 ngày</th><th>Đơn 90 ngày</th><th>GMV 90</th><th>Đơn tổng</th><th>Rating</th><th>Giá nhập ref</th><th>Video</th></tr></thead>
           <tbody>
-            {list.map((x) => [
-              <tr key={x.id}>
-                <td className="sr-pn"><b>{x.name}</b>{x.pid ? <> <a href={detailOf(x.pid)} target="_blank" rel="noreferrer"><code>{x.pid}</code></a></> : <div className="note">{x.note}</div>}</td>
-                <td>{x.price ?? '—'}</td>
-                <td>{v(x.u28)}{x.o28 !== null && <span className="note"> ({fmt(x.o28)})</span>}</td>
-                <td>{v(x.u90)}{x.o90 !== null && <span className="note"> ({fmt(x.o90)})</span>}</td>
-                <td>{x.g90 === null ? '—' : usd(x.g90)}</td>
-                <td>{v(x.to)}</td>
-                <td>{x.rating === null ? '—' : `${x.rating} (${v(x.rev)})`}</td>
-                <td>{x.shop ?? '—'}</td>
-                <td>{v(x.lv)} / {v(x.lc)}</td>
-                <td>{x.cost === null ? '—' : `$${x.cost}`}</td>
-                <td>{x.vids.length ? <button type="button" className="mr-fold" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}><span className="mr-chev" aria-hidden="true">{open === x.id ? '▾' : '▸'}</span><b>{x.vids.length}</b>{x.vt !== null && x.vt > x.vids.length && <span className="note">/{fmt(x.vt)}</span>}</button> : '—'}</td>
+            {rows.map(({ sp, f, key }) => [
+              <tr key={key}>
+                <td className="sr-pn"><b>{sp.name}</b><div className="note">{key}{f?.pid ? <> · <a href={detailOf(f.pid)} target="_blank" rel="noreferrer"><code>{f.pid}</code></a></> : null}</div></td>
+                <td>{sp.price_sell_usd != null ? `$${sp.price_sell_usd}` : '—'}</td>
+                <td>{v(f?.u28)}</td>
+                <td>{v(f?.u90)}</td>
+                <td>{f?.g90 == null ? '—' : usd(f.g90)}</td>
+                <td>{v(f?.to)}</td>
+                <td>{f?.rating == null ? '—' : `${f.rating} (${v(f.rev)})`}</td>
+                <td>{f?.cost == null ? '—' : `$${f.cost}`}</td>
+                <td>{f?.vids.length ? <button type="button" className="mr-fold" aria-expanded={open === key} onClick={() => setOpen(open === key ? null : key)}><span className="mr-chev" aria-hidden="true">{open === key ? '▾' : '▸'}</span><b>{f.vids.length}</b>{f.vt != null && f.vt > f.vids.length && <span className="note">/{fmt(f.vt)}</span>}</button> : '—'}</td>
               </tr>,
-              open === x.id && (
-                <tr key={x.id + '-v'}><td colSpan={11}>
+              f && open === key && (
+                <tr key={key + '-v'}><td colSpan={9}>
                   <table className="sr-table">
                     <thead><tr><th>#</th><th>Creator</th><th>Caption</th><th>Đơn 90 ▼</th><th>GMV 90</th><th>Views</th><th>Like</th><th>Giây</th><th>QC</th><th>Ngày</th><th>Link</th></tr></thead>
-                    <tbody>{x.vids.map((y, i) => (
+                    <tbody>{f.vids.map((y, i) => (
                       <tr key={y.v}><td>{i + 1}</td><td>@{y.h}</td><td className="note">{y.cap}</td><td><b>{fmt(y.u)}</b></td><td>{usd(y.gmv)}</td><td>{fmt(y.plays)}</td><td>{fmt(y.likes)}</td><td>{y.dur}</td><td>{y.ad ? 'có' : 'không'}</td><td>{y.pub}</td><td><a href={`https://www.tiktok.com/@${y.h}/video/${y.v}`} target="_blank" rel="noreferrer">TikTok</a> · <a href={`https://www.fastmoss.com/media-source/video/${y.v}`} target="_blank" rel="noreferrer">FastMoss</a></td></tr>
                     ))}</tbody>
                   </table>
-                  {x.vt !== null && x.vt > x.vids.length && <p className="note">Còn trang 2+ chưa lấy (tổng {fmt(x.vt)} video).</p>}
                 </td></tr>
               ),
             ])}
           </tbody>
         </table>
       </div>
-      <p className="note">Nguồn: <code>0-setup/task-hub/KAN-148/output/</code> (BANG-SAN-PHAM-FASTMOSS, VIDEO-RELATED, VERIFY-DU-LIEU-HIEN-TAI).</p>
     </div>
   )
 }
@@ -360,7 +360,7 @@ function AltTabs({ s, chosen }: { s: Store; chosen: Set<string> }) {
     </div>
   )
 }
-function Products({ s, pt }: { s: Store; pt: PTab }) {
+function Products({ s, pt, products }: { s: Store; pt: PTab; products?: StoreProduct[] }) {
   const chosen = new Set(s.picks.filter((p) => p.kind === 'mới' && p.id).map((p) => p.id as string))
   const inTop = new Set(s.top.map((x) => x.id))
   const extras: Row[] = s.picks.filter((p) => p.kind === 'mới' && p.id && !inTop.has(p.id)).map((p) => ({ n: p.name, price: p.price, u28: p.u28 ?? 0, u90: p.u90 ?? 0, g28: -1, g90: -1, shop: '—', id: p.id as string, note: p.note }))
@@ -373,10 +373,8 @@ function Products({ s, pt }: { s: Store; pt: PTab }) {
       </>}
       {pt === 'alt' && <AltTabs s={s} chosen={chosen} />}
       {pt === 'cmp' && <StoreCompare sid={s.id} renderDetail={(p, x, close) => <ProductDetail p={p} x={x} onClose={close} />} />}
-      {pt === 'now' && <>
-      <FmNow storeId={s.id} />
-      </>}
-      <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-setup/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>
+      {pt === 'now' && <FmNow storeId={s.id} products={products} />}
+      {pt !== 'now' && <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-setup/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>}
     </div>
   )
 }
@@ -392,23 +390,24 @@ export function StoreResearch({ id }: { id: StoreId }) {
   const lbl = (k: PTab) => pts.find((t) => t[0] === k)?.[1] ?? ''
   // Nhóm 1 = đã chốt (đang dùng); nhóm 2 = nghiên cứu, brainstorm, đào sâu thêm (Amin 04/12/2026).
   const groups: Array<{ title: string; hint: string; items: Array<[K, string]> }> = [
-    { title: 'Đã chốt', hint: 'thị trường và sản phẩm store đang dùng', items: [['ov', 'Tổng quan thị trường'], ['now', 'Sản phẩm đã chốt + video']] },
+    { title: 'Đã chốt', hint: 'thị trường và sản phẩm store đang dùng', items: [['ov', 'Tổng quan thị trường'], ['now', 'Sản phẩm']] },
     { title: 'Đào sâu thêm', hint: 'nghiên cứu, brainstorm, cập nhật thường xuyên', items: [['top', lbl('top')], ...(altsOf(s).length ? [['alt', lbl('alt')] as [K, string]] : []), ['cmp', lbl('cmp')], ['insight', 'Insight & chân dung khách']] },
   ]
   const tabs = groups.flatMap((g2) => g2.items)
   const hubStore = stores.find((x) => x.id === id)
   const cur = tabs.some((t) => t[0] === sub) ? sub : 'ov'
+  // Một hàng tab ngang hàng (Amin 07/12/2026): trước đây tách 2 hàng "Đã chốt" / "Đào sâu thêm" nên khó nhìn. Giữ vạch ngăn mảnh giữa 2 nhóm; tooltip ghi lại ý nghĩa nhóm.
   return (
     <div className="stack">
-      {groups.map((g2) => (
-        <div key={g2.title} className="mr-grp">
-          <p className="mr-grp-h"><b>{g2.title}</b> <span className="note">· {g2.hint}</span></p>
-          <div className="tabs" role="tablist" aria-label={g2.title}>
-            {g2.items.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={cur === k} className={`tab${cur === k ? ' active' : ''}`} onClick={() => setSub(k)}>{l}</button>)}
-          </div>
-        </div>
-      ))}
-      {cur === 'ov' ? <Overview s={s} /> : cur === 'insight' ? (hubStore ? <ResearchTab store={hubStore} /> : <p className="note">Đang tải…</p>) : <Products s={s} pt={cur} />}
+      <div className="tabs" role="tablist" aria-label="Market research">
+        {groups.map((g2, gi) => (
+          <Fragment key={g2.title}>
+            {gi > 0 ? <span className="tab-sep" role="presentation" aria-hidden="true" /> : null}
+            {g2.items.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={cur === k} className={`tab${cur === k ? ' active' : ''}`} title={`${g2.title}: ${g2.hint}`} onClick={() => setSub(k)}>{l}</button>)}
+          </Fragment>
+        ))}
+      </div>
+      {cur === 'ov' ? <Overview s={s} /> : cur === 'insight' ? (hubStore ? <ResearchTab store={hubStore} /> : <p className="note">Đang tải…</p>) : <Products s={s} pt={cur} products={hubStore?.products} />}
     </div>
   )
 }

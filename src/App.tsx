@@ -9,6 +9,7 @@ import { Docs, docSlug } from './pages/Docs'
 import { useDocPages } from './data/docPages'
 import { Today } from './pages/Today'
 import { Tasks } from './pages/Tasks'
+import { Agents } from './pages/Agents'
 import { WorklogPanel, useWorklogRoute, useWorklogSection } from './components/WorklogPanel'
 import { effectiveHash } from './worklogNav'
 
@@ -29,6 +30,7 @@ const productId = (): string | null => { const m = effectiveHash().match(/^#\/pr
 
 const isToday = (): boolean => effectiveHash() === '#/today' || effectiveHash().startsWith('#/today/')
 
+const isAgents = (): boolean => effectiveHash() === '#/agents'
 const isTasks = (): boolean => effectiveHash() === '#/tasks' || effectiveHash().startsWith('#/tasks/')
 
 
@@ -47,6 +49,7 @@ const ICON = {
   eval: 'M3 13V6M8 13V3M13 13V9M2 13.5h12',
   tiktok: 'M3 3v10M3 3h8l-2 3 2 3H3',
   savedVideos: 'M2 3h12v10H2zM2 7h12M6 3v10M10 3v10',
+  agent: 'M8 2v2M4 6h8v6H4zM6.5 8.5h.01M9.5 8.5h.01M6 12v2M10 12v2M2 8h2M12 8h2',
   tasks: 'M2 3h3v10H2zM6.5 3h3v6h-3zM11 3h3v8h-3z',
   docs: 'M4 2h6l3 3v9H4zM10 2v3h3M6 8h5M6 11h5',
 }
@@ -54,6 +57,7 @@ const ICON = {
 const NAV: (NavItem | { group: string; items: NavItem[] })[] = [
   { href: '#/today', label: 'Hôm nay', icon: ICON.today },
   { href: '#/tasks', label: 'Task', icon: ICON.tasks },
+  { href: '#/agents', label: 'Agent', icon: ICON.agent },
   { group: 'Dropship', items: [
     { href: EV, label: 'Đánh giá chung', icon: ICON.eval },
   ] },
@@ -81,6 +85,7 @@ export default function App() {
   const [id, setId] = useState<string | null>(parse)
   const [today, setToday] = useState(isToday)
   const [tasksPage, setTasksPage] = useState(isTasks)
+  const [agentsPage, setAgentsPage] = useState(isAgents)
   const [tiktok, setTiktok] = useState(isTiktok)
   const [evalPage, setEvalPage] = useState(isEval)
   const [docs, setDocs] = useState(isDocs)
@@ -94,7 +99,7 @@ export default function App() {
   })
 
   useEffect(() => {
-    const on = () => { legacyRoutes(); setId(parse()); setToday(isToday()); setTasksPage(isTasks()); setTiktok(isTiktok()); setEvalPage(isEval()); setDocs(isDocs()); setTick((t) => t + 1) }
+    const on = () => { legacyRoutes(); setId(parse()); setToday(isToday()); setTasksPage(isTasks()); setAgentsPage(isAgents()); setTiktok(isTiktok()); setEvalPage(isEval()); setDocs(isDocs()); setTick((t) => t + 1) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -104,7 +109,7 @@ export default function App() {
   // Không còn trang danh sách store: mở app (hash rỗng) thì vào store đầu tiên.
   const sid = id ?? (!otherPage ? stores[0]?.id ?? null : null)
   const store = sid ? stores.find((s) => s.id === sid) : undefined
-  const current = docs ? '#/docs' : tasksPage ? '#/tasks' : evalPage ? EV : tiktok ? '#/tiktok' : today ? '#/today' : sid ? `#/store/${sid}` : '#/'
+  const current = agentsPage ? '#/agents' : docs ? '#/docs' : tasksPage ? '#/tasks' : evalPage ? EV : tiktok ? '#/tiktok' : today ? '#/today' : sid ? `#/store/${sid}` : '#/'
   const toggle = () => {
     setCollapsed((c) => {
       try { localStorage.setItem('sh-side-collapsed', c ? '0' : '1') } catch { /* không lưu được thì bỏ qua */ }
@@ -154,6 +159,8 @@ export default function App() {
         loaded ? <ProductPage pid={prodId} /> : <p className="note">Đang tải…</p>
       ) : docs ? (
         <Docs />
+      ) : agentsPage ? (
+        <Agents />
       ) : tasksPage ? (
         <Tasks />
       ) : evalPage ? (

@@ -157,6 +157,35 @@ async function persistCreativeApproval(prev: Store | undefined, next: Store, sto
     await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { draft: false, extra })
   }
 }
+/** Ghi bền việc chọn version Final (Amin 07/12/2026): merge final_version/final_by/final_at vào extra HIỆN TẠI của dòng creatives. Lỗi thì ném ra, UI báo và không coi là đã chọn. */
+async function persistFinalVersion(prev: Store | undefined, next: Store, storeId: string): Promise<void> {
+  if (!prev) return
+  const before = new Map([...(prev.creative ?? []), ...(prev.creativeArchive ?? [])].map((v) => [v.id, v]))
+  for (const v of next.creative ?? []) {
+    if (v.final_version === undefined || v.final_version === before.get(v.id)?.final_version) continue
+    const dbId = dbCreative(v.id, storeId)
+    if (!dbId) throw new Error(`Không map được id creative ${v.id} sang id trong Supabase để ghi Final`)
+    const row = await fetchCreativeRow(dbId)
+    if (!row) throw new Error(`Không tìm thấy creative ${dbId} trong Supabase để ghi Final`)
+    const extra = { ...((row.extra as Record<string, unknown> | null) ?? {}), final_version: v.final_version, final_by: v.final_by ?? 'Amin', final_at: v.final_at ?? new Date().toISOString().slice(0, 10) }
+    await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { extra })
+  }
+}
+/**
+ * Ghi bền việc XÓA creative (Amin 07/12/2026). Trước đây xóa chỉ sửa store_edits, nhưng all() luôn lấy creative từ bảng creatives
+ * nên creative bị xóa hiện lại sau khi tải trang. Giờ creative có trong bản cũ mà không còn trong bản mới → PATCH is_active=false
+ * (ẩn khỏi web, KHÔNG xóa dòng, khôi phục được bằng is_active=true). Ghi lỗi thì ném ra để UI báo, không coi như đã xóa.
+ */
+async function persistCreativeRemoval(prev: Store | undefined, next: Store, storeId: string): Promise<void> {
+  if (!prev) return
+  const keep = new Set([...(next.creative ?? []), ...(next.creativeArchive ?? [])].map((v) => v.id))
+  for (const v of [...(prev.creative ?? []), ...(prev.creativeArchive ?? [])]) {
+    if (keep.has(v.id)) continue
+    const dbId = dbCreative(v.id, storeId)
+    if (!dbId) throw new Error(`Không map được id creative ${v.id} sang id trong Supabase để xóa`)
+    await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { is_active: false })
+  }
+}
 const STORE_CODE: Record<string, string> = { whiskerwall: 'WW', aquanest: 'AQ', heartbond: 'HB', gracecanvas: 'GC' }
 
 /** Payload tạo Draft "Đang chờ gen" từ UI Tạo creative (không gen video thật). */
@@ -165,10 +194,14 @@ export interface NewCreativeDraft {
   videoType: 'sales_video' | 'social_structure'
   productId?: string | null
   replacement?: { id?: string; name?: string; price?: number; reason?: string } | null
-  ref: { id: string; videoId: string | null; refNo: number; label: string; driveUrl: string | null; pathRel: string | null; creator: string | null }
+  ref: { id: string; videoId: string | null; refNo: number; label: string; driveUrl: string | null; driveFileId?: string | null; pathRel: string | null; creator: string | null; durationS?: number | null }
   analysis?: RefAnalysis | null
-  approvedCriteria: Record<string, string>
-  criteriaSource: string
+  approvedCriteria?: Record<string, string>
+  criteriaSource?: string
+  /** Quy trình tạm thời 07/12/2026: ba nhóm được thay (mặc định bật hết), trường khóa, đường dẫn tài liệu quy trình. */
+  replacements?: { product: boolean; text: boolean; character: boolean }
+  lockedFields?: string[]
+  processDocPath?: string
 }
 
 /** Đọc lại max(creative_no) + max(position) của store ngay trước khi chèn (quy tắc A–Z: không dùng số ghi sẵn trong brief). */
@@ -216,12 +249,15 @@ export async function createCreativeDraft(storeId: string, d: NewCreativeDraft):
     ref_path_rel: d.ref.pathRel,
     ref_creator: d.ref.creator,
     ref_analysis: d.analysis ?? null,
-    approved_criteria: d.approvedCriteria,
-    criteria_source: d.criteriaSource,
+    approved_criteria: d.approvedCriteria ?? {},
+    criteria_source: d.criteriaSource ?? 'quy-trinh-tam-thoi-2026-12-07',
     criteria_approved_at: today,
     replacement_product: d.replacement ?? null,
+    replacements_selected: d.replacements ?? null,
+    locked_fields: d.lockedFields ?? [],
+    process_doc_path: d.processDocPath ?? null,
     forms: ['no_cta'],
-    versions: [{ v: 0, version_type: 'reference', reference_id: d.ref.id, ref_no: d.ref.refNo, analysis: d.analysis ?? undefined, drive_url: d.ref.driveUrl, path_rel: d.ref.pathRel }],
+    versions: [{ v: 0, version_type: 'reference', reference_id: d.ref.id, ref_no: d.ref.refNo, analysis: d.analysis ?? undefined, drive_url: d.ref.driveUrl, path_rel: d.ref.pathRel, drive_file_id: d.ref.driveFileId ?? undefined, duration_s: d.ref.durationS ?? undefined }],
   }
   await rest('POST', 'creatives', {
     id: dbId, store_id: code, creative_no: creativeNo, position,
@@ -259,6 +295,8 @@ export const supabaseRepo: StoreRepo = {
     const next = structuredClone(store)
     await persistSocial(prev, next, storeDb)
     await persistCreativeApproval(prev, next, store.id)
+    await persistFinalVersion(prev, next, store.id)
+    await persistCreativeRemoval(prev, next, store.id)
     save(cur.map((s) => (s.id === store.id ? next : s)))
     return structuredClone(next)
   },
