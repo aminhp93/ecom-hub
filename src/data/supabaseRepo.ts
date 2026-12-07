@@ -1,4 +1,4 @@
-import type { Store, Post, ChannelKey } from './types'
+import type { Store, Post, ChannelKey, RefAnalysis } from './types'
 import type { StoreRepo } from './repo'
 import { buildStores, type SupabaseRows } from './supabaseMap'
 
@@ -157,6 +157,84 @@ async function persistCreativeApproval(prev: Store | undefined, next: Store, sto
     await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { draft: false, extra })
   }
 }
+const STORE_CODE: Record<string, string> = { whiskerwall: 'WW', aquanest: 'AQ', heartbond: 'HB', gracecanvas: 'GC' }
+
+/** Payload tạo Draft "Đang chờ gen" từ UI Tạo creative (không gen video thật). */
+export interface NewCreativeDraft {
+  titleText: string
+  videoType: 'sales_video' | 'social_structure'
+  productId?: string | null
+  replacement?: { id?: string; name?: string; price?: number; reason?: string } | null
+  ref: { id: string; videoId: string | null; refNo: number; label: string; driveUrl: string | null; pathRel: string | null; creator: string | null }
+  analysis?: RefAnalysis | null
+  approvedCriteria: Record<string, string>
+  criteriaSource: string
+}
+
+/** Đọc lại max(creative_no) + max(position) của store ngay trước khi chèn (quy tắc A–Z: không dùng số ghi sẵn trong brief). */
+async function nextCreativeNumbers(storeDb: string): Promise<{ creativeNo: number; position: number }> {
+  if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY trong .env.local')
+  const r = await fetch(`${URL_}/rest/v1/creatives?select=creative_no,position&store_id=eq.${encodeURIComponent(storeDb)}`, {
+    headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}` },
+  })
+  if (!r.ok) throw new Error(`Supabase creatives: ${r.status}`)
+  const rows = (await r.json()) as Array<{ creative_no: number | null; position: number | null }>
+  return {
+    creativeNo: rows.reduce((m, x) => Math.max(m, x.creative_no ?? 0), 0) + 1,
+    position: rows.reduce((m, x) => Math.max(m, x.position ?? 0), 0) + 1,
+  }
+}
+
+/**
+ * Tạo Draft creative mới từ UI (Andrew 07/12/2026): chèn TRỰC TIẾP 1 dòng vào bảng creatives qua REST.
+ * Không đi qua store_edits — all() luôn lấy creative từ Supabase nên bản chỉ nằm trong store_edits sẽ mất khi tải lại.
+ * Tiêu đề bắt đầu bằng ID dạng UI viết thường (vd gracecanvas-35-01 · …); extra ghi ref + tiêu chí đã duyệt + gen_status='awaiting_gen'.
+ * Trả về Store mới nhất (đã có creative mới) để UI hiện ngay trong list với trạng thái "Đang chờ gen".
+ * Lỗi ghi (mạng/RLS — vd 42501 nếu khóa publishable chưa có quyền INSERT creatives) thì ném ra để UI báo rõ, không tạo draft nửa vời.
+ * Không ghi video_ref_uses ở đây — liên kết ref ↔ creative do agent backfill sau (trang Video reference đã fallback qua extra.ref_video_id).
+ */
+export async function createCreativeDraft(storeId: string, d: NewCreativeDraft): Promise<Store> {
+  const code = STORE_CODE[storeId] ?? CODES[storeId]
+  if (!code) throw new Error(`Không map được store ${storeId} sang mã Supabase`)
+  const { creativeNo, position } = await nextCreativeNumbers(code)
+  const uiId = `${storeId}-${creativeNo}-01`
+  const dbId = `${code}-${creativeNo}-01`
+  const today = new Date().toISOString().slice(0, 10)
+  const titleText = d.titleText.trim() || `Từ ref VR-${d.ref.refNo}`
+  const extra: Record<string, unknown> = {
+    video_type: d.videoType,
+    direction: 'control',
+    role: 'control',
+    approval_flow: 'draft_until_amin_approves',
+    approval_status: 'draft',
+    gen_status: 'awaiting_gen',
+    ref_video_id: d.ref.videoId,
+    reference_id: d.ref.id,
+    ref_no: d.ref.refNo,
+    ref_label: d.ref.label,
+    ref_drive_url: d.ref.driveUrl,
+    ref_path_rel: d.ref.pathRel,
+    ref_creator: d.ref.creator,
+    ref_analysis: d.analysis ?? null,
+    approved_criteria: d.approvedCriteria,
+    criteria_source: d.criteriaSource,
+    criteria_approved_at: today,
+    replacement_product: d.replacement ?? null,
+    forms: ['no_cta'],
+    versions: [{ v: 0, version_type: 'reference', reference_id: d.ref.id, ref_no: d.ref.refNo, analysis: d.analysis ?? undefined, drive_url: d.ref.driveUrl, path_rel: d.ref.pathRel }],
+  }
+  await rest('POST', 'creatives', {
+    id: dbId, store_id: code, creative_no: creativeNo, position,
+    title: `${uiId} · ${titleText}`,
+    draft: true, is_active: true, status: 'Chưa qua cổng', gate: 'C',
+    product_id: d.productId ?? null, last_updated: today, extra,
+  })
+  cache = null
+  const fresh = (await all()).find((s) => s.id === storeId)
+  if (!fresh) throw new Error(`Đã tạo ${dbId} nhưng không đọc lại được store ${storeId} — thử tải lại trang`)
+  return structuredClone(fresh)
+}
+
 const save = (next: Store[]): void => {
   cache = next
   void writeEdits(Object.fromEntries(next.map((s) => [s.id, s]))).catch((e) => console.error('store_edits:', e))
