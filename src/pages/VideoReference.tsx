@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchVideoRefs, fetchRefUses, type RefUse, SOURCE_LABEL, STORE_LABEL, STATUSES, type RefSource, type VideoRef } from '../data/videoRefs'
-import { drivePreviewUrl, driveFileUrl, fmtNum } from '../data/savedVideos'
+import { drivePreviewUrl, driveFileUrl, driveDownloadUrl, fmtNum } from '../data/savedVideos'
 import { Pill } from '../components/ui'
 import { Modal } from '../components/Modal'
 import { RefCriteria } from '../components/RefAnalysis'
@@ -102,7 +102,7 @@ function Detail({ v, used, stores, onClose }: { v: VideoRef; used: Used[]; store
       {v.note && <p className="note">{v.note}</p>}
       <p style={{ margin: '8px 0 0' }}>
         {v.url && <a href={v.url} target="_blank" rel="noreferrer">Mở bài gốc</a>}
-        {v.drive_file_id && <> · <a href={driveFileUrl(v.drive_file_id)} target="_blank" rel="noreferrer">Mở trên Drive</a></>}
+        {v.drive_file_id && <> · <a href={driveFileUrl(v.drive_file_id)} target="_blank" rel="noreferrer">Mở trên Drive</a> · <a href={driveDownloadUrl(v.drive_file_id)} target="_blank" rel="noreferrer">Tải về</a></>}
       </p>
     </Modal>
   )

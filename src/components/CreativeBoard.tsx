@@ -4,7 +4,7 @@ import { uid } from '../data/template'
 import { Modal } from './Modal'
 import { Field, Media, Pill, DriveLink } from './ui'
 import { Clamp } from './CreativeVersions'
-import { drivePreviewUrl } from '../data/savedVideos'
+import { drivePreviewUrl, driveFileUrl, driveDownloadUrl } from '../data/savedVideos'
 import type { GenKit, GateState, VideoFlow } from '../data/types'
 import { FlowGates } from './VideoFlowTab'
 import { groupCreatives, parseVid } from '../data/creativeGroups'
@@ -62,22 +62,54 @@ function VersionHistory({ store, g, open = false }: { store: Store; g?: Creative
   )
 }
 
-/** Ảnh/preview nhỏ nhất cho cột Video: khung hình giây 0,5 (preload metadata, không tải cả file); rê chuột để xem thử (tắt tiếng). */
+/** Ảnh/preview nhỏ nhất cho cột Video: khung hình giây 0,5 (preload metadata, không tải cả file); rê chuột để xem thử (tắt tiếng). Bấm để mở trình phát có nút dừng/tua/tải về. */
 export function Thumb({ list }: { list: string[] }) {
   const [bad, setBad] = useState(false)
+  const [open, setOpen] = useState(false)
   const src = list[0]
   if (!src || bad) return <span className="note">Chưa có</span>
   const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
   const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
   const drivePreview = /drive\.google\.com\/file\/d\/[^/]+\/preview/.test(src)
+  const openPlayer = () => setOpen(true)
   return (
-    <span className="th-wrap" title={src.split('/').pop()}>
-      {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBad(true)} />
-        : drivePreview ? <iframe className="th" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
-        : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBad(true)}
-            onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
-      {list.length > 1 ? <i className="th-n">{list.length}</i> : null}
-    </span>
+    <>
+      <span className="th-wrap" title={`${src.split('/').pop()} — bấm để xem với nút dừng / tải về`} role="button" tabIndex={0} style={{ cursor: 'pointer' }}
+        onClick={openPlayer} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer() } }}>
+        {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBad(true)} />
+          : drivePreview ? <iframe className="th" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
+          : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBad(true)}
+              onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
+        <i className="th-play" aria-hidden="true">▶</i>
+        {list.length > 1 ? <i className="th-n">{list.length}</i> : null}
+      </span>
+      {open ? <ThumbPlayer src={src} onClose={() => setOpen(false)} /> : null}
+    </>
+  )
+}
+
+/** Trình phát mở rộng khi bấm vào Thumb: video có đủ nút play/tạm dừng/tua/âm lượng/toàn màn hình + nút Tải về. Ảnh thì hiện ảnh lớn + Tải về. Drive preview thì dùng player của Drive + Tải về qua link export. */
+function ThumbPlayer({ src, onClose }: { src: string; onClose: () => void }) {
+  const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
+  const name = src.split('/').pop() ?? 'video'
+  const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
+  const driveId = src.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]
+  const external = driveId != null || /^https?:/.test(src)
+  const downloadHref = driveId ? driveDownloadUrl(driveId) : /^https?:/.test(src) ? url : `${url}?download=1`
+  return (
+    <Modal title={name} onClose={onClose}>
+      {isImg ? <img className="fin-pv" src={url} alt={name} />
+        : driveId ? <iframe title={name} src={drivePreviewUrl(driveId)} style={{ width: '100%', aspectRatio: '9 / 16', maxHeight: '55vh', border: 0, background: '#111' }} allow="autoplay; encrypted-media" allowFullScreen />
+        : <video className="fin-pv" src={url} controls autoPlay playsInline preload="metadata" />}
+      <div className="rowact">
+        {external
+          ? <a className="btn pri" href={downloadHref} target="_blank" rel="noreferrer">Tải về</a>
+          : <a className="btn pri" href={downloadHref} download>Tải về</a>}
+        {driveId ? <a className="btn" href={driveFileUrl(driveId)} target="_blank" rel="noreferrer">Mở trên Drive</a> : null}
+        <button className="btn" onClick={onClose}>Đóng</button>
+      </div>
+      <p className="note">{driveId ? 'Video trên Drive: trình phát của Drive đã có nút dừng/tua; nút Tải về mở link tải trực tiếp của Drive.' : 'Video phát bằng trình phát của trình duyệt: dừng, tua, âm lượng, toàn màn hình.'}</p>
+    </Modal>
   )
 }
 /** Ô Reference: preview xem ngay ở trên (cùng pattern Thumb của cột Video), dưới là nhãn ref + link mở Drive. Ưu tiên ref_path_rel ('/media/…'); không có thì fallback iframe Drive preview suy từ ref_drive_url. */

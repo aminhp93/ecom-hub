@@ -67,6 +67,11 @@ export function driveFileUrl(fileId: string): string {
   return `https://drive.google.com/file/d/${fileId}/view`
 }
 
+/** Link tải trực tiếp file trên Google Drive (mở tab mới; Drive tự trả file về). */
+export function driveDownloadUrl(fileId: string): string {
+  return `https://drive.google.com/uc?export=download&id=${fileId}`
+}
+
 /** Ảnh thumbnail do Drive tự sinh cho file video. */
 export function driveThumbUrl(fileId: string, size = 400): string {
   return `https://drive.google.com/thumbnail?id=${fileId}&sz=w${size}`
