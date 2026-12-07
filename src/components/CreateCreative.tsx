@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefAnalysis, Store, StoreProduct } from '../data/types'
 import { Modal } from './Modal'
-import { fetchVideoRefs, type VideoRef } from '../data/videoRefs'
+import { fetchVideoRefs, matchRefToProduct, type VideoRef } from '../data/videoRefs'
 import { drivePreviewUrl, fmtNum } from '../data/savedVideos'
 
 /**
@@ -110,10 +110,10 @@ const refRow = (r: VideoRef) => (
     </span>
   </span>
 )
-const prodRow = (p: StoreProduct) => (
+const prodRow = (p: StoreProduct, countText?: string) => (
   <span className="cc-prow">
     {prodThumb(p) ? <img className="cc-pimg" src={prodThumb(p)} alt="" loading="lazy" /> : <span className="cc-pimg" />}
-    <span><b>{prodSku(p)}</b>{p.code ? <span className="note"> · {p.code}</span> : null}<br />{p.name}<span className="note"> · ${p.price_sell_usd}</span></span>
+    <span><b>{prodSku(p)}</b>{p.code ? <span className="note"> · {p.code}</span> : null}<br />{p.name}<span className="note"> · ${p.price_sell_usd}{countText ? ` · ${countText}` : ''}</span></span>
   </span>
 )
 
@@ -215,6 +215,24 @@ export function CreateCreativeModal({ store, onClose }: Props) {
   const prev = ref ? (ref.path_rel ? mediaUrl(ref.path_rel) : ref.drive_file_id ? drivePreviewUrl(ref.drive_file_id) : undefined) : undefined
   const ready = !!ref && !!prod
   const locked = useMemo(() => [...ALWAYS_LOCKED, ...GROUPS.filter((g) => !rep[g.key]).map((g) => g.lockedLabel)], [rep])
+  // Số ref khớp (mạnh + tốt) cho từng sản phẩm — hiện ở ô chọn sản phẩm để biết SP nào có ref để chọn.
+  const refCounts = useMemo(() => {
+    const m = new Map<string, number>()
+    if (!refs) return m
+    for (const p of products) {
+      const fit = p.fit ?? null
+      if (!fit) { m.set(prodSku(p), -1); continue }
+      let n = 0
+      for (const r of refs) { if (matchRefToProduct(r, fit) !== 'none') n++ }
+      m.set(prodSku(p), n)
+    }
+    return m
+  }, [products, refs])
+  const prodCountText = (p: StoreProduct): string => {
+    if (refs === null) return '…'
+    const c = refCounts.get(prodSku(p))
+    return c === -1 ? 'chưa gắn fit tag' : `${c ?? 0} ref`
+  }
 
   const create = () => {
     if (!ref || !prod) return
@@ -253,7 +271,7 @@ export function CreateCreativeModal({ store, onClose }: Props) {
 
         <section className="cc-step">
           <h3>2 · Sản phẩm <span className="note">(của {store.name})</span></h3>
-          {products.length === 0 ? <p className="note">Store này chưa có sản phẩm.</p> : <ThumbPicker items={products} value={productId} getId={prodSku} row={prodRow} onChange={setProductId} placeholder="— Chọn sản phẩm —" />}
+          {products.length === 0 ? <p className="note">Store này chưa có sản phẩm.</p> : <ThumbPicker items={products} value={productId} getId={prodSku} row={(p) => prodRow(p, prodCountText(p))} onChange={setProductId} placeholder="— Chọn sản phẩm —" />}
         </section>
 
         <section className="cc-step">
