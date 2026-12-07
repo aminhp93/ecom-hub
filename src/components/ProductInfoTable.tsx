@@ -1,9 +1,46 @@
 import { useState } from 'react'
-import type { ChannelKey, Evidence, ProductInfoItem, Store } from '../data/types'
+import type { ChannelKey, DirectorProfile, Evidence, ProductInfoItem, Store } from '../data/types'
 import { EVIDENCE_LABEL } from '../data/types'
 import { today } from '../data/template'
 import { Modal } from './Modal'
 import { Field, Pill } from './ui'
+import { renderMd } from './mdLite'
+
+/** creative_theme trong DB là object {name, sense, ...}; type khai string nên đọc phòng thủ. */
+function themeParts(t: unknown): { name?: string; sense?: string; raw?: string } {
+  if (!t) return {}
+  if (typeof t === 'string') return { raw: t }
+  if (typeof t === 'object') {
+    const o = t as Record<string, unknown>
+    return {
+      name: typeof o.name === 'string' ? o.name : undefined,
+      sense: typeof o.sense === 'string' ? o.sense : undefined,
+    }
+  }
+  return {}
+}
+
+const DIRECTOR_SECTIONS = ['persona', 'formula', 'scene_grammar', 'characters', 'message', 'music', 'product_role', 'matrix', 'cta_forbidden', 'sources'] as const
+
+/** Trường "Director theme": hồ sơ đạo diễn v1 đọc từ stores.extra.director_profile. */
+function DirectorTheme({ d }: { d: DirectorProfile }) {
+  const sections = DIRECTOR_SECTIONS.filter((k) => d.sections[k])
+  return (
+    <div className="stack">
+      <span className="note">
+        Hồ sơ đạo diễn {d.version} · lập {d.date} · nguồn: <code>{d.source_file}</code>{' '}
+        <Pill tone={d.complete ? 'ok' : 'warn'}>{d.complete ? 'Đầy đủ' : 'Chưa đầy đủ — file nguồn bị cụt'}</Pill>
+      </span>
+      {!d.complete && d.complete_note && <span className="banner">{d.complete_note}</span>}
+      {sections.map((k, idx) => (
+        <details key={k} open={idx < 2}>
+          <summary>{d.sections[k].title}</summary>
+          {renderMd(d.sections[k].text)}
+        </details>
+      ))}
+    </div>
+  )
+}
 
 interface Props {
   store: Store
@@ -138,8 +175,18 @@ export function ProductInfoTable({ store, onChange }: Props) {
           <span />
         </div>
         <div className="pi-row">
+          <span className="pi-lab">Director theme</span>
+          <span className="pi-val">{store.director_profile ? <DirectorTheme d={store.director_profile} /> : <Pill>Chưa cập nhật</Pill>}</span>
+          <span />
+        </div>
+        <div className="pi-row">
           <span className="pi-lab">Creative theme</span>
-          <span className="pi-val">{store.creative_theme ? <Linkify text={store.creative_theme} /> : <Pill>Chưa cập nhật</Pill>}</span>
+          <span className="pi-val">{(() => {
+            const t = themeParts(store.creative_theme)
+            if (t.name || t.sense) return (<><strong>{t.name}</strong>{t.sense && <p className="note full">{t.sense}</p>}</>)
+            if (t.raw) return <Linkify text={t.raw} />
+            return <Pill>Chưa cập nhật</Pill>
+          })()}</span>
           <span />
         </div>
       </div>
