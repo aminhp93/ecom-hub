@@ -1840,3 +1840,7 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
    Popup MỘT thanh cuộn (của .dlg), giống .cz-pop: cao 80vh, list ref phân trang
    bên trong nên không có vùng cuộn riêng nào trong popup. */
 .cc-pop .dlg { height: 80vh; max-height: 80vh; }
+
+.vt td, .vt th { vertical-align: top; min-width: 130px; }
+.vt td.vt-v { min-width: 130px; }
+.vt .th-wrap { width: 120px; } .vt .th { width: 120px; height: 213px; }

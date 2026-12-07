@@ -44,7 +44,7 @@ export function deriveVersions(vs: CreativeVersion[], rootText?: Record<string, 
   return vs.map((ver) => ({ ver, st: stateOf(ver), changed: new Set((ver.change_set ?? []).map((c) => (c.field ? FIELD_ELEM[c.field] : undefined)).filter(Boolean) as Elem[]) }))
 }
 
-function Clamp({ t, n = 150 }: { t: string; n?: number }) {
+export function Clamp({ t, n = 150 }: { t: string; n?: number }) {
   const [open, setOpen] = useState(false)
   if (!t) return <span className="note">—</span>
   if (t.length <= n) return <>{t}</>

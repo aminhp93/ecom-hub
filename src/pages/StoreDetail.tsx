@@ -4,7 +4,6 @@ import { CREATIVE_NAV, hasPendingCreative } from '../creativeNav'
 import type { Store } from '../data/types'
 import { ProductInfoTable } from '../components/ProductInfoTable'
 import { CreativeBoard } from '../components/CreativeBoard'
-import { ChecklistPanel } from '../components/ChecklistPanel'
 import { SocialChannels } from '../components/SocialChannels'
 import { StoreResearchProducts, StoreResearch, type StoreId } from './StoreResearch'
 import { VideoReference } from './VideoReference'
@@ -42,12 +41,9 @@ export function StoreDetail({ store, stores, onSave }: Props) {
     <>
       <div className="head">
         <div className="grow">
-          <h1>
-            {store.name} <span className="sub">· {store.product}</span>
-          </h1>
+          <h1>{store.name}</h1>
         </div>
       </div>
-      <ChecklistPanel store={store} />
       <div className="tabs" role="tablist">
         {tabs.map(([k, label]) => (
           <button key={k} className="tab" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>
