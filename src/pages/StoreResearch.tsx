@@ -564,7 +564,7 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: Stor
  *  Phân tích thị trường (giá FastMoss, listing tương ứng, video related) nằm ở Market Research & Insight, không hiện ở đây. */
 function StoreMapping({ store }: { store: HubStore }) {
   const [detail, setDetail] = useState<StoreProduct | null>(null)
-  const list = store.products ?? []
+  const list = (store.products ?? []).filter((p) => !p.draft)
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
     <div className="stack">
