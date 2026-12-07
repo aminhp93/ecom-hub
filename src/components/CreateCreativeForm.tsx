@@ -81,9 +81,19 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
     // Mặc định: chỉ hiện ref khớp (mạnh/tốt). Ref cấu trúc và ref không khớp bị ẩn.
     return list.filter((x) => x.match !== 'none')
   }, [refs, product, showAllRefs])
-  const untagged = useMemo(() => refs.filter((r) => !r.extra || !(r.extra as Record<string, unknown>).fit), [refs])
+  // Số ref khớp (mạnh + tốt) cho từng sản phẩm — hiện ở bước 1 để biết SP nào có ref để chọn.
+  const refCounts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const p of products) {
+      const fit = p.fit ?? null
+      if (!fit) { m.set(p.real_id ?? p.id, -1); continue }
+      let n = 0
+      for (const r of refs) { if (matchRefToProduct(r, fit) !== 'none') n++ }
+      m.set(p.real_id ?? p.id, n)
+    }
+    return m
+  }, [products, refs])
   const ref = refs.find((r) => r.id === refId) ?? null
-  const refMatch = ref && product ? matchRefToProduct(ref, product.fit ?? null) : null
 
   const create = () => {
     if (!product || !ref) return
@@ -125,27 +135,23 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
 
   return (
     <Modal title="Tạo creative mới (quy trình V2)" onClose={onClose}>
-      <p className="note">Bước {step}/3 · {step === 1 ? 'Chọn sản phẩm trước' : step === 2 ? 'Chọn video reference (đã lọc theo sản phẩm)' : 'Chọn cách thay thế + loại video'} · Lưu thành Draft, chưa gen video.</p>
-
       {step === 1 && (
         <>
-          <Field label="Sản phẩm (bắt buộc)">
+          <Field label="Sản phẩm">
             <select value={productId} onChange={(e) => { setProductId(e.target.value); setRefId('') }}>
               <option value="">— Chọn sản phẩm —</option>
-              {products.map((p) => (
-                <option key={p.real_id ?? p.id} value={p.real_id ?? p.id}>
-                  {p.real_id ?? p.id} · {p.name} · ${p.price_sell_usd}
-                  {p.fit ? ` · dạng: ${(p.fit.form ?? []).join('/')}` : ' · chưa gắn fit tag'}
-                </option>
-              ))}
+              {products.map((p) => {
+                const key = p.real_id ?? p.id
+                const c = refCounts.get(key)
+                const countText = refsLoading ? '…' : c === -1 ? 'chưa gắn fit tag' : `${c} ref`
+                return (
+                  <option key={key} value={key}>
+                    {key} · {p.name} · ${p.price_sell_usd} · {countText}
+                  </option>
+                )
+              })}
             </select>
           </Field>
-          {product && (
-            <p className="note">
-              Đã chọn: <b>{product.name}</b> ({product.real_id ?? product.id}) · ${product.price_sell_usd}
-              {product.fit ? <> · fit tag: dạng {(product.fit.form ?? []).join(', ') || '—'} · hành động {(product.fit.cat_action ?? []).join(', ') || '—'}</> : ' · sản phẩm này chưa có fit tag — dropdown ref sẽ hiện tất cả ref.'}
-            </p>
-          )}
           {products.length === 0 && <p className="note">Store này chưa có sản phẩm.</p>}
           <div className="rowact">
             <button className="btn pri" disabled={!product} onClick={() => setStep(2)}>Tiếp → chọn reference</button>
@@ -156,7 +162,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
 
       {step === 2 && (
         <>
-          <Field label={`Video reference cho ${product?.name ?? ''} (đã lọc theo fit tag)`}>
+          <Field label="Video reference">
             <select value={refId} onChange={(e) => setRefId(e.target.value)} disabled={refsLoading}>
               <option value="">— Chọn video reference —</option>
               {ranked.map(({ ref: r, match }) => (
@@ -171,18 +177,8 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
           </label>
           {refsLoading && <p className="note">Đang tải danh sách reference…</p>}
           {refsError && <p className="note">Không tải được reference: {refsError}</p>}
-          {!refsLoading && !refsError && (
-            <p className="note">
-              {ranked.length} ref phù hợp · {refs.length - ranked.length} ref bị ẩn (không khớp hoặc là ref cấu trúc)
-              {untagged.length ? ` · ${untagged.length} ref chưa gắn tag (cần gắn tag trước khi gen)` : ''}
-            </p>
-          )}
-          {ref && (
-            <p className="note">
-              Đã chọn: <b>VR-{ref.ref_no}</b> · {ref.creator ?? ''} · {ref.product_name ?? ''}
-              {refMatch ? ` · ${MATCH_LABEL[refMatch]}` : ''}
-              {ref.drive_url ? <> · <a href={ref.drive_url} target="_blank" rel="noreferrer">Xem ref trên Drive</a></> : null}
-            </p>
+          {ref?.drive_url && (
+            <p className="note"><a href={ref.drive_url} target="_blank" rel="noreferrer">Xem ref trên Drive</a></p>
           )}
           <div className="rowact">
             <button className="btn" onClick={() => setStep(1)}>← Quay lại sản phẩm</button>
@@ -194,7 +190,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
 
       {step === 3 && (
         <>
-          <Field label="Loại video (flow_mode — ghi lúc tạo Draft)">
+          <Field label="Loại video">
             <label className="note" style={{ display: 'block' }}>
               <input type="radio" name="flowmode" checked={flowMode === 'social'} onChange={() => setFlowMode('social')} /> Social — không CTA, đăng được ngay
             </label>
@@ -202,23 +198,17 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
               <input type="radio" name="flowmode" checked={flowMode === 'sales'} onChange={() => setFlowMode('sales')} /> Sales — có CTA ở cuối video
             </label>
           </Field>
-          <Field label="Nhóm thay đổi so với ref (mặc định đổi cả 3 nhóm)">
+          <Field label="Nhóm thay đổi so với ref">
             <label className="note" style={{ display: 'block' }}>
               <input type="checkbox" checked={changeProduct} onChange={(e) => setChangeProduct(e.target.checked)} /> Đổi sản phẩm / artwork thành {product?.name ?? ''}
             </label>
             <label className="note" style={{ display: 'block' }}>
-              <input type="checkbox" checked={changeText} onChange={() => setChangeText(e.target.checked)} /> Đổi chữ theo sản phẩm + khách hàng (luôn bật theo V2)
+              <input type="checkbox" checked={changeText} onChange={() => setChangeText(e.target.checked)} /> Đổi chữ theo sản phẩm + khách hàng
             </label>
             <label className="note" style={{ display: 'block' }}>
               <input type="checkbox" checked={changeCharacter} onChange={(e) => setChangeCharacter(e.target.checked)} /> Đổi nhân vật (cùng vai + hành động)
             </label>
           </Field>
-          <p className="note">
-            Audio: dùng <b>audio gốc của ref</b> (luật khóa audio) · Quy trình: <b>{processDoc}</b> · Mọi thứ khác giữ nguyên theo ref (cảnh, góc máy, nhịp, cắt, thời lượng, fps).
-          </p>
-          <p className="note">
-            Tóm tắt: <b>{product?.name}</b> ({product?.real_id ?? product?.id}) + ref <b>VR-{ref?.ref_no}</b> · {flowMode === 'social' ? 'social (không CTA)' : 'sales (CTA cuối)'} · mã mới sẽ là <b>{store.id}-{nextCreativeNo(store)}-01</b>
-          </p>
           {saveError && <p className="note">Lỗi khi tạo Draft: {saveError}</p>}
           <div className="rowact">
             <button className="btn" onClick={() => setStep(2)}>← Quay lại reference</button>
