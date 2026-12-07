@@ -136,6 +136,52 @@ export interface Video {
   // KAN-132/P29: cột Input chỉ preview các asset chính (ảnh neo nhân vật + ảnh sản phẩm); file còn lại vào "Input phụ" (thu gọn)
   inputMain?: Array<{ path: string; role: string }>
   cost?: { tokens: string; tokensLeft?: string; attempts?: { anchor: number; clip1: number; clip2: number; total: number }; note?: string }
+  // V0 + tiêu chí phân tích ref (Andrew 07/12/2026): danh sách version trong extra.versions của creative (V0 = video ref gốc); phân tích ref trong extra.ref_analysis.
+  versions?: CreativeVersion[]
+  ref_analysis?: RefAnalysis
+  reference_id?: string
+  replacement_product?: { id?: string; name?: string; price?: number; reason?: string } | string
+  text_lines?: { hook?: string; mid?: string; cta_interest?: string }
+  mandatory_removals?: string[]
+}
+
+/** Tiêu chí phân tích một video reference: mỗi tiêu chí 1–2 dòng. Ghi vào video_refs.extra.analysis (khi UPDATE được mở) hoặc vào creative.extra.ref_analysis / versions[0].analysis. */
+export interface RefAnalysis {
+  date?: string
+  source?: string
+  duration_s?: number
+  music?: string
+  text_lines?: string
+  scene?: string
+  imagery?: string
+  structure_beats?: string
+  hook?: string
+  cta?: string
+  people?: string
+  tone_mood?: string
+}
+
+/** Một entry trong extra.versions của creative. v=0 là video reference gốc (không phải version gen, không chọn Final, không đăng). */
+export interface CreativeVersion {
+  v: number
+  version?: string
+  version_type?: string
+  form?: string
+  output_id?: string
+  drive_file_id?: string
+  drive_url?: string
+  path_rel?: string
+  reference_id?: string
+  ref_no?: number
+  ad_library_url?: string
+  duration_s?: number
+  spec?: string
+  note?: string
+  change_set?: Array<{ field?: string; from?: string; to?: string }>
+  change_reason?: string
+  verify_status?: string
+  verify_note?: string
+  analysis?: RefAnalysis
 }
 
 // KAN-115 B4: đánh giá cụ thể từng creative (ads vs social). Do Claude-A ghi, chờ verify.

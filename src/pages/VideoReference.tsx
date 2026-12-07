@@ -3,7 +3,9 @@ import { fetchVideoRefs, fetchRefUses, type RefUse, SOURCE_LABEL, STORE_LABEL, S
 import { drivePreviewUrl, driveFileUrl, fmtNum } from '../data/savedVideos'
 import { Pill } from '../components/ui'
 import { Modal } from '../components/Modal'
+import { RefCriteria } from '../components/RefAnalysis'
 import type { Store } from '../data/types'
+import type { RefAnalysis } from '../data/types'
 import { requestOpenCreative } from '../creativeNav'
 import { DEFAULT_SORT, SORT_LABEL, nextSort, sortRows, sortText, type SortKey, type SortState } from '../data/videoRefSort'
 
@@ -50,8 +52,22 @@ function SortBtn({ k, label, sort, onSort, title }: { k: SortKey; label: string;
   )
 }
 
-function Detail({ v, used, onClose }: { v: VideoRef; used: Used[]; onClose: () => void }) {
+function Detail({ v, used, stores, onClose }: { v: VideoRef; used: Used[]; stores?: Store[]; onClose: () => void }) {
   const row = (k: string, val: React.ReactNode) => <p style={{ margin: '0 0 4px' }}><b>{k}:</b> {val ?? '—'}</p>
+  // Tiêu chí phân tích (Andrew 07/12/2026): lấy từ video_refs.extra.analysis khi có; nếu chưa ghi được
+  // vào kho ref (UPDATE video_refs đang bị chặn) thì lấy từ creative đã dùng ref này (extra.ref_analysis / V0).
+  const ownAnalysis = (v.extra as { analysis?: RefAnalysis } | null)?.analysis
+  const creativeAnalysis = useMemo(() => {
+    if (ownAnalysis) return null
+    for (const u of used) {
+      const st = (stores ?? []).find((s) => s.id === u.sid)
+      const cv = st?.creative?.find((c) => c.id === u.id)
+      const a = cv?.ref_analysis ?? cv?.versions?.find((e) => e.v === 0)?.analysis
+      if (a) return { analysis: a, creativeId: u.id }
+    }
+    return null
+  }, [ownAnalysis, used, stores])
+  const analysis = ownAnalysis ?? creativeAnalysis?.analysis
   return (
     <Modal title={`VR-${v.ref_no} · ${v.product_name ?? v.creator ?? v.id}`} onClose={onClose} wide>
       {v.drive_file_id
@@ -73,6 +89,9 @@ function Detail({ v, used, onClose }: { v: VideoRef; used: Used[]; onClose: () =
       {row('GMV sản phẩm 28 / 90 ngày', `${usd(v.gmv_28d)} / ${usd(v.gmv_90d)}`)}
       {row('Ad chạy (ngày)', v.ad_days_running)}
       {v.metrics_note && <p className="note">{v.metrics_note}</p>}
+      <h3 style={{ margin: '12px 0 4px' }}>Tiêu chí phân tích</h3>
+      <RefCriteria analysis={analysis} />
+      {creativeAnalysis && <p className="note">Lấy từ creative {creativeAnalysis.creativeId} — chưa ghi được vào kho ref (UPDATE video_refs bị chặn, chờ Amin chạy SQL).</p>}
       <h3 style={{ margin: '12px 0 4px' }}>Quản lý</h3>
       {row('Trạng thái', <Pill tone={TONE[v.status] ?? 'idle'}>{v.status}</Pill>)}
       {row('Quyền dùng', v.rights_status)}
@@ -256,7 +275,7 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
           )}
         </>
       )}
-      {open ? <Detail v={open} used={usedOf(open)} onClose={() => setOpenId(null)} /> : null}
+      {open ? <Detail v={open} used={usedOf(open)} stores={stores} onClose={() => setOpenId(null)} /> : null}
     </div>
   )
 }

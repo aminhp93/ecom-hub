@@ -1509,6 +1509,19 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .vlist.vl-fit tr.vl-cz .vl-id .vl-ag { max-height: 2.6em; overflow: hidden; }
 .vl-dgrid section { max-height: 360px; overflow: auto; scrollbar-width: thin; }
 .vl-dgrid section.wide { max-height: 520px; }
+/* Yêu cầu (Andrew 07/12/2026): danh sách tiêu chí cô đọng, mỗi tiêu chí 1–2 dòng. */
+.ref-criteria { display: grid; gap: 3px 12px; margin: 0; }
+.ref-criteria > div { display: grid; grid-template-columns: 130px 1fr; gap: 8px; }
+.ref-criteria dt { font-weight: 600; }
+.ref-criteria dd { margin: 0; }
+/* Danh sách video trong detail creative: V0 ở đầu, rồi V1–V9. */
+.ver-list { display: flex; flex-direction: column; }
+.ver-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.ver-row:first-child { border-top: 0; padding-top: 0; }
+.ver-thumb .th-wrap { width: 120px; }
+.ver-thumb .th { width: 120px; height: 213px; }
+.ver-main { min-width: 0; display: grid; gap: 3px; }
+.ver-status { text-align: right; min-width: 110px; display: grid; gap: 3px; justify-items: end; }
 .vl-dgrid section.vl-dact { max-height: none; overflow: visible; }
 
 /* Market Research: tab theo store (KAN-135/P1) */
@@ -1819,25 +1832,3 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .td-ev.check { border-style: dashed; }
 .td-fit { color: var(--muted); font-size: calc(13px * var(--fs, 1)); }
 @media (max-width: 720px) { .td-bhead { display: none; } .td-bhead, .td-brow { grid-template-columns: 1fr; gap: 6px; } .td-br { border-left: 0; padding-left: 0; } }
-
-/* Chi tiết creative (KAN-165, 07/12/2026): đầu vào trên, output theo version dưới */
-.cd-h { margin: 14px 0 6px; font-size: calc(13px * var(--fs)); border-bottom: 1px solid var(--border, #ddd); padding-bottom: 3px; }
-.cd-h:first-child { margin-top: 0; }
-.cd-ul { margin: 0; padding-left: 16px; }
-.cd-rev { margin: 0 0 8px; padding: 6px 10px; border-radius: 6px; background: #fdecec; color: #8a1c1c; font-size: calc(12px * var(--fs)); }
-.cv-wrap { overflow-x: auto; }
-.cv-tbl { border-collapse: collapse; width: 100%; min-width: 1100px; font-size: calc(12px * var(--fs)); }
-.cv-tbl th, .cv-tbl td { border: 1px solid var(--border, #ddd); padding: 6px 8px; vertical-align: top; text-align: left; }
-.cv-tbl th { background: var(--bg-soft, #f5f5f5); position: sticky; top: 0; }
-.cv-v { white-space: nowrap; }
-.cv-pv { width: 150px; height: 266px; border: 0; background: #000; border-radius: 4px; }
-.cv-ch ul { margin: 0; padding-left: 14px; }
-.cv-from { color: var(--muted); }
-.cv-to i, .cv-from i { font-style: normal; opacity: .6; }
-.cv-chg { background: #fff6d6; }
-.cv-why { margin-top: 4px; color: var(--muted); }
-
-.ra { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 8px; }
-.ra-pv { flex: 0 0 auto; width: 270px; }
-.ra-v { width: 270px; height: 480px; border: 0; background: #000; border-radius: 6px; display: block; }
-.ra-tb { flex: 1 1 320px; min-width: 0; }

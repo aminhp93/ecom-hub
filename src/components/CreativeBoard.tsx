@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useState } from 'react'
-import type { Store, Video, VideoInput } from '../data/types'
+import type { CreativeVersion, Store, Video, VideoInput } from '../data/types'
 import { uid } from '../data/template'
 import { Modal } from './Modal'
 import { Field, Media, Pill, DriveLink } from './ui'
+import { RefCriteria } from './RefAnalysis'
+import { drivePreviewUrl } from '../data/savedVideos'
 import type { GenKit, GateState, VideoFlow } from '../data/types'
 import { FlowGates } from './VideoFlowTab'
 import { groupCreatives, parseVid } from '../data/creativeGroups'
@@ -15,7 +17,6 @@ import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEv
 import { CreativeVideoRef } from './CreativeVideoRef'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
-import { VersionTable, RefAnalysis } from './CreativeVersions'
 
 // Đối chiếu bài social với creative: post.creative, tiền tố tiêu đề "<ID> · ", tiền tố id bài, tên file media. Chỉ đọc, không ghi.
 const SOC_CH = [['FB', 'FB'], ['IG', 'IG'], ['TT', 'TikTok'], ['YT', 'YT']] as const
@@ -493,46 +494,132 @@ function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Vide
   )
 }
 
-// Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢). Bố cục (Amin 07/12/2026): trên cùng = YÊU CẦU / ĐẦU VÀO của creative; bên dưới = OUTPUT theo version (v1, v2, ...) kèm bảng thay đổi.
-function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void }) {
-  const hasVersions = !!v.versions?.length
-  const tl = v.text_lines
+/** Nhãn dạng video: gồm cả 2 tên cũ (sales/social) và 2 tên mới (sales_video/social_structure, Andrew 06/12/2026). */
+function videoTypeLabel(t?: string): string {
+  if (t === 'sales_video' || t === 'sales') return 'Sales video'
+  if (t === 'social_structure' || t === 'social') return 'Social structure'
+  return t ?? '—'
+}
+
+/** Nội dung thay đổi chính của 1 version, 1 dòng: lấy từ change_set[0].to, fallback câu đầu của change_reason. */
+function mainChange(e: CreativeVersion): string {
+  const to = (e.change_set?.[0]?.to ?? '').trim()
+  if (to) return to.length > 140 ? `${to.slice(0, 137)}…` : to
+  const r = (e.change_reason ?? '').split(/(?<=[.!?])\s/)[0].trim()
+  if (r) return r.length > 140 ? `${r.slice(0, 137)}…` : r
+  return e.version_type === 'reference' ? 'Video gốc của đối thủ — chỉ đối chiếu' : '—'
+}
+
+/** Nguồn preview của 1 version: ưu tiên path_rel (/media/), rồi Drive preview từ drive_file_id. */
+function versionPreviewSrc(e: CreativeVersion): string | undefined {
+  if (e.path_rel) return e.path_rel
+  if (e.drive_file_id) return drivePreviewUrl(e.drive_file_id)
+  if (e.drive_url) return e.drive_url
+  return undefined
+}
+
+function VerifyPill({ e }: { e: CreativeVersion }) {
+  const s = e.verify_status
+  if (!s) return <span className="note">—</span>
+  const tone = s === 'PASS' ? 'ok' : /chưa/i.test(s) ? 'warn' : 'idle'
+  return <><Pill tone={tone}>{s}</Pill>{e.verify_note ? <div className="note">{e.verify_note}</div> : null}</>
+}
+
+/**
+ * Danh sách tất cả video của creative (Andrew 07/12/2026): V0 — Video reference / video gốc ở đầu
+ * (KHÔNG gọi là "preview", không có trạng thái verify/chọn Final, chỉ để đối chiếu), tiếp theo là
+ * V1–V9 là các version mình tạo ra để thử nghiệm. Mỗi video: số version, dạng, thay đổi chính (1 dòng),
+ * trạng thái verify, nút xem video.
+ */
+function VersionList({ versions }: { versions: CreativeVersion[] }) {
   return (
-    <div className="cd">
-      <h3 className="cd-h">Yêu cầu · đầu vào</h3>
-      <div className="vl-dgrid">
-        <section><h4>Creative</h4><div><b>{v.id}</b>{(v.draft ?? !v.media) ? <> <Pill tone="warn">Draft</Pill></> : <> <Pill tone="ok">Approved</Pill></>}</div><div className="note">{v.title}</div><div><b>Type:</b> {v.video_type === 'sales' ? 'Sales' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Cập nhật:</b> {v.last_updated ?? '—'}</div>{v.approved_by ? <div className="note">Approved by {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</section>
-        <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div>{v.hypothesis ? <div><b>Giả thuyết:</b> {v.hypothesis}</div> : null}</section>
-        <section className="wide"><h4>Video reference</h4><RefAnalysis v={v} /><CreativeVideoRef v={v} /><div><b>Variant:</b> {v.variant_change || 'No change'}</div></section>
-        {tl ? <section><h4>Chữ trong video</h4>{Object.entries(tl).map(([k, t]) => <div key={k}><b>{k}:</b> {t}</div>)}</section> : null}
-        {v.locked_fields?.length ? <section><h4>Khóa cố định</h4><ul className="cd-ul">{v.locked_fields.map((t, i) => <li key={i}>{t}</li>)}</ul></section> : null}
-        <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
-        <section><h4>Input</h4>{v.inputs ? <InputList v={v} /> : <UsedInputs store={store} v={v} />}</section>
-        <section className="wide"><h4>Checklist đầu vào</h4>{v.flowChecks ? <ChecklistTable v={v} /> : (
-          <div className="vl-gates">
-            <div><span className="gh">Cổng A · Prompt (trước gen)</span><GateCell v={v} k="A" /></div>
-            <div><span className="gh">Cổng C · Ảnh neo</span><GateCell v={v} k="C" /></div>
-            <div><span className="gh">Cổng B · Video (sau gen)</span><GateCell v={v} k="B" /></div>
+    <div className="ver-list">
+      {versions.map((e) => {
+        const isRef = e.v === 0 || e.version_type === 'reference'
+        const src = versionPreviewSrc(e)
+        return (
+          <div key={e.v} className="ver-row">
+            <div className="ver-thumb">{src ? <Thumb list={[src]} /> : <span className="note">Chưa có file</span>}</div>
+            <div className="ver-main">
+              <div>
+                <b>{isRef ? 'V0 — Video reference / video gốc' : `V${e.v}${e.version ? ` — ${e.version}` : ''}`}</b>
+                {e.form && !isRef ? <> · <Pill tone={e.form === 'interest_cta' ? 'warn' : 'idle'}>{e.form}</Pill></> : null}
+                {e.duration_s ? <span className="note"> · {e.duration_s}s</span> : null}
+                {e.spec ? <span className="note"> · {e.spec}</span> : null}
+              </div>
+              {isRef ? (
+                <>
+                  <div className="note">{e.note ?? 'Video tham khảo duy nhất để đối chiếu.'}</div>
+                  <div>{e.ad_library_url ? <a href={e.ad_library_url} target="_blank" rel="noreferrer">Ad Library</a> : null}{e.drive_url ? <> · <a href={e.drive_url} target="_blank" rel="noreferrer">Mở trên Drive</a></> : null}</div>
+                </>
+              ) : (
+                <>
+                  <div><b>Thay đổi:</b> {mainChange(e)}</div>
+                  <div>{e.drive_url ? <a href={e.drive_url} target="_blank" rel="noreferrer">Mở trên Drive</a> : src && /^https?:/.test(src) ? <a href={src} target="_blank" rel="noreferrer">Mở video</a> : src ? <a href={`/media/${src.split('/').map(encodeURIComponent).join('/')}`} target="_blank" rel="noreferrer">Mở video</a> : null}</div>
+                </>
+              )}
+            </div>
+            <div className="ver-status">
+              {isRef ? <><span className="note">—</span><div className="note">chỉ đối chiếu</div></> : <VerifyPill e={e} />}
+            </div>
           </div>
-        )}</section>
-      </div>
-
-      <h3 className="cd-h">Output theo version{hasVersions ? ` · ${v.versions!.length} version` : ''}</h3>
-      {v.amin_review ? <div className="cd-rev bad">Amin {v.amin_review.date}: <b>{v.amin_review.verdict}</b>{v.amin_review.note ? ` · ${v.amin_review.note}` : ''}</div> : null}
-      {hasVersions ? <VersionTable v={v} /> : (
-        <div className="vl-dgrid">
-          <section><h4>Video</h4><div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div></section>
-          {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
-        </div>
-      )}
-
-      <h3 className="cd-h">Kết luận · social</h3>
-      <div className="vl-dgrid">
-        <section><h4>Kết luận</h4><ConclusionCell store={store} v={v} /></section>
-        <section><h4>Đánh giá</h4><ReviewCell v={v} /></section>
-        <section><h4>Social</h4><SocialCell store={store} v={v} /></section>
-        <section className="vl-dact"><button className="link" onClick={onEdit}>Sửa</button><button className="link bad" onClick={onRemove}>Xóa</button></section>
-      </div>
+        )
+      })}
     </div>
+  )
+}
+
+/** Yêu cầu của creative, ngắn gọn: dạng video, SP thay thế, chữ, quy tắc bắt buộc (lấy từ extra). */
+function CreativeReqs({ v }: { v: Video }) {
+  const rp = v.replacement_product
+  const rpText = typeof rp === 'string' ? rp : rp ? `${rp.name ?? rp.id ?? ''}${rp.id ? ` (${rp.id})` : ''}${rp.price != null ? ` · $${rp.price}` : ''}` : null
+  const tl = v.text_lines
+  const rules = (v.mandatory_removals ?? []).join('; ')
+  if (!v.video_type && !rpText && !tl && !rules) return null
+  return (
+    <dl className="ref-criteria" style={{ marginTop: 8 }}>
+      {v.video_type ? <div><dt>Dạng video</dt><dd>{videoTypeLabel(v.video_type as string)}</dd></div> : null}
+      {rpText ? <div><dt>SP thay thế</dt><dd>{rpText}</dd></div> : null}
+      {tl?.hook ? <div><dt>Chữ · hook</dt><dd>{tl.hook}</dd></div> : null}
+      {tl?.mid ? <div><dt>Chữ · giữa</dt><dd>{tl.mid}</dd></div> : null}
+      {tl?.cta_interest ? <div><dt>Chữ · CTA</dt><dd>{tl.cta_interest}</dd></div> : null}
+      {rules ? <div><dt>Quy tắc</dt><dd>{rules}</dd></div> : null}
+    </dl>
+  )
+}
+
+// Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢).
+function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void }) {
+  const versions = (v.versions ?? []).slice().sort((a, b) => a.v - b.v)
+  const v0 = versions.find((e) => e.v === 0)
+  const analysis = v0?.analysis ?? v.ref_analysis
+  return (
+        <div className="vl-dgrid">
+          <section className="wide"><h4>Yêu cầu</h4>
+            <RefCriteria analysis={analysis} />
+            <CreativeReqs v={v} />
+          </section>
+          <section className="wide"><h4>Danh sách video</h4>
+            {versions.length ? <VersionList versions={versions} /> : <div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div>}
+          </section>
+          <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
+          <section><h4>Type / Reference / Variant</h4><div><b>Type:</b> {v.video_type === 'sales' ? 'Sales' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Reference:</b> {v.ref_drive_url ? <a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a> : 'No reference'}{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</div><div><b>Variant:</b> {v.variant_change || 'No change'}</div><div><b>Approval status:</b> {(v.draft ?? !v.media) ? 'Draft' : 'Approved'}{v.approved_by ? <div className="note">Approved by {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</div></section>
+          {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
+          <section><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
+          <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
+          <section><h4>Input</h4>{v.inputs ? <InputList v={v} /> : <UsedInputs store={store} v={v} />}</section>
+          <section className="wide"><h4>Checklist</h4>{v.flowChecks ? <ChecklistTable v={v} /> : (
+            <div className="vl-gates">
+              <div><span className="gh">Cổng A · Prompt (trước gen)</span><GateCell v={v} k="A" /></div>
+              <div><span className="gh">Cổng C · Ảnh neo</span><GateCell v={v} k="C" /></div>
+              <div><span className="gh">Cổng B · Video (sau gen)</span><GateCell v={v} k="B" /></div>
+            </div>
+          )}</section>
+          <section><h4>Kết luận</h4><ConclusionCell store={store} v={v} /></section>
+          <section><h4>Đánh giá</h4><ReviewCell v={v} /></section>
+          <section><h4>Social</h4><SocialCell store={store} v={v} /></section>
+          <section><h4>Cập nhật</h4><div>{v.last_updated ?? '—'}</div></section>
+          <section className="vl-dact"><button className="link" onClick={onEdit}>Sửa</button><button className="link bad" onClick={onRemove}>Xóa</button></section>
+        </div>
   )
 }
