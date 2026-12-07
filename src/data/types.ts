@@ -103,7 +103,14 @@ export interface Video {
   // Cột Draft (Amin 25/11/2026): true = bản nháp chưa chốt/chưa gen; bỏ trường này thì suy từ việc chưa có video
   draft?: boolean
   // Phân loại video (Amin 06/12/2026): 'sales' = video bán hàng (có cấu trúc bán hàng / CTA), 'social' = video social chỉ để tăng tương tác. Nằm trong extra của creative trên Supabase.
-  video_type?: 'sales' | 'social'
+  // Giá trị chuẩn hiện tại là 'sales_video' / 'social_structure' (quy tắc video_type 06/12/2026); 2 tên cũ giữ để tương thích dữ liệu cũ.
+  // LƯU Ý: cột Type ở bảng Creative vẫn chỉ nhận 'sales'/'social' nên creative mới (social_structure) sẽ hiện "—" cho tới khi sửa bug đó (việc riêng, ngoài phạm vi này).
+  video_type?: 'sales' | 'social' | 'sales_video' | 'social_structure'
+  // Trạng thái chờ gen (Andrew 07/12/2026): 'awaiting_gen' = Draft vừa tạo từ UI Tạo creative, đang chờ agent gen video thật. Hiện pill "Đang chờ gen" trong list Creative.
+  gen_status?: 'awaiting_gen' | 'generating' | 'ready'
+  // Tiêu chí đã duyệt khi tạo Draft từ UI (extra.approved_criteria): key = 1 trong 10 tiêu chí phân tích ref, value = câu tiêu chí đã duyệt; criteria_source ghi nguồn phân tích.
+  approved_criteria?: Record<string, string>
+  criteria_source?: string
   // Link Drive của video reference để xem preview / so sánh trực tiếp; ref_label là nhãn phụ của ref. Không có thì UI hiện "No reference".
   ref_drive_url?: string
   ref_label?: string
