@@ -1,10 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import type { CreativeVersion, Store, Video, VideoInput } from '../data/types'
 import { uid } from '../data/template'
 import { Modal } from './Modal'
 import { Field, Media, Pill, DriveLink } from './ui'
-import { Clamp } from './CreativeVersions'
-import { drivePreviewUrl, driveFileUrl, driveDownloadUrl } from '../data/savedVideos'
+import { RefCriteria } from './RefAnalysis'
+import { drivePreviewUrl } from '../data/savedVideos'
 import type { GenKit, GateState, VideoFlow } from '../data/types'
 import { FlowGates } from './VideoFlowTab'
 import { groupCreatives, parseVid } from '../data/creativeGroups'
@@ -15,7 +15,7 @@ import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
 import { CreativeVideoRef } from './CreativeVideoRef'
-import { CreateCreativeModal } from './CreateCreative'
+import { CreateCreativeForm } from './CreateCreativeForm'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
 
@@ -62,66 +62,34 @@ function VersionHistory({ store, g, open = false }: { store: Store; g?: Creative
   )
 }
 
-/** Ảnh/preview nhỏ nhất cho cột Video: khung hình giây 0,5 (preload metadata, không tải cả file); rê chuột để xem thử (tắt tiếng). Bấm để mở trình phát có nút dừng/tua/tải về. */
-export function Thumb({ list }: { list: string[] }) {
+/** Ảnh/preview nhỏ nhất cho cột Video: khung hình giây 0,5 (preload metadata, không tải cả file); rê chuột để xem thử (tắt tiếng). */
+function Thumb({ list }: { list: string[] }) {
   const [bad, setBad] = useState(false)
-  const [open, setOpen] = useState(false)
   const src = list[0]
   if (!src || bad) return <span className="note">Chưa có</span>
   const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
   const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
   const drivePreview = /drive\.google\.com\/file\/d\/[^/]+\/preview/.test(src)
-  const openPlayer = () => setOpen(true)
   return (
-    <>
-      <span className="th-wrap" title={`${src.split('/').pop()} — bấm để xem với nút dừng / tải về`} role="button" tabIndex={0} style={{ cursor: 'pointer' }}
-        onClick={openPlayer} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer() } }}>
-        {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBad(true)} />
-          : drivePreview ? <iframe className="th" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
-          : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBad(true)}
-              onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
-        <i className="th-play" aria-hidden="true">▶</i>
-        {list.length > 1 ? <i className="th-n">{list.length}</i> : null}
-      </span>
-      {open ? <ThumbPlayer src={src} onClose={() => setOpen(false)} /> : null}
-    </>
-  )
-}
-
-/** Trình phát mở rộng khi bấm vào Thumb: video có đủ nút play/tạm dừng/tua/âm lượng/toàn màn hình + nút Tải về. Ảnh thì hiện ảnh lớn + Tải về. Drive preview thì dùng player của Drive + Tải về qua link export. */
-function ThumbPlayer({ src, onClose }: { src: string; onClose: () => void }) {
-  const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
-  const name = src.split('/').pop() ?? 'video'
-  const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
-  const driveId = src.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]
-  const external = driveId != null || /^https?:/.test(src)
-  const downloadHref = driveId ? driveDownloadUrl(driveId) : /^https?:/.test(src) ? url : `${url}?download=1`
-  return (
-    <Modal title={name} onClose={onClose}>
-      {isImg ? <img className="fin-pv" src={url} alt={name} />
-        : driveId ? <iframe title={name} src={drivePreviewUrl(driveId)} style={{ width: '100%', aspectRatio: '9 / 16', maxHeight: '55vh', border: 0, background: '#111' }} allow="autoplay; encrypted-media" allowFullScreen />
-        : <video className="fin-pv" src={url} controls autoPlay playsInline preload="metadata" />}
-      <div className="rowact">
-        {external
-          ? <a className="btn pri" href={downloadHref} target="_blank" rel="noreferrer">Tải về</a>
-          : <a className="btn pri" href={downloadHref} download>Tải về</a>}
-        {driveId ? <a className="btn" href={driveFileUrl(driveId)} target="_blank" rel="noreferrer">Mở trên Drive</a> : null}
-        <button className="btn" onClick={onClose}>Đóng</button>
-      </div>
-      <p className="note">{driveId ? 'Video trên Drive: trình phát của Drive đã có nút dừng/tua; nút Tải về mở link tải trực tiếp của Drive.' : 'Video phát bằng trình phát của trình duyệt: dừng, tua, âm lượng, toàn màn hình.'}</p>
-    </Modal>
+    <span className="th-wrap" title={src.split('/').pop()}>
+      {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBad(true)} />
+        : drivePreview ? <iframe className="th" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
+        : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBad(true)}
+            onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
+      {list.length > 1 ? <i className="th-n">{list.length}</i> : null}
+    </span>
   )
 }
 /** Ô Reference: preview xem ngay ở trên (cùng pattern Thumb của cột Video), dưới là nhãn ref + link mở Drive. Ưu tiên ref_path_rel ('/media/…'); không có thì fallback iframe Drive preview suy từ ref_drive_url. */
-function RefCell({ v, bare }: { v: Video; bare?: boolean }) {
+function RefCell({ v }: { v: Video }) {
   const path = v.ref_path_rel
   const driveId = !path ? v.ref_drive_url?.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1] : undefined
   if (!path && !driveId && !v.ref_drive_url) return <span className="note">No reference</span>
   return (
     <>
       {path ? <Thumb list={[path]} /> : driveId ? <Thumb list={[`https://drive.google.com/file/d/${driveId}/preview`]} /> : null}
-      {!bare && v.ref_label ? <div className="note">{v.ref_label}</div> : null}
-      {!bare && v.ref_drive_url ? <div><a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a></div> : null}
+      {v.ref_label ? <div className="note">{v.ref_label}</div> : null}
+      {v.ref_drive_url ? <div><a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a></div> : null}
     </>
   )
 }
@@ -147,8 +115,8 @@ interface Props {
 
 export function CreativeBoard({ store, onChange }: Props) {
   const [editing, setEditing] = useState<Video | 'new' | null>(null)
-  const [popup, setPopup] = useState<Video | null>(null)
   const [creating, setCreating] = useState(false)
+  const [popup, setPopup] = useState<Video | null>(null)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
 
@@ -174,19 +142,9 @@ export function CreativeBoard({ store, onChange }: Props) {
       alert(`Chưa ghi được việc duyệt "${v.id}" lên Supabase — creative vẫn ở trạng thái Draft, chưa phải bản chính thức.\n${e instanceof Error ? e.message : String(e)}`)
     })
   }
-  // Chọn version làm Final / "creative OK" (Amin 07/12/2026): ghi final_version vào creatives.extra (supabaseRepo.persistFinalVersion); lỗi thì báo rõ, không coi là đã chọn.
-  const pickFinal = (v: Video, e: CreativeVersion) => {
-    if (!window.confirm(`Chọn version ${e.v} làm video Final của ${v.id}?`)) return
-    void Promise.resolve(upsert({ ...v, final_version: e.v, final_by: 'Amin', final_at: new Date().toISOString().slice(0, 10) })).catch((err) => {
-      console.error('Chọn Final:', err)
-      alert(`Chưa ghi được Final cho "${v.id}" lên Supabase.\n${err instanceof Error ? err.message : String(err)}`)
-    })
-  }
-  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>('nodraft')
+  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>('all')
   const [page, setPage] = useState(1)
   const PAGE = 10
-  const [sort, setSortRaw] = useState<{ key: 'id' | 'type' | 'updated'; dir: 'asc' | 'desc' }>({ key: 'updated', dir: 'desc' })
-  const toggleSort = (key: 'id' | 'type' | 'updated') => { setSortRaw((o) => o.key === key ? { key, dir: o.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'updated' ? 'desc' : 'asc' }); setPage(1) }
   const setFilter = (f: 'all' | 'draft' | 'nodraft') => { setFilterRaw(f); setPage(1) }
   // Nhóm theo Creative ID: grid chỉ hiện version đang hiện (active) của mỗi ID; version khác nằm trong "Lịch sử phiên bản" của thẻ
   const groups = groupCreatives(store.creative).map((g) => {
@@ -199,12 +157,7 @@ export function CreativeBoard({ store, onChange }: Props) {
   const isDraft = (v: Video) => v.draft ?? !v.media
   const drafts = actives.filter(isDraft).length
   // Draft (chưa có video) lên đầu, giữ nguyên thứ tự còn lại
-  const allShown = [...actives.filter((v) => (filter === 'nodraft' ? !isDraft(v) : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => {
-    const byUpd = (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (Number(b.id.match(/-(\d+)-\d+$/)?.[1] ?? 0) - Number(a.id.match(/-(\d+)-\d+$/)?.[1] ?? 0)) || b.id.localeCompare(a.id)
-    if (sort.key === 'updated') return sort.dir === 'desc' ? byUpd : -byUpd
-    const c = sort.key === 'id' ? a.id.localeCompare(b.id, undefined, { numeric: true }) : (a.video_type ?? '').localeCompare(b.video_type ?? '')
-    return (sort.dir === 'asc' ? c : -c) || byUpd
-  })
+  const allShown = [...actives.filter((v) => (filter === 'nodraft' ? !isDraft(v) : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (Number(b.id.match(/-(\d+)-\d+$/)?.[1] ?? 0) - Number(a.id.match(/-(\d+)-\d+$/)?.[1] ?? 0)) || b.id.localeCompare(a.id))
   const pages = Math.max(1, Math.ceil(allShown.length / PAGE))
   const cur = Math.min(page, pages)
   const shown = allShown.slice((cur - 1) * PAGE, cur * PAGE)
@@ -215,27 +168,19 @@ export function CreativeBoard({ store, onChange }: Props) {
       <button className="btn" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Sau ›</button>
     </div>
   ) : null
-  // Xóa creative (Amin 07/12/2026): xóa mọi version cùng Creative ID (nếu không, version cũ sẽ lộ ra thay chỗ). Ghi bền ở supabaseRepo.persistCreativeRemoval (is_active=false); lỗi thì báo rõ.
-  const remove = (id: string) => {
-    const key = parseVid(id)?.key
-    const gone = (x: Video) => x.id === id || (!!key && parseVid(x.id)?.key === key)
-    void Promise.resolve(onChange({ ...store, creative: store.creative.filter((x) => !gone(x)), creativeArchive: (store.creativeArchive ?? []).filter((x) => !gone(x)) })).catch((e) => {
-      console.error('Xóa creative:', e)
-      alert(`Chưa xóa được "${id}" trên Supabase — creative vẫn còn.\n${e instanceof Error ? e.message : String(e)}`)
-    })
-  }
+  const remove = (id: string) => onChange({ ...store, creative: store.creative.filter((x) => x.id !== id) })
 
   return (
     <>
       <div className="bar">
         <h2>Creative</h2>
         <span className="sp" />
-        {([['nodraft', `Chính thức ${actives.length - drafts}`], ['draft', `Draft ${drafts}`]] as const).map(([k, l]) => (
+        {([['all', `Tất cả (gồm draft) ${actives.length}`], ['draft', `Có draft ${drafts}`], ['nodraft', `Không draft ${actives.length - drafts}`]] as const).map(([k, l]) => (
           <button key={k} className={filter === k ? 'btn pri' : 'btn'} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
         <button className={view === 'card' ? 'btn pri' : 'btn'} aria-pressed={view === 'card'} aria-label="Xem dạng thẻ" title="Dạng thẻ" onClick={() => setView('card')}>▦</button>
         <button className={view === 'list' ? 'btn pri' : 'btn'} aria-pressed={view === 'list'} aria-label="Xem dạng danh sách" title="Dạng danh sách" onClick={() => setView('list')}>☰</button>
-        <button className="btn pri" onClick={() => setCreating(true)}>＋ Create creative</button>
+        <button className="btn pri" onClick={() => setCreating(true)}>+ Tạo creative (V2)</button>
       </div>
       {store.creative.length === 0 ? (
         <div className="card"><p>Store này chưa có video. Thêm video hoặc angle đầu tiên để bắt đầu.</p></div>
@@ -246,7 +191,7 @@ export function CreativeBoard({ store, onChange }: Props) {
                   <table className="vlist vl-fit">
                     <colgroup><col style={{ width: '13%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '13%' }} /><col style={{ width: '21%' }} /><col style={{ width: '17%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /></colgroup>
                     <thead><tr>
-                      <th aria-sort={sort.key === 'id' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('id')} title="Bấm để sắp xếp">ID{sort.key === 'id' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th><th aria-sort={sort.key === 'type' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('type')} title="Bấm để sắp xếp">Type{sort.key === 'type' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th><th>Video</th><th>Reference</th><th>Variant</th><th>Social</th><th aria-sort={sort.key === 'updated' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('updated')} title="Bấm để sắp xếp">Updated{sort.key === 'updated' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th><th>Approve</th>
+                      <th>ID</th><th>Video</th><th>Type</th><th>Reference</th><th>Variant</th><th>Social</th><th>Updated</th><th>Approve</th>
                     </tr></thead>
                     <tbody>
                       {shown.map((v) => {
@@ -268,14 +213,13 @@ export function CreativeBoard({ store, onChange }: Props) {
                 <div className="vgrid">
                   {list.map((v) => (
                     <div className="vid" key={v.id}>
-                      {(finalSrc(v) ?? v.media) ? <div className="vmedia">{(finalSrc(v) ? [finalSrc(v)!] : mediaList(v.media!)).map((m) => <Media key={m} src={m} />)}</div> : <div className="thumb">Chưa có video</div>}
+                      {v.media ? <div className="vmedia">{mediaList(v.media).map((m) => <Media key={m} src={m} />)}</div> : <div className="thumb">Chưa có video</div>}
                       <div className="vbody">
                         <div className="bar">
                           <b>{v.id}</b>
                           <Pill tone={v.status === 'Đã qua cổng' ? 'ok' : 'warn'}>{v.status}</Pill>
                           <Pill>Cổng {v.gate}</Pill>
                           {isDraft(v) && <Pill tone="warn">Draft</Pill>}
-                          {v.gen_status === 'awaiting_gen' && <Pill tone="warn">Đang chờ gen</Pill>}
                         </div>
                         <FlowGates v={v} />
                         <ConclusionCell store={store} v={v} />
@@ -305,9 +249,9 @@ export function CreativeBoard({ store, onChange }: Props) {
           {pager}
         </>
       )}
-      {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={store.creative.find((x) => x.id === popup.id) ?? popup} g={gOf.get(popup.id)} onPickFinal={(e) => pickFinal(store.creative.find((x) => x.id === popup.id) ?? popup, e)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
+      {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={popup} g={gOf.get(popup.id)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
-      {creating && <CreateCreativeModal store={store} onClose={() => setCreating(false)} onCreated={async (fresh) => { setCreating(false); await onChange(fresh) }} />}
+      {creating && <CreateCreativeForm store={store} onSave={(v) => { void upsert(v); setCreating(false) }} onClose={() => setCreating(false)} />}
     </>
   )
 }
@@ -537,18 +481,15 @@ function CostLine({ v, full }: { v: Video; full?: boolean }) {
 
 // Hàng gọn: mỗi ô tối đa 1–2 dòng, chỉ tóm tắt; mở hàng để xem đủ.
 function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Video; g?: CreativeGroup; onPopup: () => void; onApprove: () => void }) {
-  // Có version Final (Amin chọn) thì cột Video hiện đúng bản đó, không phải v.media cũ.
-  const finSrc = finalSrc(v)
-  const shownMedia = finSrc ? [finSrc] : v.media ? mediaList(v.media) : []
-  const nMedia = shownMedia.length
+  const nMedia = v.media ? mediaList(v.media).length : 0
   const nOld = (g?.history.length ?? 0) + (v.archive?.length ?? 0)
   const draft = v.draft ?? !v.media
   return (
     <tr className="vl-cz" id={`row-${v.id}`}>
-      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}{v.gen_status === 'awaiting_gen' ? <Pill tone="warn">Đang chờ gen</Pill> : null}{v.final_version !== undefined ? <Pill tone="ok">Final: version {v.final_version}</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
+      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
+      <td className="vl-media">{nMedia ? <Thumb list={mediaList(v.media!)} /> : <span className="note">Chưa có</span>}</td>
       <td className="vl-type">{v.video_type === 'sales' ? <Pill tone="ok">Sales</Pill> : v.video_type === 'social' ? <Pill>Social</Pill> : <span className="note">—</span>}</td>
-      <td className="vl-media">{nMedia ? <Thumb key={shownMedia[0]} list={shownMedia} /> : <span className="note">Chưa có</span>}</td>
-      <td className="vl-ref"><RefCell v={v} bare /></td>
+      <td className="vl-ref"><RefCell v={v} /></td>
       <td className="vl-var"><div className="cz-clamp">{v.variant_change || 'No change'}</div></td>
       <td className="vl-soc"><SocialCell store={store} v={v} /></td>
       <td className="vl-upd" style={{ whiteSpace: 'nowrap' }}>{v.last_updated ?? <span className="note">—</span>}</td>
@@ -573,47 +514,6 @@ function mainChange(e: CreativeVersion): string {
   return e.version_type === 'reference' ? 'Video gốc của đối thủ — chỉ đối chiếu' : '—'
 }
 
-const isRefVersion = (e: CreativeVersion) => e.v === 0 || e.version_type === 'reference' || e.form === 'reference'
-// Trường của change_set → tiêu chí phân tích (dùng khi version chưa có analysis riêng, vd WhiskerWall 120-01)
-const CS_FIELD: Record<string, keyof NonNullable<CreativeVersion['analysis']>> = { hook: 'hook', duration: 'duration_s', end_text: 'cta', presenter: 'people' }
-
-/**
- * Bù dữ liệu thiếu của version khi hiển thị (không ghi DB): (1) version chưa có file thì lấy từ danh sách media của creative,
- * khớp theo đuôi output_id (v1, v1-cta), không khớp được thì theo thứ tự; (2) version chưa có analysis thì suy từ change_set của chính nó
- * và của version cha (cùng footage). Chỉ dùng trường có thật trong dữ liệu, không bịa; nhạc/cảnh/hình ảnh chưa ghi thì vẫn để "—".
- */
-function enrichVersions(v: Video): CreativeVersion[] {
-  const vs = (v.versions ?? []).slice().sort((a, b) => a.v - b.v)
-  const media = v.media ? mediaList(v.media) : []
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-  let gi = -1
-  return vs.map((e) => {
-    if (isRefVersion(e)) return e
-    gi++
-    let out = e
-    if (!versionPreviewSrc(e) && media.length) {
-      const tail = norm((e.output_id ?? '').split(':').pop() ?? '')
-      const hit = (tail ? media.find((m) => norm((m.split('/').pop() ?? '').replace(/\.[a-z0-9]+$/i, '')).endsWith(tail)) : undefined) ?? media[gi]
-      if (hit) out = { ...out, path_rel: hit }
-    }
-    const parent = e.parent ? vs.find((x) => x.output_id === e.parent) : undefined
-    const ana: Record<string, string> = {}
-    for (const x of [e, parent]) for (const c of x?.change_set ?? []) {
-      const k = CS_FIELD[c.field ?? '']
-      if (k && c.to && !(k in ana)) ana[k] = k === 'duration_s' ? (c.to.match(/^[\d.,]+/)?.[0] ?? c.to) : c.to
-    }
-    if (Object.keys(ana).length) out = { ...out, analysis: { ...ana, ...(e.analysis ?? {}) } as CreativeVersion['analysis'] }
-    return out
-  })
-}
-
-/** Nguồn video của version Final (nếu Amin đã chọn và version có file); không có thì undefined để UI dùng v.media. */
-function finalSrc(v: Video): string | undefined {
-  if (v.final_version === undefined) return undefined
-  const e = enrichVersions(v).find((x) => x.v === v.final_version)
-  return e ? versionPreviewSrc(e) : undefined
-}
-
 /** Nguồn preview của 1 version: ưu tiên path_rel (/media/), rồi Drive preview từ drive_file_id. */
 function versionPreviewSrc(e: CreativeVersion): string | undefined {
   if (e.path_rel) return e.path_rel
@@ -629,87 +529,47 @@ function VerifyPill({ e }: { e: CreativeVersion }) {
   return <><Pill tone={tone}>{s}</Pill>{e.verify_note ? <div className="note">{e.verify_note}</div> : null}</>
 }
 
-/** Trình phát trực tiếp trong bảng version: bấm vào video để phát/dừng (có thanh điều khiển), nút Phóng to (toàn màn hình) và Tải về. Không mở popup. */
-function InlinePlayer({ src }: { src: string }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const drive = /drive\.google\.com\/file\/d\/[^/]+\/preview/.test(src)
-  const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
-  const name = src.split('/').pop()?.split('?')[0] || 'video.mp4'
-  if (drive) return (
-    <div className="ip">
-      <iframe className="ip-v" src={url} allow="autoplay; encrypted-media" allowFullScreen title={name} />
-      <div className="ip-b"><a className="btn" href={url.replace('/preview', '/view')} target="_blank" rel="noreferrer">Mở Drive</a></div>
-    </div>
-  )
-  return (
-    <div className="ip">
-      <video ref={ref} className="ip-v" src={`${url}#t=0.1`} controls playsInline preload="metadata"
-        onClick={(e) => { const el = e.currentTarget; const r = el.getBoundingClientRect(); if (e.clientY - r.top < r.height - 40) { e.preventDefault(); if (el.paused) void el.play().catch(() => {}); else el.pause() } }} />
-      <div className="ip-b">
-        <button type="button" className="btn" title="Phóng to (toàn màn hình)" onClick={() => { void ref.current?.requestFullscreen?.() }}>⛶ Phóng to</button>
-        <a className="btn" href={url} download={name} title="Tải video về máy">⬇ Tải</a>
-      </div>
-    </div>
-  )
-}
-
-/** Lấy giá trị tiêu chí phân tích; chấp nhận cả khóa cũ tiếng Việt (chu, canh, nhac…) lẫn khóa mới. */
-const ANA_COLS: Array<{ label: string; keys: string[] }> = [
-  { label: 'Nhạc', keys: ['music', 'nhac'] },
-  { label: 'Chữ', keys: ['text_lines', 'chu'] },
-  { label: 'Cảnh', keys: ['scene', 'canh'] },
-  { label: 'Hình ảnh', keys: ['imagery', 'hinh_anh'] },
-  { label: 'Thời lượng', keys: ['duration_s', 'thoi_luong'] },
-  { label: 'Cấu trúc / nhịp', keys: ['structure_beats', 'cau_truc'] },
-  { label: 'Hook', keys: ['hook'] },
-  { label: 'CTA', keys: ['cta'] },
-  { label: 'Nhân vật', keys: ['people', 'nhan_vat'] },
-  { label: 'Tone', keys: ['tone_mood', 'tone'] },
-]
-function anaVal(e: CreativeVersion, keys: string[]): string | null {
-  const a = e.analysis as unknown as Record<string, unknown> | undefined
-  for (const k of keys) { const x = a?.[k]; if (x != null && x !== '') return k === 'duration_s' ? `${x}s` : String(x) }
-  return null
-}
-
 /**
- * Danh sách video của creative dạng bảng (Andrew 07/12/2026): cột đầu là video preview, mỗi tiêu chí nội dung
- * (nhạc, chữ, cảnh, hình ảnh…) là một cột. Video gốc (ref) ở dòng đầu, chỉ đối chiếu; các bản mình tạo đánh số V1, V2, V3…
- * theo thứ tự (không dùng v_cta/shift).
+ * Danh sách tất cả video của creative (Andrew 07/12/2026): V0 — Video reference / video gốc ở đầu
+ * (KHÔNG gọi là "preview", không có trạng thái verify/chọn Final, chỉ để đối chiếu), tiếp theo là
+ * V1–V9 là các version mình tạo ra để thử nghiệm. Mỗi video: số version, dạng, thay đổi chính (1 dòng),
+ * trạng thái verify, nút xem video.
  */
-function VersionList({ versions, finalV, onPick }: { versions: CreativeVersion[]; finalV?: number; onPick?: (e: CreativeVersion) => void }) {
-  let n = 0
+function VersionList({ versions }: { versions: CreativeVersion[] }) {
   return (
-    <div className="cv-wrap">
-      <table className="cv-tbl vt">
-        <thead><tr>
-          <th>Video</th><th>Version</th><th>Thay đổi</th>
-          {ANA_COLS.map((c) => <th key={c.label}>{c.label}</th>)}
-          <th>Verify</th><th>Final</th>
-        </tr></thead>
-        <tbody>
-          {versions.map((e, i) => {
-            const isRef = e.v === 0 || e.version_type === 'reference' || e.form === 'reference'
-            const label = isRef ? 'Video gốc' : `V${++n}`
-            const src = versionPreviewSrc(e)
-            return (
-              <tr key={`${e.v}-${i}`}>
-                <td className="vt-v">{src ? <InlinePlayer src={src} /> : <span className="note">Chưa có file</span>}</td>
-                <td>
-                  <b>{label}</b>
-                  {e.form && !isRef ? <div><Pill tone={e.form === 'interest_cta' ? 'warn' : 'idle'}>{e.form}</Pill></div> : null}
-                  {e.spec ? <div className="note">{e.spec}</div> : null}
-                  <div>{e.drive_url ? <a href={e.drive_url} target="_blank" rel="noreferrer">Mở Drive</a> : null}{isRef && e.ad_library_url ? <> · <a href={e.ad_library_url} target="_blank" rel="noreferrer">Ad Library</a></> : null}</div>
-                </td>
-                <td>{isRef ? <span className="note">Chỉ đối chiếu, không đăng</span> : <Clamp t={mainChange(e)} n={140} />}</td>
-                {ANA_COLS.map((c) => { const t = anaVal(e, c.keys); return <td key={c.label}>{t ? <Clamp t={t} n={110} /> : <span className="note">—</span>}</td> })}
-                <td>{isRef ? <span className="note">—</span> : <VerifyPill e={e} />}</td>
-                <td>{isRef ? <span className="note">—</span> : e.v === finalV ? <Pill tone="ok">Final ✓</Pill> : onPick ? <button type="button" className="btn" title="Chọn version này làm video Final của creative" onClick={() => onPick(e)}>Chọn làm creative OK</button> : null}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+    <div className="ver-list">
+      {versions.map((e) => {
+        const isRef = e.v === 0 || e.version_type === 'reference'
+        const src = versionPreviewSrc(e)
+        return (
+          <div key={e.v} className="ver-row">
+            <div className="ver-thumb">{src ? <Thumb list={[src]} /> : <span className="note">Chưa có file</span>}</div>
+            <div className="ver-main">
+              <div>
+                <b>{isRef ? 'V0 — Video reference / video gốc' : `V${e.v}${e.version ? ` — ${e.version}` : ''}`}</b>
+                {e.form && !isRef ? <> · <Pill tone={e.form === 'interest_cta' ? 'warn' : 'idle'}>{e.form}</Pill></> : null}
+                {e.duration_s ? <span className="note"> · {e.duration_s}s</span> : null}
+                {e.spec ? <span className="note"> · {e.spec}</span> : null}
+              </div>
+              {isRef ? (
+                <>
+                  <div className="note">{e.note ?? 'Video tham khảo duy nhất để đối chiếu.'}</div>
+                  <div>{e.ad_library_url ? <a href={e.ad_library_url} target="_blank" rel="noreferrer">Ad Library</a> : null}{e.drive_url ? <> · <a href={e.drive_url} target="_blank" rel="noreferrer">Mở trên Drive</a></> : null}</div>
+                </>
+              ) : (
+                <>
+                  <div><b>Thay đổi:</b> {mainChange(e)}</div>
+                  <div>{e.drive_url ? <a href={e.drive_url} target="_blank" rel="noreferrer">Mở trên Drive</a> : src && /^https?:/.test(src) ? <a href={src} target="_blank" rel="noreferrer">Mở video</a> : src ? <a href={`/media/${src.split('/').map(encodeURIComponent).join('/')}`} target="_blank" rel="noreferrer">Mở video</a> : null}</div>
+                </>
+              )}
+            </div>
+            <div className="ver-status">
+              {isRef ? <><span className="note">—</span><div className="note">chỉ đối chiếu</div></> : <VerifyPill e={e} />}
+            </div>
+            <details className="ver-content"><summary>Nội dung video</summary><RefCriteria analysis={e.analysis} showMissing /></details>
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -734,19 +594,13 @@ function CreativeReqs({ v }: { v: Video }) {
 }
 
 // Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢).
-function DetailBody({ store, v, g, onEdit, onRemove, onPickFinal }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void; onPickFinal: (e: CreativeVersion) => void }) {
-  const versions = enrichVersions(v)
+function DetailBody({ store, v, g, onEdit, onRemove }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void }) {
+  const versions = (v.versions ?? []).slice().sort((a, b) => a.v - b.v)
   const videoCount = versions.length ? versions.length : (v.media ? mediaList(v.media).length : 0)
-  const fin = v.final_version !== undefined ? versions.find((e) => e.v === v.final_version) : undefined
-  const finSrc = fin ? versionPreviewSrc(fin) : undefined
   return (
         <div className="vl-dgrid">
-          {fin ? <section className="wide"><h4>Video Final <Pill tone="ok">Final ✓</Pill></h4>
-            {finSrc ? <InlinePlayer src={finSrc} /> : <span className="note">Version Final chưa có file</span>}
-            <div className="note">Version {fin.v} · Amin chọn{v.final_at ? ` ngày ${v.final_at}` : ''}</div>
-          </section> : null}
           <section className="wide"><h4>Danh sách video ({videoCount})</h4>
-            {versions.length ? <VersionList versions={versions} finalV={v.final_version} onPick={onPickFinal} /> : <div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div>}
+            {versions.length ? <VersionList versions={versions} /> : <div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div>}
           </section>
           <section className="wide"><h4>Yêu cầu</h4>
             <CreativeReqs v={v} />

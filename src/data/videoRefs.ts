@@ -47,6 +47,35 @@ export const SOURCE_LABEL: Record<RefSource, string> = {
   fb_reel_doi_thu: 'FB Reel đối thủ',
   public_link: 'Link public',
 }
+
+/** Fit tag của một ref (video_refs.extra.fit). Trả về null khi ref chưa gắn tag. */
+export interface RefFit { form: string[]; cat_action: string[]; space: string[]; fit_products?: string[]; note?: string }
+export function refFit(r: VideoRef): RefFit | null {
+  const f = (r.extra as Record<string, unknown> | null)?.fit as RefFit | undefined
+  if (!f || !Array.isArray(f.form)) return null
+  return f
+}
+
+/** Độ khớp của một ref với một sản phẩm (V2 §4.8): 'strong' = cùng dạng, 'good' = cùng hành động dù khác dạng, 'none' = khác cả hai. Ref cấu trúc (form gồm 'structure') không khớp sản phẩm nào. */
+export type FitMatch = 'strong' | 'good' | 'none'
+export function matchRefToProduct(r: VideoRef, productFit: RefFit | null | undefined): FitMatch {
+  const f = refFit(r)
+  if (!f || !productFit) return 'none'
+  if (f.form.includes('structure')) return 'none'
+  const pf = productFit.form ?? []
+  const pa = productFit.cat_action ?? []
+  if (f.form.some((x) => pf.includes(x))) return 'strong'
+  if ((f.cat_action ?? []).some((x) => pa.includes(x))) return 'good'
+  return 'none'
+}
+
+/** Xếp hạng ref theo độ khớp với sản phẩm: khớp mạnh trước, khớp tốt sau, không khớp cuối. Ref chưa gắn tag nằm cuối cùng. */
+export function sortRefsByFit(refs: VideoRef[], productFit: RefFit | null | undefined): { ref: VideoRef; match: FitMatch }[] {
+  const rank: Record<FitMatch, number> = { strong: 0, good: 1, none: 2 }
+  return refs
+    .map((ref) => ({ ref, match: matchRefToProduct(ref, productFit) }))
+    .sort((a, b) => rank[a.match] - rank[b.match] || (a.ref.ref_no ?? 0) - (b.ref.ref_no ?? 0))
+}
 export const STORE_LABEL: Record<string, string> = { WW: 'WhiskerWall', AQ: 'AquaNest', HB: 'HeartBond', GC: 'GraceCanvas' }
 export const STATUSES = ['đề xuất', 'đã lưu Drive', 'đã chọn', 'đã gen', 'loại'] as const
 

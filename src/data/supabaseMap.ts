@@ -102,6 +102,7 @@ export function buildStores(rows: SupabaseRows): Store[] {
           reference: nn(p.extra?.reference), risks: nn(p.risks), price_rationale: nn(p.price_rationale), image_status: nn(p.image_status),
           detail_path: nn(p.detail_path) ?? detail?.path_rel ?? undefined,
           hero: nn(p.extra?.hero), draft: p.is_draft ? true : undefined, draft_note: nn(p.extra?.draft_note),
+          fit: nn(p.extra?.fit),
         }) as unknown as StoreProduct
       }
 

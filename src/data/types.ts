@@ -40,6 +40,15 @@ export interface ProductInfoItem {
   date: string
 }
 
+/** Fit tag — lọc reference theo sản phẩm (V2 §4.8, Amin 07/12/2026). Dùng chung cho sản phẩm và ref. */
+export interface FitTag {
+  form: string[]
+  cat_action: string[]
+  space: string[]
+  fit_products?: string[]
+  note?: string
+}
+
 /** Sản phẩm của store (nạp từ 1-info/products.json). Ảnh có thể thay bằng ảnh Muse sau, chỉ đổi path. */
 export interface StoreProduct {
   id: string
@@ -48,6 +57,8 @@ export interface StoreProduct {
   code: string
   name: string
   slug?: string
+  /** Fit tag của sản phẩm (products.extra.fit) — dùng để lọc ref. Không có thì form coi là chưa gắn tag. */
+  fit?: FitTag
   images: { path: string; role: string; label: string }[]
   /** Ảnh bìa của SP đối thủ (chỉ tham chiếu nội bộ, không phải ảnh bán). */
   ref_image?: { path: string; label: string }
@@ -103,14 +114,11 @@ export interface Video {
   // Cột Draft (Amin 25/11/2026): true = bản nháp chưa chốt/chưa gen; bỏ trường này thì suy từ việc chưa có video
   draft?: boolean
   // Phân loại video (Amin 06/12/2026): 'sales' = video bán hàng (có cấu trúc bán hàng / CTA), 'social' = video social chỉ để tăng tương tác. Nằm trong extra của creative trên Supabase.
-  // Giá trị chuẩn hiện tại là 'sales_video' / 'social_structure' (quy tắc video_type 06/12/2026); 2 tên cũ giữ để tương thích dữ liệu cũ.
-  // LƯU Ý: cột Type ở bảng Creative vẫn chỉ nhận 'sales'/'social' nên creative mới (social_structure) sẽ hiện "—" cho tới khi sửa bug đó (việc riêng, ngoài phạm vi này).
-  video_type?: 'sales' | 'social' | 'sales_video' | 'social_structure'
-  // Trạng thái chờ gen (Andrew 07/12/2026): 'awaiting_gen' = Draft vừa tạo từ UI Tạo creative, đang chờ agent gen video thật. Hiện pill "Đang chờ gen" trong list Creative.
-  gen_status?: 'awaiting_gen' | 'generating' | 'ready'
-  // Tiêu chí đã duyệt khi tạo Draft từ UI (extra.approved_criteria): key = 1 trong 10 tiêu chí phân tích ref, value = câu tiêu chí đã duyệt; criteria_source ghi nguồn phân tích.
-  approved_criteria?: Record<string, string>
-  criteria_source?: string
+  video_type?: 'sales' | 'social'
+  // Nguồn audio của video (luật khóa audio gốc, Amin 07/12/2026): 'original_ref' = dùng audio gốc của ref; 'voiceover' = thu lại giọng; 'library' = nhạc thư viện. Ghi vào cột audio_source của creative.
+  audio_source?: string
+  // Cấu hình tạo creative theo quy trình V2 (form Create creative): 3 nhóm thay đổi + tài liệu quy trình đã theo. Ghi vào extra của creative.
+  create_config?: { change_product: boolean; change_text: boolean; change_character: boolean; process_doc?: string }
   // Link Drive của video reference để xem preview / so sánh trực tiếp; ref_label là nhãn phụ của ref. Không có thì UI hiện "No reference".
   ref_drive_url?: string
   ref_label?: string
@@ -146,14 +154,6 @@ export interface Video {
   // V0 + tiêu chí phân tích ref (Andrew 07/12/2026): danh sách version trong extra.versions của creative (V0 = video ref gốc); phân tích ref trong extra.ref_analysis.
   versions?: CreativeVersion[]
   ref_analysis?: RefAnalysis
-  /** Version Amin chọn làm "creative OK" / Final (Amin 07/12/2026): số `v` trong versions; lưu ở creatives.extra.final_version. */
-  final_version?: number
-  final_by?: string
-  final_at?: string
-  /** Quy trình tạm thời 07/12/2026: ba nhóm được thay + đường dẫn tài liệu quy trình (ghi lúc tạo Draft). */
-  locked_fields?: string[]
-  replacements_selected?: { product: boolean; text: boolean; character: boolean } | null
-  process_doc_path?: string | null
   reference_id?: string
   replacement_product?: { id?: string; name?: string; price?: number; reason?: string } | string
   text_lines?: { hook?: string; mid?: string; cta_interest?: string }
