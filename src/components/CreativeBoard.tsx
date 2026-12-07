@@ -15,6 +15,7 @@ import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
 import { CreativeVideoRef } from './CreativeVideoRef'
+import { CreateCreativeModal } from './CreateCreative'
 import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
 
@@ -62,7 +63,7 @@ function VersionHistory({ store, g, open = false }: { store: Store; g?: Creative
 }
 
 /** Ảnh/preview nhỏ nhất cho cột Video: khung hình giây 0,5 (preload metadata, không tải cả file); rê chuột để xem thử (tắt tiếng). */
-function Thumb({ list }: { list: string[] }) {
+export function Thumb({ list }: { list: string[] }) {
   const [bad, setBad] = useState(false)
   const src = list[0]
   if (!src || bad) return <span className="note">Chưa có</span>
@@ -115,6 +116,7 @@ interface Props {
 export function CreativeBoard({ store, onChange }: Props) {
   const [editing, setEditing] = useState<Video | 'new' | null>(null)
   const [popup, setPopup] = useState<Video | null>(null)
+  const [creating, setCreating] = useState(false)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
 
@@ -178,6 +180,7 @@ export function CreativeBoard({ store, onChange }: Props) {
         ))}
         <button className={view === 'card' ? 'btn pri' : 'btn'} aria-pressed={view === 'card'} aria-label="Xem dạng thẻ" title="Dạng thẻ" onClick={() => setView('card')}>▦</button>
         <button className={view === 'list' ? 'btn pri' : 'btn'} aria-pressed={view === 'list'} aria-label="Xem dạng danh sách" title="Dạng danh sách" onClick={() => setView('list')}>☰</button>
+        <button className="btn pri" onClick={() => setCreating(true)}>＋ Create creative</button>
       </div>
       {store.creative.length === 0 ? (
         <div className="card"><p>Store này chưa có video. Thêm video hoặc angle đầu tiên để bắt đầu.</p></div>
@@ -217,6 +220,7 @@ export function CreativeBoard({ store, onChange }: Props) {
                           <Pill tone={v.status === 'Đã qua cổng' ? 'ok' : 'warn'}>{v.status}</Pill>
                           <Pill>Cổng {v.gate}</Pill>
                           {isDraft(v) && <Pill tone="warn">Draft</Pill>}
+                          {v.gen_status === 'awaiting_gen' && <Pill tone="warn">Đang chờ gen</Pill>}
                         </div>
                         <FlowGates v={v} />
                         <ConclusionCell store={store} v={v} />
@@ -248,6 +252,7 @@ export function CreativeBoard({ store, onChange }: Props) {
       )}
       {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={popup} g={gOf.get(popup.id)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
+      {creating && <CreateCreativeModal store={store} onClose={() => setCreating(false)} onCreated={async (fresh) => { setCreating(false); await onChange(fresh) }} />}
     </>
   )
 }
@@ -482,7 +487,7 @@ function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Vide
   const draft = v.draft ?? !v.media
   return (
     <tr className="vl-cz" id={`row-${v.id}`}>
-      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
+      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}{v.gen_status === 'awaiting_gen' ? <Pill tone="warn">Đang chờ gen</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
       <td className="vl-media">{nMedia ? <Thumb list={mediaList(v.media!)} /> : <span className="note">Chưa có</span>}</td>
       <td className="vl-type">{v.video_type === 'sales' ? <Pill tone="ok">Sales</Pill> : v.video_type === 'social' ? <Pill>Social</Pill> : <span className="note">—</span>}</td>
       <td className="vl-ref"><RefCell v={v} /></td>
