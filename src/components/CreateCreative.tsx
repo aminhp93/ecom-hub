@@ -204,6 +204,7 @@ export function CreateCreativeModal({ store, onClose }: Props) {
   const [refId, setRefId] = useState('')
   const [productId, setProductId] = useState('')
   const [showAllRefs, setShowAllRefs] = useState(false)
+  const [refQ, setRefQ] = useState('')
   const [rep, setRep] = useState({ product: true, text: true, character: true })
   const [prompt, setPrompt] = useState('')
   const [copied, setCopied] = useState(false)
@@ -243,12 +244,16 @@ export function CreateCreativeModal({ store, onClose }: Props) {
   // Chưa chọn SP hoặc SP chưa gắn fit tag thì hiện tất cả ref.
   const ranked = useMemo(() => {
     if (!refs) return []
-    if (!prod) return refs.map((ref) => ({ ref, match: 'none' as FitMatch }))
+    // Đang tìm theo ID: tìm trên TẤT CẢ ref (kể cả ref bị lọc theo fit, kể cả chưa chọn SP) để dán ID nào cũng ra.
+    const q = refQ.trim().toLowerCase()
+    const byQ = (x: { ref: VideoRef }) => [x.ref.id, x.ref.video_id, `vr-${x.ref.ref_no}`, String(x.ref.ref_no)].some((f) => f != null && String(f).toLowerCase().includes(q))
+    if (!prod) { const all = refs.map((ref) => ({ ref, match: 'none' as FitMatch })); return q ? all.filter(byQ) : all }
     const fit = prod.fit ?? null
     const list = sortRefsByFit(refs, fit)
+    if (q) return list.filter(byQ)
     if (!fit || showAllRefs) return list
     return list.filter((x) => x.match !== 'none')
-  }, [refs, prod, showAllRefs])
+  }, [refs, prod, showAllRefs, refQ])
 
   const create = () => {
     if (!ref || !prod) return
@@ -261,11 +266,11 @@ export function CreateCreativeModal({ store, onClose }: Props) {
 
   return (
     <div className="cc-pop">
-      <Modal title={`Create creative · ${store.name}`} onClose={onClose} wide>
+      <Modal title="Create creative" onClose={onClose} wide>
         <p className="note" style={{ marginTop: 0 }}>Tạo prompt để copy đưa cho agent làm. Không tạo Draft, không gen video, không publish.</p>
 
         <section className="cc-step">
-          <h3>1 · Sản phẩm <span className="note">(của {store.name})</span></h3>
+          <h3>1 · Sản phẩm</h3>
           {products.length === 0 ? <p className="note">Store này chưa có sản phẩm.</p> : (
             <>
               <ThumbPicker items={products} value={productId} getId={prodSku} row={(p) => prodRow(p, prodCountText(p))} onChange={(id) => { setProductId(id); setRefId('') }} placeholder="— Chọn sản phẩm —" />
@@ -283,9 +288,18 @@ export function CreateCreativeModal({ store, onClose }: Props) {
         </section>
 
         <section className="cc-step">
-          <h3>2 · Video reference <span className="note">(của {store.name}{prod ? ` · đã lọc theo ${prodSku(prod)}` : ''})</span></h3>
+          <h3>2 · Video reference{prod ? <span className="note"> (đã lọc theo {prodSku(prod)})</span> : null}</h3>
           {refsErr ? <p><b>Không đọc được bảng video_refs.</b> {refsErr}</p> : refs === null ? <p className="note">Đang tải…</p> : refs.length === 0 ? <p className="note">Store này chưa có video reference trong bảng video_refs. Hãy đăng ký ref ở tab Video reference trước.</p> : (
             <>
+              <input type="search" className="cc-search" placeholder="Tìm / dán ID video reference (vd VR-12, video_refs.id…)" value={refQ}
+                onChange={(e) => {
+                  const v = e.target.value; setRefQ(v)
+                  const q = v.trim().toLowerCase()
+                  const exact = q ? refs.filter((r) => r.id.toLowerCase() === q || String(r.video_id ?? '').toLowerCase() === q || `vr-${r.ref_no}` === q) : []
+                  if (exact.length === 1) setRefId(exact[0].id)
+                }}
+                style={{ width: '100%', margin: '0 0 6px', padding: '6px 8px', boxSizing: 'border-box' }} />
+              {refQ.trim() && ranked.length === 0 ? <p className="note">Không có ref nào khớp “{refQ.trim()}”.</p> : null}
               <ThumbPicker items={ranked} value={refId} getId={(x) => x.ref.id} row={refRow} onChange={setRefId} placeholder={`— Chọn video reference (${ranked.length}) —`} />
               {prod?.fit && (
                 <label className="note" style={{ display: 'block', margin: '6px 0' }}>
@@ -330,7 +344,6 @@ export function CreateCreativeModal({ store, onClose }: Props) {
         <div className="rowact">
           <button className={prompt ? 'btn' : 'btn pri'} disabled={!ready} title={ready ? '' : 'Chọn video reference và sản phẩm trước'} onClick={create}>{prompt ? 'Tạo lại prompt' : 'Tạo prompt'}</button>
           <button className="btn" onClick={onClose}>Đóng</button>
-          {!ready ? <span className="note">Cần chọn {!prod ? 'sản phẩm' : ''}{!prod && !ref ? ' và ' : ''}{!ref ? 'video reference' : ''} mới tạo được prompt.</span> : null}
         </div>
       </Modal>
     </div>
