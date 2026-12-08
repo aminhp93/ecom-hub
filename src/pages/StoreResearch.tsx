@@ -7,7 +7,7 @@ import type { Store as HubStore, StoreProduct } from '../data/types'
 import type { Listing } from '../data/mrRepo'
 import { Modal } from '../components/Modal'
 import { hub } from '../data/hubStores'
-import { StoreCompare, dispId } from './StoreCompare'
+import { dispId } from './StoreCompare'
 
 /**
  * Tab theo store của Market Research (KAN-135/P1, Amin 28/11/2026): mỗi store = tổng quan thị trường + đánh giá + SP đang chọn.
@@ -339,11 +339,11 @@ function FmNow({ storeId, products }: { storeId: string; products?: StoreProduct
   )
 }
 
-type PTab = 'top' | 'alt' | 'now' | 'cmp'
+type PTab = 'top' | 'alt' | 'now'
 export const extrasOf = (s: Store): Row[] => { const inTop = new Set(s.top.map((x) => x.id)); return s.picks.filter((p) => p.kind === 'mới' && p.id && !inTop.has(p.id)).map((p) => ({ n: p.name, price: p.price, u28: p.u28 ?? 0, u90: p.u90 ?? 0, g28: -1, g90: -1, shop: '—', id: p.id as string, note: p.note })) }
 const altsOf = (s: Store) => [...(s.topAlt && s.topAlt.rows.length ? [s.topAlt] : []), ...(s.topAlts ?? [])]
 function productTabs(s: Store): Array<[PTab, string]> {
-  return [['top', `Top ngành (${s.top.length})`], ...(altsOf(s).length ? [['alt', 'Ngành / từ khóa khác'] as [PTab, string]] : []), ['now', 'Hiện tại + video'], ['cmp', 'Đang chọn vs Đề xuất']]
+  return [['top', `Top ngành (${s.top.length})`], ...(altsOf(s).length ? [['alt', 'Ngành / từ khóa khác'] as [PTab, string]] : []), ['now', 'Hiện tại + video']]
 }
 function AltTabs({ s, chosen }: { s: Store; chosen: Set<string> }) {
   const alts = altsOf(s)
@@ -372,7 +372,6 @@ function Products({ s, pt, products }: { s: Store; pt: PTab; products?: StorePro
       <ProdTable rows={s.top} chosen={chosen} mx={mx} sk={s.id} />
       </>}
       {pt === 'alt' && <AltTabs s={s} chosen={chosen} />}
-      {pt === 'cmp' && <StoreCompare sid={s.id} renderDetail={(p, x, close) => <ProductDetail p={p} x={x} onClose={close} />} />}
       {pt === 'now' && <FmNow storeId={s.id} products={products} />}
       {pt !== 'now' && <p className="note">Bản đầy đủ: <code>{s.fullPath ?? `0-setup/task-hub/KAN-135/output/verify/fastmoss-top15-sach-${s.id}.md`}</code>.{!s.fullPath && ' AliExpress/margin chưa làm; chưa add Shopify.'}</p>}
     </div>
@@ -391,7 +390,7 @@ export function StoreResearch({ id }: { id: StoreId }) {
   // Nhóm 1 = đã chốt (đang dùng); nhóm 2 = nghiên cứu, brainstorm, đào sâu thêm (Amin 04/12/2026).
   const groups: Array<{ title: string; hint: string; items: Array<[K, string]> }> = [
     { title: 'Đã chốt', hint: 'thị trường và sản phẩm store đang dùng', items: [['ov', 'Tổng quan thị trường'], ['now', 'Sản phẩm']] },
-    { title: 'Đào sâu thêm', hint: 'nghiên cứu, brainstorm, cập nhật thường xuyên', items: [['top', lbl('top')], ...(altsOf(s).length ? [['alt', lbl('alt')] as [K, string]] : []), ['cmp', lbl('cmp')], ['insight', 'Insight & chân dung khách']] },
+    { title: 'Đào sâu thêm', hint: 'nghiên cứu, brainstorm, cập nhật thường xuyên', items: [['top', lbl('top')], ...(altsOf(s).length ? [['alt', lbl('alt')] as [K, string]] : []), ['insight', 'Insight & chân dung khách']] },
   ]
   const tabs = groups.flatMap((g2) => g2.items)
   const hubStore = stores.find((x) => x.id === id)

@@ -174,7 +174,12 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
       if (status !== 'all' && r.status !== status) return false
       if (product !== 'all' && r.product_name !== product) return false
       if (usageFilter !== 'all' && (usedOf(r).length > 0) !== (usageFilter === 'used')) return false
-      if (needle && !`${r.product_name ?? ''} ${r.creator ?? ''} ${r.caption ?? ''} ${r.url ?? ''} ${r.id} VR-${r.ref_no} ${usedOf(r).map((u) => u.id).join(' ')}`.toLowerCase().includes(needle)) return false
+      if (needle) {
+        const hay = `${r.product_name ?? ''} ${r.creator ?? ''} ${r.caption ?? ''} ${r.url ?? ''} ${r.video_id ?? ''} ${r.old_ref ?? ''} ${r.drive_file_id ?? ''} ${r.id} VR-${r.ref_no} ${usedOf(r).map((u) => u.id).join(' ')}`.toLowerCase()
+        // Dán link gốc (có thể thừa query/dấu / cuối): thử cả nguyên link lẫn mã cuối đường dẫn (reel/video id)
+        const key = /^https?:\/\//.test(needle) ? (needle.split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop() ?? '') : ''
+        if (!hay.includes(needle.replace(/^@/, '')) && !(key && hay.includes(key))) return false
+      }
       return true
     })
     return sortRows(out, sort, (r) => usedOf(r).length > 0)
@@ -203,7 +208,7 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
             <span className="meta" style={{ marginLeft: 12 }}>Có file Drive: <b>{cnt((r) => !!r.drive_file_id)}</b></span>
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12, alignItems: 'center' }}>
-            <input className="search" type="search" placeholder="Tìm mã VR, sản phẩm, creator, caption, link…" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 240 }} />
+            <input className="search" type="search" placeholder="Tìm mã VR / ID video, link gốc, creator, sản phẩm, caption…" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 240 }} />
             {!fixedStore && <select style={{ width: 'auto' }} value={store} onChange={(e) => { setStore(e.target.value); setProduct('all') }} aria-label="Lọc store">
               <option value="all">Tất cả store</option>
               {Object.entries(STORE_LABEL).map(([k, l]) => <option key={k} value={k}>{l} ({cnt((r) => r.store_id === k)})</option>)}
