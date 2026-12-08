@@ -61,6 +61,7 @@ async function all(): Promise<Store[]> {
   loading ??= (async () => {
     const got = await Promise.all(TABLES.map((t) => fetchTable(t)))
     const rows = Object.fromEntries(TABLES.map((t, i) => [t, got[i]])) as unknown as SupabaseRows
+    rows.product_sources = await fetchTable('product_sources').catch(() => [])
     for (const r of rows.stores as any[]) CODES[r.legacy_id ?? r.id] = r.code
     const edits = await readEdits()
     prevIds = new Set(Object.keys(edits))

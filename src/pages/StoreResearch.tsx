@@ -564,13 +564,14 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: Stor
 function StoreMapping({ store }: { store: HubStore }) {
   const [detail, setDetail] = useState<StoreProduct | null>(null)
   const list = (store.products ?? []).filter((p) => !p.draft)
+  const fmOf = (p: StoreProduct) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
     <div className="stack">
       <p className="note"><b>{list.length} sản phẩm đã chốt</b> (gồm SP cũ và SP mới; Shopify có thể nhiều hơn nếu còn SP sót ngoài danh sách này). ID hiển thị là ID chuẩn trong Supabase (AQ-P01…).</p>
       <div className="sr-tw">
         <table className="sr-table">
-          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Sản phẩm đã chốt</th><th>Giá bán chốt</th></tr></thead>
+          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Tên</th><th>Giá bán</th><th>Giá sale</th><th>AliExpress</th><th>FastMoss</th></tr></thead>
           <tbody>
             {list.map((p, ri) => {
               const im = p.images.find((i) => i.role === 'main') ?? p.images[0]
@@ -581,8 +582,11 @@ function StoreMapping({ store }: { store: HubStore }) {
                   <td><code><b>{label}</b></code></td>
                   <td><div style={{ display: 'flex', gap: 4 }}><button type="button" className="btn" title="Xem chi tiết (pop-up)" aria-label={`Xem chi tiết ${p.name}`} onClick={() => setDetail(p)} style={{ padding: '2px 8px' }}>🔍</button><a className="btn" title="Mở trang sản phẩm ở tab mới" aria-label={`Mở ${p.name} ở tab mới`} href={productHref(p.id)} target="_blank" rel="noreferrer" style={{ padding: '2px 8px' }}>↗</a></div></td>
                   <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
-                  <td className="sr-pn"><b>{label}. {p.name}</b></td>
-                  <td><b>{usdS(p.price_sell_usd)}</b></td>
+                  <td className="sr-pn"><b>{p.name}</b></td>
+                  <td>{usdS(p.compare_at_usd)}</td>
+                  <td><b>{usdS(p.price_sell_usd)}</b>{p.compare_at_usd ? <span className="note"> −{Math.round((1 - p.price_sell_usd / p.compare_at_usd) * 100)}%</span> : null}</td>
+                  <td>{p.ali_link ? <a href={p.ali_link} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
+                  <td>{fmOf(p)?.pid ? <a href={detailOf(fmOf(p)!.pid!)} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
                 </tr>
               )
             })}

@@ -63,6 +63,10 @@ export interface StoreProduct {
   /** Ảnh bìa của SP đối thủ (chỉ tham chiếu nội bộ, không phải ảnh bán). */
   ref_image?: { path: string; label: string }
   price_sell_usd: number
+  /** Giá gạch trước sale (products.compare_at_price_usd). Giá khách trả = price_sell_usd. */
+  compare_at_usd?: number
+  /** Link AliExpress chính: products.extra.reference.ali_url, không có thì lấy product_sources (nguồn primary). */
+  ali_link?: string
   cost_ref_usd: number
   cost_note?: string
   margin: { usd: number; pct: number; formula?: string; labels?: string[]; cpa_scenarios?: { cpa_usd: number; profit_after_ads_usd: number; label: string }[] }
@@ -117,7 +121,13 @@ export interface Video {
   // Cột Draft (Amin 25/11/2026): true = bản nháp chưa chốt/chưa gen; bỏ trường này thì suy từ việc chưa có video
   draft?: boolean
   // Phân loại video (Amin 06/12/2026): 'sales' = video bán hàng (có cấu trúc bán hàng / CTA), 'social' = video social chỉ để tăng tương tác. Nằm trong extra của creative trên Supabase.
-  video_type?: 'sales' | 'social'
+  // Giá trị chuẩn hiện tại là 'sales_video' / 'social_structure' (quy tắc video_type 06/12/2026); 2 tên cũ giữ để tương thích dữ liệu cũ.
+  video_type?: 'sales' | 'social' | 'sales_video' | 'social_structure'
+  // Trạng thái chờ gen (Andrew 07/12/2026): 'awaiting_gen' = Draft vừa tạo từ UI Tạo creative, đang chờ agent gen video thật.
+  gen_status?: 'awaiting_gen' | 'generating' | 'ready'
+  // Tiêu chí đã duyệt khi tạo Draft từ UI (extra.approved_criteria) + nguồn phân tích.
+  approved_criteria?: Record<string, string>
+  criteria_source?: string
   // Nguồn audio của video (luật khóa audio gốc, Amin 07/12/2026): 'original_ref' = dùng audio gốc của ref; 'voiceover' = thu lại giọng; 'library' = nhạc thư viện. Ghi vào cột audio_source của creative.
   audio_source?: string
   // Cấu hình tạo creative theo quy trình V2 (form Create creative): 3 nhóm thay đổi + tài liệu quy trình đã theo. Ghi vào extra của creative.
@@ -161,6 +171,10 @@ export interface Video {
   // V0 + tiêu chí phân tích ref (Andrew 07/12/2026): danh sách version trong extra.versions của creative (V0 = video ref gốc); phân tích ref trong extra.ref_analysis.
   versions?: CreativeVersion[]
   ref_analysis?: RefAnalysis
+  /** Quy trình tạm thời 07/12/2026: ba nhóm được thay + đường dẫn tài liệu quy trình (ghi lúc tạo Draft). */
+  locked_fields?: string[]
+  replacements_selected?: { product: boolean; text: boolean; character: boolean } | null
+  process_doc_path?: string | null
   reference_id?: string
   replacement_product?: { id?: string; name?: string; price?: number; reason?: string } | string
   text_lines?: { hook?: string; mid?: string; cta_interest?: string }

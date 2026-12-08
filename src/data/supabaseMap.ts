@@ -17,6 +17,8 @@ export interface SupabaseRows {
   creative_reviews: Row[]
   social_channels: Row[]
   social_posts: Row[]
+  /** Bảng product_sources (link nguồn AliExpress); không bắt buộc. */
+  product_sources?: Row[]
 }
 
 const CHANNELS: ChannelKey[] = ['FB', 'IG', 'TT', 'YT']
@@ -84,6 +86,8 @@ export function buildStores(rows: SupabaseRows): Store[] {
       const creative = all.filter((c) => c.is_active).map(mkCreative)
       const archive = all.filter((c) => !c.is_active).map(mkCreative)
 
+      const aliSrc = new Map<string, string>()
+      for (const r of (rows.product_sources ?? []).slice().sort((a, b) => Number(!!a.is_primary) - Number(!!b.is_primary))) if (r.url && /aliexpress/i.test(`${r.platform ?? ''} ${r.url}`)) aliSrc.set(r.product_id, r.url)
       const mkProduct = (p: Row): StoreProduct => {
         const ms = owned('product', p.id)
         const detail = ms.find((m) => m.kind === 'doc' && /\.html?$/i.test(m.path_rel ?? ''))
@@ -95,7 +99,8 @@ export function buildStores(rows: SupabaseRows): Store[] {
         return clean({
           id: p.legacy_id ?? p.id, real_id: p.id, code: nn(p.legacy_code), name: p.name, slug: nn(p.slug), images,
           ref_image: refm ? { path: refm.path_rel ?? refm.drive_url, label: refm.notes } : undefined,
-          price_sell_usd: nn(p.price_sell_usd), cost_ref_usd: nn(p.cost_ref_usd), cost_note: nn(p.cost_note),
+          price_sell_usd: nn(p.price_sell_usd), compare_at_usd: nn(p.compare_at_price_usd) == null ? undefined : Number(p.compare_at_price_usd),
+          ali_link: nn(p.extra?.reference?.ali_url) || aliSrc.get(p.id), cost_ref_usd: nn(p.cost_ref_usd), cost_note: nn(p.cost_note),
           margin: { usd: nn(p.margin_usd), pct: nn(p.margin_pct), ...md },
           summary: nn(p.summary), description: nn(p.description), audience: nn(p.audience), usage: nn(p.usage),
           claims_ok: nn(p.claims_ok), claims_no: nn(p.claims_no), specs: nn(p.specs),
