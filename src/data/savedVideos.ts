@@ -74,7 +74,8 @@ export function driveDownloadUrl(fileId: string): string {
 
 /** Ảnh thumbnail do Drive tự sinh cho file video. */
 export function driveThumbUrl(fileId: string, size = 400): string {
-  return `https://drive.google.com/thumbnail?id=${fileId}&sz=w${size}`
+  // lh3 tải được khi đã đăng nhập Google; drive.google.com/thumbnail trả 403 (kiểm 08/12/2026)
+  return `https://lh3.googleusercontent.com/d/${fileId}=w${size}`
 }
 
 export function fmtNum(n: number | null | undefined): string {
