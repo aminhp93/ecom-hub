@@ -576,7 +576,7 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
   const num = (v: number | null | undefined) => (v == null ? '' : Number(v).toLocaleString('vi-VN'))
   const priceTxt = (c: CatalogRow) => c.price_text ?? (c.price_min_usd == null ? '' : c.price_max_usd == null || Number(c.price_max_usd) === Number(c.price_min_usd) ? noUsd(Number(c.price_min_usd)) : `${noUsd(Number(c.price_min_usd))}–${noUsd(Number(c.price_max_usd))}`)
   const originTxt = (c: CatalogRow) => c.origins.map((o) => ORIGIN[o] ?? o).join(', ')
-  const link = (u: string | undefined | null) => (u ? <a href={u} target="_blank" rel="noreferrer">Có ↗</a> : '')
+  const link = (u: string | undefined | null, tip?: string | null) => (u ? <a href={u} target="_blank" rel="noreferrer" title={tip ?? u}>Có ↗</a> : '')
   const cols: CCol[] = [
     { k: 'stt', label: '#', def: true, cell: (_r, i) => i + 1 },
     { k: 'id', label: 'ID', def: true, sort: (r) => r.c.id, cell: (r) => <code><b>{r.c.id}</b></code> },
@@ -589,9 +589,11 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
     ...(['aliexpress', 'cj', 'amazon'] as const).map((src): CCol => {
       const key = (src === 'aliexpress' ? 'price_aliexpress_usd' : src === 'cj' ? 'price_cj_usd' : 'price_amazon_usd') as 'price_aliexpress_usd' | 'price_cj_usd' | 'price_amazon_usd'
       const label = src === 'aliexpress' ? 'Giá AliExpress' : src === 'cj' ? 'Giá CJ' : 'Giá Amazon'
-      return { k: 'p_' + src, label, title: `${label} về US (giá + ship). Dấu * = chưa gồm ship`, def: true, sort: (r) => nv(r.c[key]), cell: (r) => r.c[key] == null ? '' : <span title={r.c.extra?.price_basis?.[src] === 'item' ? 'Chưa có ship, đây là giá món hàng' : 'Giá + ship tới US'}><b>{noUsd(Number(r.c[key]))}</b>{r.c.extra?.price_basis?.[src] === 'item' ? '*' : ''}</span> }
+      const lk = src === 'aliexpress' ? 'ali_link' : src === 'cj' ? 'cj_link' : 'amazon_link'
+      return { k: 'p_' + src, label, title: `${label} về US (giá + ship), dòng dưới là link. Dấu * = chưa gồm ship`, def: true, sort: (r) => nv(r.c[key]), cell: (r) => <div style={{ display: 'grid', gap: 2 }}><div>{r.c[key] == null ? '' : <span title={r.c.extra?.price_basis?.[src] === 'item' ? 'Chưa có ship, đây là giá món hàng' : 'Giá + ship tới US'}><b>{noUsd(Number(r.c[key]))}</b>{r.c.extra?.price_basis?.[src] === 'item' ? '*' : ''}</span>}</div><div>{link(r.p?.[lk])}</div></div> }
     }),
     { k: 'price', label: 'Giá thị trường', def: true, sort: (r) => nv(r.c.price_min_usd), cell: (r) => priceTxt(r.c) },
+    { k: 'compPrice', label: 'Giá đối thủ', title: 'Giá hiển thị trên trang đối thủ (đọc trực tiếp từ link bên dưới). Có khoảng giá thì sort theo giá thấp nhất', def: true, sort: (r) => nv(r.c.competitor_price_usd), cell: (r) => <div style={{ display: 'grid', gap: 2 }}><div>{r.c.competitor_price_text ? <span title={`Đọc ngày ${r.c.competitor_price_at ?? ''} từ link đối thủ`}><b>{r.c.competitor_price_text}</b></span> : ''}</div><div>{link(r.c.competitor_url, r.c.extra?.competitor_pick)}</div></div> },
     { k: 'u28', label: 'Đơn 28d', def: true, sort: (r) => nv(r.c.u28), cell: (r) => num(r.c.u28) },
     { k: 'u90', label: 'Đơn 90d', def: true, sort: (r) => nv(r.c.u90), cell: (r) => num(r.c.u90) },
     { k: 'g28', label: 'GMV 28d', def: false, sort: (r) => nv(r.c.g28), cell: (r) => (r.c.g28 == null ? '' : noUsd(Number(r.c.g28))) },
@@ -604,8 +606,6 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
     { k: 'pid', label: 'FastMoss ID', def: false, sort: (r) => r.c.fm_pid, cell: (r) => (r.c.fm_pid ? <code>{r.c.fm_pid}</code> : '') },
     { k: 'url', label: 'Link nguồn', def: false, cell: (r) => link(r.c.url) },
     { k: 'note', label: 'Ghi chú', def: false, cell: (r) => <span className="note">{r.c.note ?? ''}</span> },
-    { k: 'compUrl', label: 'Link đối thủ', title: 'Trang sản phẩm trên website đối thủ khớp nhất (trường competitor_url trong database)', def: true, sort: (r) => (r.c.competitor_url ? 1 : 0), cell: (r) => r.c.competitor_url ? <a href={r.c.competitor_url} target="_blank" rel="noreferrer" title={r.c.extra?.competitor_pick ?? r.c.competitor_url}>Web đối thủ ↗</a> : '' },
-    { k: 'ali', label: 'AliExpress', def: true, sort: (r) => (r.p?.ali_link ? 1 : 0), cell: (r) => link(r.p?.ali_link) },
     { k: 'fm', label: 'FastMoss', def: true, sort: (r) => (r.c.fm_pid || (r.p && fmOf(r.p)?.pid) ? 1 : 0), cell: (r) => r.c.fm_pid ? link(detailOf(r.c.fm_pid)) : r.p && fmOf(r.p)?.pid ? link(detailOf(fmOf(r.p)!.pid!)) : '' },
   ]
   // Lưu lựa chọn riêng của bạn (bật/tắt từng cột); cột mới thêm sau tự theo mặc định, không bị ẩn nhầm.

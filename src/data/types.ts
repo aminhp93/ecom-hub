@@ -67,6 +67,9 @@ export interface StoreProduct {
   compare_at_usd?: number
   /** Link AliExpress chính: products.extra.reference.ali_url, không có thì lấy product_sources (nguồn primary). */
   ali_link?: string
+  /** Link CJ Dropshipping và Amazon lấy từ product_sources (cột Link CJ, Link Amazon ở bảng sản phẩm). */
+  cj_link?: string
+  amazon_link?: string
   cost_ref_usd: number
   cost_note?: string
   margin: { usd: number; pct: number; formula?: string; labels?: string[]; cpa_scenarios?: { cpa_usd: number; profit_after_ads_usd: number; label: string }[] }

@@ -70,7 +70,7 @@ export interface CatalogRow {
   price_text: string | null; price_min_usd: number | null; price_max_usd: number | null
   u28: number | null; u90: number | null; g28: number | null; g90: number | null; rating: number | null; reviews: number | null
   price_aliexpress_usd: number | null; price_cj_usd: number | null; price_amazon_usd: number | null
-  competitor_url: string | null; extra: { price_basis?: Record<string, string>; competitor_pick?: string } | null
+  competitor_url: string | null; competitor_price_text: string | null; competitor_price_usd: number | null; competitor_price_at: string | null; extra: { price_basis?: Record<string, string>; competitor_pick?: string } | null
   origins: string[]; verdict: string | null; note: string | null; url: string | null; image_url: string | null
 }
 export const ORIGIN: Record<string, string> = { chot: 'Đã chốt', top_nganh: 'Top ngành', top_chon: 'Top chọn', pick: 'Picks', cu: 'SP cũ', competitor_site: 'Web đối thủ', competitor_tiktok: 'TikTok đối thủ' }
