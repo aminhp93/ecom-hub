@@ -5,6 +5,7 @@ import { mr, useMr } from '../data/mrRepo'
 import type { FmProd as FmProdT } from '../data/mrTypes'
 import type { Store as HubStore, StoreProduct } from '../data/types'
 import type { Listing } from '../data/mrRepo'
+import { ProductCompare, useLowestCosts, useCatalog, PLATFORM, ORIGIN, type CatalogRow } from '../components/ProductCompare'
 import { Modal } from '../components/Modal'
 import { hub } from '../data/hubStores'
 import { dispId } from './StoreCompare'
@@ -498,7 +499,7 @@ export function ProductPage({ pid }: { pid: string }) {
 }
 function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: StoreProduct; x?: FmProdT; onClose: () => void; closeLabel?: string; hideFm?: boolean }) {
   const m = p.margin
-  const [tab, setTab] = useState<'int' | 'shop'>('int')
+  const [tab, setTab] = useState<'int' | 'shop' | 'cmp'>('int')
   const l = mr.listings[p.id]
   return (
     <>
@@ -520,6 +521,7 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: Stor
         <div className="tabs" role="tablist" aria-label="Chi tiết sản phẩm">
           <button className="tab" role="tab" aria-selected={tab === 'int'} onClick={() => setTab('int')}>Nội bộ</button>
           <button className="tab" role="tab" aria-selected={tab === 'shop'} onClick={() => setTab('shop')}>Store Shopify (public)</button>
+          <button className="tab" role="tab" aria-selected={tab === 'cmp'} onClick={() => setTab('cmp')}>So sánh</button>
         </div>
         {tab === 'int' && <><h4 style={{ margin: '4px 0' }}>Thông tin xem nội bộ (Tiếng Việt)</h4>
         <table className="sr-table"><tbody>
@@ -552,9 +554,127 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: Stor
           </> : <span className="note">{x?.note ?? 'Chưa có dữ liệu FastMoss'}</span>}</KV>}
         </tbody></table></>}
         {tab === 'shop' && <ShopifySplit p={p} l={l} />}
+        {tab === 'cmp' && <ProductCompare p={p} />}
         <div className="rowact"><button className="btn" onClick={onClose}>{closeLabel}</button>{closeLabel === 'Đóng' && <a className="btn" href={productHref(p.id)} target="_blank" rel="noreferrer">Mở ở tab mới ↗</a>}</div>
       </div>
     </>
+  )
+}
+
+type LowMap = ReturnType<typeof useLowestCosts>
+interface CRow { c: CatalogRow; p?: StoreProduct; low?: NonNullable<LowMap>[string]; im?: { path: string } }
+interface CCol { k: string; label: string; title?: string; def: boolean; sort?: (r: CRow) => number | string | null; cell: (r: CRow, i: number) => React.ReactNode }
+const COLS_KEY = 'store-hub:catalog-cols:v4'
+const CAT_VERDICT: Record<string, string> = { ok: 'Ổn', warn: 'Cân nhắc', bad: 'Kém' }
+/** Bảng mọi sản phẩm của store (catalog_products): lọc "Chọn để bán" (mặc định Có = SP đã chốt), bấm tiêu đề cột để sắp xếp, chọn cột hiển thị. Thiếu dữ liệu thì để trống. */
+function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmOf }: {
+  cat: CatalogRow[]; list: StoreProduct[]; lowest: LowMap; fsel: 'yes' | 'no' | 'all'; setFsel: (v: 'yes' | 'no' | 'all') => void
+  detail: StoreProduct | null; setDetail: (p: StoreProduct | null) => void; fmOf: (p: StoreProduct) => FmProdT | undefined
+}) {
+  const noUsd = (v: number | undefined) => usdS(v).replace(/\$/g, '')
+  const nv = (v: number | null | undefined) => (v == null ? null : Number(v))
+  const num = (v: number | null | undefined) => (v == null ? '' : Number(v).toLocaleString('vi-VN'))
+  const priceTxt = (c: CatalogRow) => c.price_text ?? (c.price_min_usd == null ? '' : c.price_max_usd == null || Number(c.price_max_usd) === Number(c.price_min_usd) ? noUsd(Number(c.price_min_usd)) : `${noUsd(Number(c.price_min_usd))}–${noUsd(Number(c.price_max_usd))}`)
+  const originTxt = (c: CatalogRow) => c.origins.map((o) => ORIGIN[o] ?? o).join(', ')
+  const link = (u: string | undefined | null) => (u ? <a href={u} target="_blank" rel="noreferrer">Có ↗</a> : '')
+  const cols: CCol[] = [
+    { k: 'stt', label: '#', def: true, cell: (_r, i) => i + 1 },
+    { k: 'id', label: 'ID', def: true, sort: (r) => r.c.id, cell: (r) => <code><b>{r.c.id}</b></code> },
+    { k: 'act', label: 'Chi tiết', def: true, cell: (r) => r.p ? <div style={{ display: 'flex', gap: 4 }}><button type="button" className="btn" title="Xem chi tiết (pop-up)" aria-label={`Xem chi tiết ${r.p.name}`} onClick={() => setDetail(r.p!)} style={{ padding: '2px 8px' }}>🔍</button><a className="btn" title="Mở trang sản phẩm ở tab mới" aria-label={`Mở ${r.p.name} ở tab mới`} href={productHref(r.p.id)} target="_blank" rel="noreferrer" style={{ padding: '2px 8px' }}>↗</a></div> : null },
+    { k: 'img', label: 'Ảnh', def: true, cell: (r) => r.im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(r.im.path)} alt={r.c.name} loading="lazy" /> : r.c.image_url ? <img className="sr-img" style={{ width: 56, height: 56 }} src={r.c.image_url} alt={r.c.name} loading="lazy" referrerPolicy="no-referrer" /> : null },
+    { k: 'name', label: 'Tên', def: true, sort: (r) => r.c.name.toLowerCase(), cell: (r) => <><b>{r.c.name}</b>{r.c.verdict ? <div className="note">Đánh giá: {CAT_VERDICT[r.c.verdict]?.toLowerCase() ?? r.c.verdict}</div> : null}</> },
+    { k: 'sel', label: 'Chọn bán', def: false, sort: (r) => (r.c.is_selected ? 1 : 0), cell: (r) => r.c.is_selected ? <span className="pill ok">Chọn bán</span> : '' },
+    { k: 'list', label: 'Giá bán', def: true, sort: (r) => nv(r.p?.compare_at_usd), cell: (r) => (r.p ? noUsd(r.p.compare_at_usd) : '') },
+    { k: 'sale', label: 'Giá sale', def: true, sort: (r) => nv(r.p?.price_sell_usd), cell: (r) => (r.p ? noUsd(r.p.price_sell_usd) : '') },
+    ...(['aliexpress', 'cj', 'amazon'] as const).map((src): CCol => {
+      const key = (src === 'aliexpress' ? 'price_aliexpress_usd' : src === 'cj' ? 'price_cj_usd' : 'price_amazon_usd') as 'price_aliexpress_usd' | 'price_cj_usd' | 'price_amazon_usd'
+      const label = src === 'aliexpress' ? 'Giá AliExpress' : src === 'cj' ? 'Giá CJ' : 'Giá Amazon'
+      return { k: 'p_' + src, label, title: `${label} về US (giá + ship). Dấu * = chưa gồm ship`, def: true, sort: (r) => nv(r.c[key]), cell: (r) => r.c[key] == null ? '' : <span title={r.c.extra?.price_basis?.[src] === 'item' ? 'Chưa có ship, đây là giá món hàng' : 'Giá + ship tới US'}><b>{noUsd(Number(r.c[key]))}</b>{r.c.extra?.price_basis?.[src] === 'item' ? '*' : ''}</span> }
+    }),
+    { k: 'price', label: 'Giá thị trường', def: true, sort: (r) => nv(r.c.price_min_usd), cell: (r) => priceTxt(r.c) },
+    { k: 'u28', label: 'Đơn 28d', def: true, sort: (r) => nv(r.c.u28), cell: (r) => num(r.c.u28) },
+    { k: 'u90', label: 'Đơn 90d', def: true, sort: (r) => nv(r.c.u90), cell: (r) => num(r.c.u90) },
+    { k: 'g28', label: 'GMV 28d', def: false, sort: (r) => nv(r.c.g28), cell: (r) => (r.c.g28 == null ? '' : noUsd(Number(r.c.g28))) },
+    { k: 'g90', label: 'GMV 90d', def: false, sort: (r) => nv(r.c.g90), cell: (r) => (r.c.g90 == null ? '' : noUsd(Number(r.c.g90))) },
+    { k: 'shop', label: 'Shop', def: false, sort: (r) => (r.c.shop ?? '').toLowerCase() || null, cell: (r) => r.c.shop ?? '' },
+    { k: 'rating', label: 'Rating', def: false, sort: (r) => nv(r.c.rating), cell: (r) => (r.c.rating != null ? `${r.c.rating}★` : '') },
+    { k: 'reviews', label: 'Số đánh giá', def: false, sort: (r) => nv(r.c.reviews), cell: (r) => num(r.c.reviews) },
+    { k: 'origin', label: 'Nguồn', def: false, sort: (r) => originTxt(r.c).toLowerCase() || null, cell: (r) => <span className="note">{originTxt(r.c)}</span> },
+    { k: 'verdict', label: 'Đánh giá', def: false, sort: (r) => r.c.verdict, cell: (r) => (r.c.verdict ? CAT_VERDICT[r.c.verdict] ?? r.c.verdict : '') },
+    { k: 'pid', label: 'FastMoss ID', def: false, sort: (r) => r.c.fm_pid, cell: (r) => (r.c.fm_pid ? <code>{r.c.fm_pid}</code> : '') },
+    { k: 'url', label: 'Link nguồn', def: false, cell: (r) => link(r.c.url) },
+    { k: 'note', label: 'Ghi chú', def: false, cell: (r) => <span className="note">{r.c.note ?? ''}</span> },
+    { k: 'compUrl', label: 'Link đối thủ', title: 'Trang sản phẩm trên website đối thủ khớp nhất (trường competitor_url trong database)', def: true, sort: (r) => (r.c.competitor_url ? 1 : 0), cell: (r) => r.c.competitor_url ? <a href={r.c.competitor_url} target="_blank" rel="noreferrer" title={r.c.extra?.competitor_pick ?? r.c.competitor_url}>Web đối thủ ↗</a> : '' },
+    { k: 'ali', label: 'AliExpress', def: true, sort: (r) => (r.p?.ali_link ? 1 : 0), cell: (r) => link(r.p?.ali_link) },
+    { k: 'fm', label: 'FastMoss', def: true, sort: (r) => (r.c.fm_pid || (r.p && fmOf(r.p)?.pid) ? 1 : 0), cell: (r) => r.c.fm_pid ? link(detailOf(r.c.fm_pid)) : r.p && fmOf(r.p)?.pid ? link(detailOf(fmOf(r.p)!.pid!)) : '' },
+  ]
+  // Lưu lựa chọn riêng của bạn (bật/tắt từng cột); cột mới thêm sau tự theo mặc định, không bị ẩn nhầm.
+  const [pick, setPick] = useState<Record<string, boolean>>(() => {
+    try { const v = JSON.parse(localStorage.getItem(COLS_KEY) ?? 'null'); if (v && typeof v === 'object' && !Array.isArray(v)) return v as Record<string, boolean> } catch { /* mặc định */ }
+    return {}
+  })
+  const savePick = (v: Record<string, boolean>) => { setPick(v); try { localStorage.setItem(COLS_KEY, JSON.stringify(v)) } catch { /* bỏ qua */ } }
+  const on = (c: CCol) => pick[c.k] ?? c.def
+  const vis = cols.filter(on).map((c) => c.k)
+  const [sort, setSort] = useState<{ k: string; dir: 1 | -1 } | null>(null)
+  const shown = cols.filter((c) => vis.includes(c.k))
+  const base: CRow[] = cat.filter((c) => (fsel === 'all' ? true : fsel === 'yes' ? c.is_selected : !c.is_selected)).map((c) => {
+    const p = c.product_id ? list.find((q) => q.real_id === c.product_id) : undefined
+    return { c, p, low: c.product_id ? lowest?.[c.product_id] : undefined, im: p ? (p.images.find((i) => i.role === 'main') ?? p.images[0]) : undefined }
+  })
+  const col = sort ? cols.find((c) => c.k === sort.k) : undefined
+  const rows = col?.sort && sort ? base.slice().sort((a, b) => {
+    const x = col.sort!(a), y = col.sort!(b)
+    if (x == null && y == null) return 0
+    if (x == null) return 1
+    if (y == null) return -1
+    return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'vi')) * sort.dir
+  }) : base
+  const clickHead = (k: string) => setSort((s) => (s?.k !== k ? { k, dir: 1 } : s.dir === 1 ? { k, dir: -1 } : null))
+  return (
+    <div className="stack">
+      <div className="bar" style={{ alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <label className="note" style={{ display: 'flex', gap: 6, alignItems: 'center', whiteSpace: 'nowrap' }}>Lọc theo <b>Chọn để bán</b>
+          <select value={fsel} onChange={(e) => setFsel(e.target.value as 'yes' | 'no' | 'all')} aria-label="Lọc theo chọn để bán">
+            <option value="yes">Có (SP đang chốt bán)</option>
+            <option value="no">Không (ứng viên)</option>
+            <option value="all">Bỏ lọc, hiện tất cả</option>
+          </select>
+        </label>
+        <details style={{ position: 'relative' }}>
+          <summary className="btn" style={{ cursor: 'pointer' }}>Cột hiển thị ({shown.length}/{cols.length})</summary>
+          <div className="card" style={{ position: 'absolute', zIndex: 5, marginTop: 4, padding: 10, minWidth: 240, maxHeight: 380, overflowY: 'auto', overflowX: 'hidden', textAlign: 'left', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,.12)' }}>
+            <div style={{ display: 'grid', gap: 2 }}>
+              {cols.map((c) => (
+                <label key={c.k} style={{ display: 'grid', gridTemplateColumns: '18px 1fr', gap: 10, alignItems: 'center', justifyItems: 'start', textAlign: 'left', padding: '4px 2px', whiteSpace: 'nowrap', cursor: 'pointer', fontWeight: 400, color: 'var(--ink)' }}>
+                  <input type="checkbox" style={{ width: 16, height: 16, margin: 0, padding: 0 }} checked={on(c)} onChange={(e) => savePick({ ...pick, [c.k]: e.target.checked })} />
+                  <span>{c.label}</span>
+                </label>
+              ))}
+            </div>
+            <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+              <button type="button" className="btn" onClick={() => savePick({})}>Mặc định</button>
+              <button type="button" className="btn" onClick={() => savePick(Object.fromEntries(cols.map((c) => [c.k, true])))}>Hiện tất cả</button>
+            </div>
+          </div>
+        </details>
+        <span className="note"><b>{rows.length}</b> / {cat.length} sản phẩm. Bấm tiêu đề cột để sắp xếp (số hoặc chữ). Mỗi SP có ID trong database (bảng catalog_products); ô trống = chưa có dữ liệu.</span>
+      </div>
+      <div className="sr-tw">
+        <table className="sr-table">
+          <thead><tr>{shown.map((c) => (
+            <th key={c.k} title={c.title} aria-sort={sort?.k === c.k ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
+              onClick={c.sort ? () => clickHead(c.k) : undefined} style={c.sort ? { cursor: 'pointer', userSelect: 'none' } : undefined}>
+              {c.label}{sort?.k === c.k ? (sort.dir === 1 ? ' ▲' : ' ▼') : c.sort ? ' ↕' : ''}
+            </th>
+          ))}</tr></thead>
+          <tbody>
+            {rows.map((r, ri) => <tr key={r.c.id}>{shown.map((c) => <td key={c.k} style={{ verticalAlign: 'middle', whiteSpace: c.k === 'name' || c.k === 'note' || c.k === 'origin' ? 'normal' : 'nowrap', minWidth: c.k === 'name' ? 260 : undefined }}>{c.cell(r, ri)}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+      {detail && <ProductDetail p={detail} hideFm onClose={() => setDetail(null)} />}
+    </div>
   )
 }
 
@@ -562,7 +682,13 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: Stor
  *  Phân tích thị trường (giá FastMoss, listing tương ứng, video related) nằm ở Market Research & Insight, không hiện ở đây. */
 function StoreMapping({ store }: { store: HubStore }) {
   const [detail, setDetail] = useState<StoreProduct | null>(null)
+  const lowest = useLowestCosts()
+  const catAll = useCatalog()
+  const [fsel, setFsel] = useState<'yes' | 'no' | 'all'>('yes')
   const list = (store.products ?? []).filter((p) => !p.draft)
+  const pre = (list[0]?.real_id ?? '').split('-')[0]
+  const cat = pre && catAll ? catAll.filter((c) => c.store_id === pre) : []
+  if (cat.length) return <CatalogTable cat={cat} list={list} lowest={lowest} fsel={fsel} setFsel={setFsel} detail={detail} setDetail={setDetail} fmOf={(p) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))} />
   const fmOf = (p: StoreProduct) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
@@ -570,7 +696,7 @@ function StoreMapping({ store }: { store: HubStore }) {
       <p className="note"><b>{list.length} sản phẩm đã chốt</b> (gồm SP cũ và SP mới; Shopify có thể nhiều hơn nếu còn SP sót ngoài danh sách này). ID hiển thị là ID chuẩn trong Supabase (AQ-P01…).</p>
       <div className="sr-tw">
         <table className="sr-table">
-          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Tên</th><th>Giá bán</th><th>Giá sale</th><th>AliExpress</th><th>FastMoss</th></tr></thead>
+          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Tên</th><th>Giá bán</th><th>Giá sale</th><th title="Giá nhập thấp nhất giữa AliExpress, CJ, Amazon">Giá gốc</th><th>AliExpress</th><th>FastMoss</th></tr></thead>
           <tbody>
             {list.map((p, ri) => {
               const im = p.images.find((i) => i.role === 'main') ?? p.images[0]
@@ -584,6 +710,7 @@ function StoreMapping({ store }: { store: HubStore }) {
                   <td className="sr-pn"><b>{p.name}</b></td>
                   <td>{usdS(p.compare_at_usd)}</td>
                   <td><b>{usdS(p.price_sell_usd)}</b>{p.compare_at_usd ? <span className="note"> −{Math.round((1 - p.price_sell_usd / p.compare_at_usd) * 100)}%</span> : null}</td>
+                  <td>{(() => { const c = lowest?.[p.real_id ?? p.id]; return c ? <span title={c.all.map((a) => `${PLATFORM[a.platform] ?? a.platform}: ${usdS(a.usd)}`).join(' · ')}><b>{usdS(c.usd)}</b><div className="note">{PLATFORM[c.platform] ?? c.platform}{c.all.length > 1 ? ` (thấp nhất / ${c.all.length} nguồn)` : ''}</div></span> : <span className="note">{lowest ? 'Chưa có' : '…'}</span> })()}</td>
                   <td>{p.ali_link ? <a href={p.ali_link} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
                   <td>{fmOf(p)?.pid ? <a href={detailOf(fmOf(p)!.pid!)} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
                 </tr>
