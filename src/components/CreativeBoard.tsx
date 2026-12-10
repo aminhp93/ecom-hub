@@ -269,9 +269,9 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
       alert(`Chưa ghi được Final cho "${v.id}" lên Supabase.\n${err instanceof Error ? err.message : String(err)}`)
     })
   }
-  // Lưu prompt thực tế (Amin 10/12/2026): ghi creatives.extra.used_prompt; lỗi thì báo rõ.
+  // Lưu prompt thực tế (Amin 10/12/2026): ghi creatives.extra.real_prompt; lỗi thì báo rõ.
   const savePrompt = async (v: Video, text: string) => {
-    try { await upsert({ ...v, used_prompt: text || undefined, used_prompt_by: text ? 'Amin' : undefined, used_prompt_at: text ? new Date().toISOString().slice(0, 10) : undefined }) }
+    try { await upsert({ ...v, real_prompt: text || undefined, real_prompt_by: text ? 'Amin' : undefined, real_prompt_at: text ? new Date().toISOString().slice(0, 10) : undefined }) }
     catch (err) { console.error('Lưu prompt:', err); alert(`Chưa lưu được prompt cho "${v.id}" lên Supabase.\n${err instanceof Error ? err.message : String(err)}`); throw err }
   }
   const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>(initProd ? 'all' : 'nodraft')
@@ -848,15 +848,15 @@ function CreativeReqs({ v }: { v: Video }) {
   )
 }
 
-// Prompt thực tế đã lưu cho creative (Amin 10/12/2026): lưu vào creatives.extra.used_prompt; chưa lưu thì hiện prompt đọc từ file trong thư mục input và cho nhập/lưu.
+// Prompt thực tế đã lưu cho creative (Amin 10/12/2026): lưu vào creatives.extra.real_prompt; chưa lưu thì hiện prompt đọc từ file trong thư mục input và cho nhập/lưu.
 function PromptSave({ store, v, onSave }: { store: Store; v: Video; onSave: (text: string) => Promise<void> | void }) {
   const files = usePrompts(store, v)
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
-  const saved = v.used_prompt?.trim()
-  // Chưa có used_prompt thì lấy luôn prompt đang có trong database (cột prompt / kit.prompt); không có nữa mới đọc file input.
+  const saved = v.real_prompt?.trim()
+  // Chưa có real_prompt thì lấy luôn prompt đang có trong database (cột prompt / kit.prompt); không có nữa mới đọc file input.
   const dbPrompt = (v.kit?.prompt ?? (v as unknown as { prompt?: string }).prompt ?? '').trim()
   const start = () => { setText(saved ?? (dbPrompt || (files?.items.length ? joinPrompts(files.items).text : ''))); setEditing(true) }
   const save = async () => { setBusy(true); try { await onSave(text.trim()); setEditing(false) } finally { setBusy(false) } }
@@ -873,7 +873,7 @@ function PromptSave({ store, v, onSave }: { store: Store; v: Video; onSave: (tex
     return (
       <div className="ps">
         <pre className="ps-pre">{saved}</pre>
-        <div className="note">Đã lưu{v.used_prompt_by ? ` bởi ${v.used_prompt_by}` : ''}{v.used_prompt_at ? ` · ${v.used_prompt_at}` : ''}</div>
+        <div className="note">Đã lưu{v.real_prompt_by ? ` bởi ${v.real_prompt_by}` : ''}{v.real_prompt_at ? ` · ${v.real_prompt_at}` : ''}</div>
         <div className="rowact"><button className="btn" onClick={() => void copy()}>{copied ? 'Đã copy ✓' : 'Copy prompt'}</button><button className="btn" onClick={start}>Sửa</button></div>
       </div>
     )

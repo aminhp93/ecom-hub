@@ -171,19 +171,19 @@ async function persistCreativeApproval(prev: Store | undefined, next: Store, sto
     await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { draft: false, extra })
   }
 }
-/** Ghi bền prompt thực tế đã dùng (Amin 10/12/2026): merge used_prompt/by/at vào extra HIỆN TẠI. Lỗi thì ném ra để UI báo. */
+/** Ghi bền prompt thực tế đã dùng (Amin 10/12/2026): merge real_prompt/by/at vào extra HIỆN TẠI. Lỗi thì ném ra để UI báo. */
 async function persistUsedPrompt(prev: Store | undefined, next: Store, storeId: string): Promise<void> {
   if (!prev) return
   const before = new Map([...(prev.creative ?? []), ...(prev.creativeArchive ?? [])].map((v) => [v.id, v]))
   for (const v of next.creative ?? []) {
-    if (v.used_prompt === before.get(v.id)?.used_prompt) continue
+    if (v.real_prompt === before.get(v.id)?.real_prompt) continue
     const dbId = dbCreative(v.id, storeId)
     if (!dbId) throw new Error(`Không map được id creative ${v.id} sang id trong Supabase để lưu prompt`)
     const row = await fetchCreativeRow(dbId)
     if (!row) throw new Error(`Không tìm thấy creative ${dbId} trong Supabase để lưu prompt`)
     const extra = { ...((row.extra as Record<string, unknown> | null) ?? {}) } as Record<string, unknown>
-    if (v.used_prompt && v.used_prompt.trim()) { extra.used_prompt = v.used_prompt; extra.used_prompt_by = v.used_prompt_by ?? 'Amin'; extra.used_prompt_at = v.used_prompt_at ?? new Date().toISOString().slice(0, 10) }
-    else { delete extra.used_prompt; delete extra.used_prompt_by; delete extra.used_prompt_at }
+    if (v.real_prompt && v.real_prompt.trim()) { extra.real_prompt = v.real_prompt; extra.real_prompt_by = v.real_prompt_by ?? 'Amin'; extra.real_prompt_at = v.real_prompt_at ?? new Date().toISOString().slice(0, 10) }
+    else { delete extra.real_prompt; delete extra.real_prompt_by; delete extra.real_prompt_at }
     await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { extra })
   }
 }
