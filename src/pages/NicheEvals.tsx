@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { renderMd } from '../components/mdLite'
 import { useSb } from '../data/sb'
 import { groupTabs, latestVersion, nextVersionNo, versionsNewestFirst, type EvalVersion } from '../data/evalVersions'
 
@@ -10,7 +11,7 @@ interface Ev {
   band: { strong: number; mid: number; weak: number } | null
   stores: { n: string; s: number; v: string }[] | null; models: { n: string; p: string }[] | null
   conclusion: string | null; next_step: string | null; file_path: string | null; note: string | null
-  md_drive_id: string | null; folder_drive_id: string | null
+  md_drive_id: string | null; folder_drive_id: string | null; md_content?: string | null
 }
 const STORE_NAME: Record<string, string> = { whiskerwall: 'WhiskerWall', aquanest: 'AquaNest', heartbond: 'HeartBond', gracecanvas: 'GraceCanvas' }
 const fmtDate = (d: string) => d.split('-').reverse().join('/')
@@ -46,16 +47,38 @@ function Detail({ e }: { e: Ev }) {
       {e.stores?.length ? <><h4>Điểm từng store /35</h4><table className="jr-tbl"><thead><tr><th>Store</th><th>Điểm</th><th>Verdict</th></tr></thead><tbody>{e.stores.map((s, i) => <tr key={i}><td>{s.n}</td><td>{s.s}</td><td>{s.v}</td></tr>)}</tbody></table></> : null}
       {e.next_step && <p><b>Bước tiếp (chờ Amin quyết):</b> {e.next_step}</p>}
       <p className="note">{e.note}</p>
-      <DriveLinks folder={e.folder_drive_id} md={e.md_drive_id} />
+      {e.md_content ? <details><summary>Xem tài liệu đầy đủ (Markdown)</summary><div className="ne-gen">{renderMd(e.md_content)}</div></details> : <DriveLinks folder={e.folder_drive_id} md={e.md_drive_id} />}
       <p className="note">Người đánh giá: {e.evaluator} · Khung: {e.framework} · Lưu vào hub {fmtTime(e.saved_at)}</p>
     </div>
   )
 }
 
 
+/** Nội dung đánh giá lưu trong Supabase (eval_versions.md_content / html_content) — xem trực tiếp trên web, không đọc Drive/local. */
+function EvalDoc({ id, fallback }: { id: number; fallback: React.ReactNode }) {
+  const q = useSb<{ md_content: string | null; html_content: string | null }>(`eval_versions?id=eq.${id}&select=md_content,html_content`)
+  const [asMd, setAsMd] = useState(false)
+  if (q.loading) return <p className="note">Đang đọc nội dung đánh giá…</p>
+  const d = q.data[0]
+  if (!d || (!d.html_content && !d.md_content)) return <>{<p className="note">Nội dung version này chưa được nạp vào Supabase.</p>}{fallback}</>
+  const showMd = asMd || !d.html_content
+  const btn = (on: boolean, t: string, f: () => void) => <button type="button" className="jr-wlbtn" aria-pressed={on} onClick={f} style={on ? { fontWeight: 700, textDecoration: 'underline' } : undefined}>{t}</button>
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 8, margin: '0 0 10px' }}>
+        {d.html_content ? btn(!showMd, 'Visualize (HTML)', () => setAsMd(false)) : null}
+        {d.md_content ? btn(showMd, 'Markdown (bản gốc)', () => setAsMd(true)) : null}
+      </div>
+      {showMd
+        ? <div className="ne-gen">{renderMd(d.md_content ?? '')}</div>
+        : <iframe title={`Đánh giá ${id}`} srcDoc={d.html_content ?? ''} sandbox="allow-scripts" style={{ width: '100%', height: '82vh', border: '1px solid var(--border, #26314a)', borderRadius: 12, background: '#fff' }} />}
+    </>
+  )
+}
+
 /** 5 tab (Amin 06/12/2026): tổng hợp 4 store + từng store. Mỗi tab có nhiều VERSION đánh giá (v1, v2…); chọn version để xem, mặc định là mới nhất. */
 function VersionedEvals({ keys, children }: { keys: string[]; children?: React.ReactNode }) {
-  const q = useSb<EvalVersion>('eval_versions?select=*&order=tab_order.asc,v.desc')
+  const q = useSb<EvalVersion>('eval_versions?select=id,tab_key,tab_label,tab_order,v,evaluated_on,task_key,note,md_path,html_path,md_drive_id,html_drive_id,folder_drive_id&order=tab_order.asc,v.desc')
   const tabs = groupTabs(q.data).filter((t) => keys.includes(t.key))
   const [tabKey, setTabKey] = useState('')
   const [pick, setPick] = useState<Record<string, number>>({})
@@ -81,7 +104,7 @@ function VersionedEvals({ keys, children }: { keys: string[]; children?: React.R
         <>
           <p className="note" style={{ margin: '0 0 10px' }}><b>{tab.name} · version v{cur.v}</b> · đánh giá ngày {fmtDate(cur.evaluated_on)}{cur.task_key ? ` · ${cur.task_key}` : ''}{cur.note ? ` · ${cur.note}` : ''}{cur.v !== latest?.v ? ` · (đây là version cũ, mới nhất là v${latest?.v})` : ''}
 </p>
-          <DriveLinks folder={cur.folder_drive_id} md={cur.md_drive_id} html={cur.html_drive_id} />
+          <EvalDoc key={cur.id} id={cur.id} fallback={<DriveLinks folder={cur.folder_drive_id} md={cur.md_drive_id} html={cur.html_drive_id} />} />
         </>
       ) : <p className="note">Chưa có đánh giá cho {tab.name}.</p>}
       <p className="note">Mỗi lần đánh giá lại là một version mới (lần sau của {tab.name} sẽ là <b>v{nextVersionNo(tab)}</b>); version cũ được giữ nguyên để so sánh.</p>
