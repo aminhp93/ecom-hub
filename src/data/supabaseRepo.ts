@@ -244,8 +244,8 @@ export async function createCreativeDraft(storeId: string, d: NewCreativeDraft):
   const code = STORE_CODE[storeId] ?? CODES[storeId]
   if (!code) throw new Error(`Không map được store ${storeId} sang mã Supabase`)
   const { creativeNo, position } = await nextCreativeNumbers(code)
-  // Chuẩn ID mới (KAN-179): AquaNest dùng AQ-C<n>; store khác giữ dạng cũ tới khi được chuẩn hóa
-  const STD = code === 'AQ'
+  // Chuẩn ID mới (KAN-179): AquaNest, HeartBond dùng <MÃ>-C<n>; store khác giữ dạng cũ tới khi được chuẩn hóa
+  const STD = code === 'AQ' || code === 'HB'
   const uiId = STD ? `${code}-C${creativeNo}` : `${storeId}-${creativeNo}-01`
   const dbId = STD ? `${code}-C${creativeNo}` : `${code}-${creativeNo}-01`
   const today = new Date().toISOString().slice(0, 10)
