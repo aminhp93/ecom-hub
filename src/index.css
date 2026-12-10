@@ -1107,7 +1107,7 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .crf input[type=radio], .crf input[type=checkbox] { width: auto !important; min-width: 0; flex: none; margin: 2px 0 0; padding: 0; height: auto; }
 .crf-opt > span { flex: 1; min-width: 0; text-align: left; }
 
-.soc-cell { display: flex; flex-wrap: wrap; gap: 3px; min-width: 130px; }
+.soc-cell { display: grid; grid-template-columns: repeat(2, max-content); gap: 3px; min-width: 130px; } /* 2 hàng: FB + IG / YT + TikTok */
 .soc-chip { font-size: calc(11px * var(--fs)); padding: 1px 6px; border-radius: 8px; border: 1px solid var(--border, #ccc); white-space: nowrap; }
 .soc-chip.posted { background: #d9f2e0; color: #14532d; border-color: #86c9a0; }
 .soc-chip.created { background: #fff1c9; color: #6b4a00; border-color: #e5c768; }

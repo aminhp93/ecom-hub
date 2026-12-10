@@ -22,7 +22,7 @@ import { ChecklistTable } from './ChecklistTable'
 import { flowTextFix } from '../data/checklistView'
 
 // Đối chiếu bài social với creative: post.creative, tiền tố tiêu đề "<ID> · ", tiền tố id bài, tên file media. Chỉ đọc, không ghi.
-const SOC_CH = [['FB', 'FB'], ['IG', 'IG'], ['TT', 'TikTok'], ['YT', 'YT']] as const
+const SOC_CH = [['FB', 'FB'], ['IG', 'IG'], ['YT', 'YT'], ['TT', 'TikTok']] as const
 type SocState = { state: 'posted' | 'scheduled' | 'created'; url?: string; postId: string }
 export function socialOf(store: Store, v: Video): Partial<Record<'FB' | 'IG' | 'TT' | 'YT', SocState>> {
   const ids = new Set(store.creative.map((c) => c.id))
@@ -175,7 +175,7 @@ function SocialCell({ store, v }: { store: Store; v: Video }) {
       {SOC_CH.map(([k, label]) => { const x = m[k]; return x ? (
         <span key={k} className={`soc-chip ${x.state === 'scheduled' ? 'created' : x.state}`} title={`${x.state === 'posted' ? 'Đã đăng' : x.state === 'scheduled' ? 'Đã lên lịch' : 'Đã tạo post (chưa đăng)'} · ${x.postId} · bấm để mở bài ở tab Social`}>
           <button type="button" className="link" style={{ padding: 0, font: 'inherit' }} onClick={() => requestOpenPost(k, x.postId)}>{label}</button>
-          {x.state === 'posted' ? ' ✓' : x.state === 'scheduled' ? ' ⏰hẹn' : ' ·tạo'}
+          {x.state === 'posted' ? ' ✓' : x.state === 'scheduled' ? ' ⏰' : ''}
           {x.url ? <> <a href={x.url} target="_blank" rel="noreferrer" title="Mở bài đã đăng">↗</a></> : null}
         </span>
       ) : <span key={k} className="soc-chip none" title="Chưa tạo post">{label} –</span> })}
