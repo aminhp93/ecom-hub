@@ -2038,3 +2038,10 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 /* Cột Type: Sales và Social khác màu để dễ phân biệt (Amin 10/12/2026) */
 .pill.ty-sales { background: #fff0d9; color: #a85a00; border: 1px solid #f0b76a; }
 .pill.ty-social { background: #e4efff; color: #1f55b8; border: 1px solid #9dbcf0; }
+
+/* Popup chi tiết creative gọn (Amin 10/12/2026) */
+.cd-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 0; }
+.cd-dl > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cd-dl dt { font-size: calc(11px * var(--fs)); text-transform: uppercase; color: var(--muted); }
+.cd-dl dd { margin: 0; overflow-wrap: anywhere; }
+.vl-dgrid section.cd-info { max-height: none; overflow: visible; }

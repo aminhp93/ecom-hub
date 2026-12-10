@@ -853,26 +853,20 @@ function DetailBody({ store, v, g, onEdit, onRemove, onPickFinal }: { store: Sto
           <section className="wide"><h4>Danh sách video ({videoCount})</h4>
             {versions.length ? <VersionList versions={versions} finalV={v.final_version} onPick={onPickFinal} /> : <div className="vl-media">{v.media ? mediaList(v.media).map((m) => <Media key={m} src={m} />) : <span className="note">Chưa có</span>}</div>}
           </section>
-          <section className="wide"><h4>Yêu cầu</h4>
-            <CreativeReqs v={v} />
+          <section className="wide cd-info"><h4>Thông tin</h4>
+            <dl className="cd-dl">
+              <div><dt>Type</dt><dd>{(() => { const ty = typeOf(v); return ty.t === 'sales' ? <Pill tone="ty-sales">Sales{ty.derived ? '*' : ''}</Pill> : <Pill tone="ty-social">Social{ty.derived ? '*' : ''}</Pill> })()}</dd></div>
+              <div><dt>Approval</dt><dd>{(v.draft ?? !v.media) ? <Pill tone="warn">Draft</Pill> : <Pill tone="ok">Approved</Pill>}{v.approved_by ? <span className="note"> {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</span> : null}</dd></div>
+              <div><dt>Angle</dt><dd>{v.angle || '—'}</dd></div>
+              <div><dt>Hook</dt><dd>{v.hook || '—'}</dd></div>
+              <div><dt>Variant</dt><dd>{v.variant_change || 'No change'}</dd></div>
+              <div><dt>Cập nhật</dt><dd>{v.last_updated ?? '—'}</dd></div>
+            </dl>
           </section>
-          <section><h4>Angle / hook</h4><div><b>Angle:</b> {v.angle || '—'}</div><div><b>Hook:</b> {v.hook || '—'}</div></section>
-          <section><h4>Type / Reference / Variant</h4><div><b>Type:</b> {v.video_type === 'sales' ? 'Sales' : v.video_type === 'social' ? 'Social' : '—'}</div><div><b>Reference:</b> {v.ref_drive_url ? <a href={v.ref_drive_url} target="_blank" rel="noreferrer">View reference</a> : 'No reference'}{v.ref_label ? <div className="note">{v.ref_label}</div> : null}</div><div><b>Variant:</b> {v.variant_change || 'No change'}</div><div><b>Approval status:</b> {(v.draft ?? !v.media) ? 'Draft' : 'Approved'}{v.approved_by ? <div className="note">Approved by {v.approved_by}{v.approved_at ? ` · ${v.approved_at}` : ''}</div> : null}</div></section>
           {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
-          <section><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
-          <section><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
-          <section><h4>Input</h4>{v.inputs ? <InputList v={v} /> : <UsedInputs store={store} v={v} />}</section>
-          <section className="wide"><h4>Checklist</h4>{v.flowChecks ? <ChecklistTable v={v} /> : (
-            <div className="vl-gates">
-              <div><span className="gh">Cổng A · Prompt (trước gen)</span><GateCell v={v} k="A" /></div>
-              <div><span className="gh">Cổng C · Ảnh neo</span><GateCell v={v} k="C" /></div>
-              <div><span className="gh">Cổng B · Video (sau gen)</span><GateCell v={v} k="B" /></div>
-            </div>
-          )}</section>
-          <section><h4>Kết luận</h4><ConclusionCell store={store} v={v} /></section>
-          <section><h4>Đánh giá</h4><ReviewCell v={v} /></section>
-          <section><h4>Social</h4><SocialCell store={store} v={v} /></section>
-          <section><h4>Cập nhật</h4><div>{v.last_updated ?? '—'}</div></section>
+          <section className="wide"><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
+          <section className="wide"><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
+          <section className="wide"><h4>Social</h4><SocialCell store={store} v={v} /></section>
           <section className="vl-dact"><button className="link" onClick={onEdit}>Sửa</button><button className="link bad" onClick={onRemove}>Xóa</button></section>
         </div>
   )
