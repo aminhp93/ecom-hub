@@ -5,156 +5,104 @@ const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY_ = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
 /**
- * Quan hệ sản phẩm – creative – video ref (KAN-165, Andrew 10/12/2026).
- * View v_product_creative_ref chưa được tạo trên Supabase (kiểm 10/12: 404 PGRST205)
- * nên đọc trực tiếp 3 bảng creatives + video_refs + video_ref_uses (chỉ đọc) và
- * tính quan hệ phía client. Không ghi DB; quan hệ ứng viên chờ Amin duyệt không hiện ở đây.
+ * Quan hệ sản phẩm – creative – video ref (KAN-165 → KAN-178).
+ * Số đếm và danh sách do các view JSON `api_product_v1` / `api_creative_v1` / `api_video_ref_v1` tính (một nguồn); bấm ô đếm chuyển sang tab Creative
+ * đã lọc theo Product ID (cùng bảng Creative, không có modal riêng).
  */
-export interface RelCreative { id: string; title: string | null; status: string | null; draft: boolean | null; refIds: string[] }
-export interface RelRef {
-  id: string; ref_no: number | null; creator: string | null; platform: string | null
-  url: string | null; views: number | null
-  /** true = video_refs.product_id trỏ thẳng SP này; false = chỉ liên quan qua creative đã dùng ref */
-  attached: boolean
-  usedBy: string[]
-}
-export interface ProductRel { creatives: RelCreative[]; refs: RelRef[]; usedRefs: number; unusedRefs: number }
+export interface ProductRel { creatives: number; refs: number; usedRefs: number; unusedRefs: number }
 export type RelMap = Record<string, ProductRel>
 
-interface CRow { id: string; title: string | null; product_id: string | null; status: string | null; draft: boolean | null; is_active: boolean | null }
-interface VRow { id: string; ref_no: number | null; product_id: string | null; creator: string | null; platform: string | null; url: string | null; views: number | null; used_creative_id: string | null }
-interface URow { ref_id: string; creative_id: string }
+/** KAN-178: số đếm lấy từ view JSON `api_product_v1` (doc.relations.counts). */
+interface VRow { product_id: string; counts: { creatives: number; references: number; references_unused: number } }
 
-async function get<T>(path: string): Promise<T[]> {
-  if (!URL_ || !KEY_) throw new Error('Thiếu VITE_SUPABASE_URL hoặc VITE_SUPABASE_PUBLISHABLE_KEY')
-  const r = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}` } })
-  if (!r.ok) throw new Error(`Supabase ${path.split('?')[0]}: ${r.status}`)
-  return (await r.json()) as T[]
-}
-/** PostgREST trả tối đa 1000 dòng/lần — video_refs đã >2.300 dòng nên phải phân trang. */
-async function getAll<T>(path: string): Promise<T[]> {
-  const out: T[] = []
-  for (let off = 0; ; off += 1000) {
-    const page = await get<T>(`${path}&limit=1000&offset=${off}`)
-    out.push(...page)
-    if (page.length < 1000) return out
-  }
-}
-
-export function buildRelations(creatives: CRow[], refs: VRow[], uses: URow[]): RelMap {
-  const usesByCreative = new Map<string, string[]>()
-  const usesByRef = new Map<string, string[]>()
-  for (const u of uses) {
-    const a = usesByCreative.get(u.creative_id) ?? []; a.push(u.ref_id); usesByCreative.set(u.creative_id, a)
-    const b = usesByRef.get(u.ref_id) ?? []; b.push(u.creative_id); usesByRef.set(u.ref_id, b)
-  }
-  const refById = new Map(refs.map((r) => [r.id, r]))
-  const usedByOf = (r: VRow): string[] => {
-    const u = usesByRef.get(r.id) ?? []
-    return r.used_creative_id && !u.includes(r.used_creative_id) ? [...u, r.used_creative_id] : u
-  }
-  const map: RelMap = {}
-  const of = (pid: string): ProductRel => (map[pid] ??= { creatives: [], refs: [], usedRefs: 0, unusedRefs: 0 })
-  const seen = new Map<string, Set<string>>()
-  const addRef = (pid: string, r: VRow, attached: boolean) => {
-    const s = seen.get(pid) ?? new Set<string>(); seen.set(pid, s)
-    if (s.has(r.id)) {
-      if (attached) { const ex = of(pid).refs.find((x) => x.id === r.id); if (ex) ex.attached = true }
-      return
-    }
-    s.add(r.id)
-    of(pid).refs.push({ id: r.id, ref_no: r.ref_no, creator: r.creator, platform: r.platform, url: r.url, views: r.views, attached, usedBy: usedByOf(r) })
-  }
-  for (const r of refs) if (r.product_id) addRef(r.product_id, r, true)
-  for (const c of creatives) {
-    if (!c.product_id || c.is_active === false) continue
-    const refIds = usesByCreative.get(c.id) ?? []
-    of(c.product_id).creatives.push({ id: c.id, title: c.title, status: c.status, draft: c.draft, refIds })
-    for (const rid of refIds) { const r = refById.get(rid); if (r) addRef(c.product_id, r, false) }
-  }
-  for (const rel of Object.values(map)) {
-    rel.creatives.sort((a, b) => a.id.localeCompare(b.id))
-    rel.refs.sort((a, b) => (a.ref_no ?? 0) - (b.ref_no ?? 0))
-    rel.usedRefs = rel.refs.filter((r) => r.usedBy.length > 0).length
-    rel.unusedRefs = rel.refs.length - rel.usedRefs
-  }
-  return map
-}
-
-/** null = đang tải; {} = lỗi đọc (ô hiện "—"). Key = products.id (vd AQ-P01). */
+/** null = đang tải; {} = lỗi đọc. Key = products.id (vd AQ-P01). */
 export function useProductRelations(): RelMap | null {
   const [m, setM] = useState<RelMap | null>(null)
   useEffect(() => {
     let live = true
-    Promise.all([
-      getAll<CRow>('creatives?select=id,title,product_id,status,draft,is_active&order=id'),
-      getAll<VRow>('video_refs?select=id,ref_no,product_id,creator,platform,url,views,used_creative_id&order=ref_no'),
-      getAll<URow>('video_ref_uses?select=ref_id,creative_id&order=id'),
-    ]).then(([c, v, u]) => live && setM(buildRelations(c, v, u))).catch(() => live && setM({}))
+    if (!URL_ || !KEY_) { setM({}); return }
+    fetch(`${URL_}/rest/v1/api_product_v1?select=product_id:id,counts:doc->relations->counts&limit=1000`, { headers: { apikey: KEY_, Authorization: `Bearer ${KEY_}` } })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<VRow[]> })
+      .then((rows) => live && setM(Object.fromEntries(rows.map((x) => [x.product_id, { creatives: x.counts.creatives, refs: x.counts.references, usedRefs: x.counts.references - x.counts.references_unused, unusedRefs: x.counts.references_unused }]))))
+      .catch(() => live && setM({}))
     return () => { live = false }
   }, [])
   return m
 }
 
-const EMPTY: ProductRel = { creatives: [], refs: [], usedRefs: 0, unusedRefs: 0 }
+const EMPTY: ProductRel = { creatives: 0, refs: 0, usedRefs: 0, unusedRefs: 0 }
 export const relOf = (m: RelMap | null, pid: string | null | undefined): ProductRel | null =>
   m === null ? null : (pid ? m[pid] ?? EMPTY : EMPTY)
 
-/** Ô đếm trong bảng sản phẩm: "3 creative · 5 ref (2 chưa dùng)", bấm mở chi tiết. */
+/** Ô đếm trong bảng sản phẩm: "3 creative · 5 ref (2 chưa dùng)"; bấm mở popup creative + ref. */
 export function RelationCell({ rel, onOpen }: { rel: ProductRel | null; onOpen: () => void }) {
   if (rel === null) return <span className="note">…</span>
-  if (!rel.creatives.length && !rel.refs.length) return <span className="note">0 · 0</span>
+  if (!rel.creatives && !rel.refs) return <span className="note">0 · 0</span>
   return (
     <button type="button" className="btn" style={{ padding: '2px 8px', whiteSpace: 'nowrap' }} onClick={onOpen}
-      title="Xem creative và video ref của sản phẩm này">
-      {rel.creatives.length} creative · {rel.refs.length} ref{rel.unusedRefs ? ` (${rel.unusedRefs} chưa dùng)` : ''}
+      title="Xem creative và video reference của sản phẩm này">
+      {rel.creatives} creative · {rel.refs} ref{rel.unusedRefs ? ` (${rel.unusedRefs} chưa dùng)` : ''}
     </button>
   )
 }
 
-const refLabel = (r: RelRef) => (r.ref_no != null ? `VR-${r.ref_no}` : r.id)
+// ---- Popup (Amin 10/12/2026): UI giống tab Creative nhưng chỉ của sản phẩm đang chọn + list video reference đã dùng ----
+import { CreativeBoard, Thumb, creativeThumbList, creativeDriveFallback } from './CreativeBoard'
+import { RefDetailLoader } from './RefDetailLoader'
+import { openCreativePopup, uiCreativeId } from '../creativeNav'
+import type { Store } from '../data/types'
+interface PR { id: string; ref_no: number | null; drive_file_id: string | null; path_rel: string | null }
+interface PU { ref_id: string; creative_id: string }
+const sb = async <T,>(path: string): Promise<T[]> => {
+  const r = await fetch(`${URL_}/rest/v1/${path}`, { headers: { apikey: KEY_ ?? '', Authorization: `Bearer ${KEY_ ?? ''}` } })
+  if (!r.ok) throw new Error(`${r.status}`)
+  return (await r.json()) as T[]
+}
+import { refLabel } from '../data/videoRefs'
 
-/** Popup chi tiết quan hệ của một SP: creative nào dùng ref nào, ref nào chưa dùng. */
-export function RelationDetail({ pid, name, rel, onClose }: { pid: string; name: string; rel: ProductRel | null; onClose: () => void }) {
-  const r = rel ?? EMPTY
-  const byId = new Map(r.refs.map((x) => [x.id, x]))
+export function RelationPopup({ pid, name, store, onChange, onClose }: { pid: string; name: string; store: Store; onChange: (s: Store) => void | Promise<void>; onClose: () => void }) {
+  const [d, setD] = useState<{ refs: PR[]; uses: PU[] } | null | 'err'>(null)
+  const [refOpen, setRefOpen] = useState<string | null>(null)
+  const [tab, setTab] = useState<'cre' | 'ref'>('cre')
+  useEffect(() => {
+    let live = true
+    ;(async () => {
+      // KAN-178: đọc 3 view JSON v1 (api_product_v1 → api_creative_v1 → api_video_ref_v1)
+      const prod = await sb<{ creatives: Array<{ id: string }> }>(`api_product_v1?select=creatives:doc->relations->creatives&id=eq.${encodeURIComponent(pid)}`)
+      const cids = (prod[0]?.creatives ?? []).map((c) => `"${c.id}"`).join(',')
+      const cre = cids ? await sb<{ id: string; flags: { active: boolean }; refs: Array<{ id: string }> }>(`api_creative_v1?select=id,flags:doc->flags,refs:doc->relations->references&id=in.(${cids})`) : []
+      const refIds = [...new Set(cre.filter((c) => c.flags.active).flatMap((c) => c.refs.map((r) => r.id)))].map((x) => `"${x}"`).join(',')
+      const vr = refIds ? await sb<{ id: string; aliases: { ref_no: number | null }; file: { drive_file_id: string | null; path_rel: string | null }; creatives: Array<{ id: string }> }>(`api_video_ref_v1?select=id,aliases:doc->aliases,file:doc->file,creatives:doc->relations->creatives&id=in.(${refIds})`) : []
+      const refs: PR[] = vr.map((r) => ({ id: r.id, ref_no: r.aliases.ref_no, drive_file_id: r.file.drive_file_id, path_rel: r.file.path_rel })).sort((a, b) => (a.ref_no ?? 0) - (b.ref_no ?? 0))
+      // đếm trên TẤT CẢ creative đã dùng từng ref (kể cả sản phẩm/store khác)
+      const uses: PU[] = vr.flatMap((r) => r.creatives.map((c) => ({ ref_id: r.id, creative_id: c.id })))
+      if (live) setD({ refs, uses })
+    })().catch(() => live && setD('err'))
+    return () => { live = false }
+  }, [pid])
   return (
-    <Modal title={`${pid}. ${name} — creative & video ref`} onClose={onClose} wide>
+    <Modal title={`${pid}. ${name} — creative & video reference đã dùng`} onClose={onClose} wide>
       <div className="stack">
-        <p className="note" style={{ margin: 0 }}>
-          {rel === null ? 'Đang tải quan hệ…' : <><b>{r.creatives.length}</b> creative đã làm · <b>{r.refs.length}</b> video ref liên quan ({r.usedRefs} đã dùng, {r.unusedRefs} chưa dùng). Nguồn: creatives.product_id, video_refs.product_id, video_ref_uses.</>}
-        </p>
-        <h4 style={{ margin: '4px 0' }}>Creative ({r.creatives.length})</h4>
-        {r.creatives.length ? (
+        <div className="tabs" role="tablist">
+          <button className="tab" role="tab" aria-selected={tab === 'cre'} onClick={() => setTab('cre')}>Creative</button>
+          <button className="tab" role="tab" aria-selected={tab === 'ref'} onClick={() => setTab('ref')}>Video reference đã dùng{d && d !== 'err' ? ` (${d.refs.length})` : ''}</button>
+        </div>
+        <div style={{ display: tab === 'cre' ? 'block' : 'none' }}><CreativeBoard store={store} onChange={onChange} fixedProduct={pid} /></div>
+        {tab === 'ref' && <div>
+        {d === null ? <p className="note">Đang tải…</p> : d === 'err' ? <p className="note">Không đọc được dữ liệu.</p> : d.refs.length ? (
           <div className="sr-tw"><table className="sr-table">
-            <thead><tr><th>ID</th><th>Tiêu đề</th><th>Trạng thái</th><th>Ref đã dùng</th></tr></thead>
-            <tbody>{r.creatives.map((c) => (
-              <tr key={c.id}>
-                <td><code><b>{c.id}</b></code></td>
-                <td style={{ whiteSpace: 'normal', minWidth: 260 }}>{c.title ?? '—'}</td>
-                <td>{c.draft ? 'Draft' : c.status ?? '—'}</td>
-                <td>{c.refIds.length ? c.refIds.map((id) => { const x = byId.get(id); return x ? refLabel(x) : id }).join(', ') : <span className="note">Chưa ghi ref</span>}</td>
+            <thead><tr><th>Video reference</th><th>Creative đã dùng</th></tr></thead>
+            <tbody>{d.refs.map((r) => { const ids = d.uses.filter((u) => u.ref_id === r.id).map((u) => u.creative_id); const src = r.path_rel ?? (r.drive_file_id ? `https://drive.google.com/file/d/${r.drive_file_id}/preview` : ''); return (
+              <tr key={r.id}>
+                <td><div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>{src ? <Thumb list={[src]} /> : <span className="note">Chưa có</span>}<button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 700 }} title="Xem chi tiết video reference" onClick={() => setRefOpen(r.id)}>{refLabel(r)}</button></div></td>
+                <td><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start' }}><b>{ids.length}</b>{ids.map((cid) => { const uid = uiCreativeId(cid); const cv = store.creative.find((x) => x.id === uid); const tl = cv ? creativeThumbList(cv) : []; return (
+                  <div key={cid} style={{ textAlign: 'center' }}>{tl.length ? <Thumb list={tl} fallback={cv ? creativeDriveFallback(cv) : undefined} /> : <span className="note">Chưa có</span>}<div><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontSize: 11 }} title="Xem chi tiết creative" onClick={() => openCreativePopup(uid)}>{cid}</button></div></div>) })}</div></td>
               </tr>
-            ))}</tbody>
+            ) })}</tbody>
           </table></div>
-        ) : <p className="note">Chưa có creative nào gắn sản phẩm này.</p>}
-        <h4 style={{ margin: '4px 0' }}>Video ref ({r.refs.length})</h4>
-        {r.refs.length ? (
-          <div className="sr-tw"><table className="sr-table">
-            <thead><tr><th>Ref</th><th>Creator</th><th>Nền tảng</th><th>Views</th><th>Gắn SP</th><th>Đã dùng?</th><th>Link</th></tr></thead>
-            <tbody>{r.refs.map((x) => (
-              <tr key={x.id}>
-                <td><code><b>{refLabel(x)}</b></code></td>
-                <td>{x.creator ?? '—'}</td>
-                <td>{x.platform ?? '—'}</td>
-                <td>{x.views == null ? '—' : Number(x.views).toLocaleString('vi-VN')}</td>
-                <td>{x.attached ? 'Trực tiếp' : <span className="note">Qua creative</span>}</td>
-                <td>{x.usedBy.length ? <span className="pill ok">Đã dùng: {x.usedBy.join(', ')}</span> : <span className="pill idle">Chưa dùng</span>}</td>
-                <td>{x.url ? <a href={x.url} target="_blank" rel="noreferrer">Mở ↗</a> : '—'}</td>
-              </tr>
-            ))}</tbody>
-          </table></div>
-        ) : <p className="note">Chưa có video ref nào gắn sản phẩm này.</p>}
+        ) : <p className="note">Chưa có video reference nào được creative của sản phẩm này dùng.</p>}
+        </div>}
+        {refOpen && <RefDetailLoader refId={refOpen} store={store} onClose={() => setRefOpen(null)} />}
         <div className="rowact"><button className="btn" onClick={onClose}>Đóng</button></div>
       </div>
     </Modal>

@@ -79,10 +79,29 @@ export function useCatalog(): CatalogRow[] | null {
   const [rows, setRows] = useState<CatalogRow[] | null>(null)
   useEffect(() => {
     let live = true
-    get<CatalogRow>('catalog_products?select=*&order=is_selected.desc,u28.desc.nullslast,id').then((r) => live && setRows(r)).catch(() => live && setRows([]))
+    get<CatalogRow>('v_catalog_products?select=*&order=is_selected.desc,u28.desc.nullslast,id').then((r) => live && setRows(r)).catch(() => live && setRows([]))
     return () => { live = false }
   }, [])
   return rows
+}
+
+/** Giá nguồn + giá vốn từ view JSON `api_product_v1` (KAN-178): listing theo provider, landed_cost, price_type, match_level, verified. */
+export interface ApiListing { listing_id: number; url: string | null; seller: string | null; item_price: number | null; shipping: number | null; landed_cost: number | null; price_type: string; match_level: string | null; observed_at: string | null; verified: boolean; is_primary: boolean | null }
+export interface ApiProduct {
+  id: string
+  sources: Record<'aliexpress' | 'cj' | 'amazon', { best: { listing_id: number; landed_cost: number } | null; listings: ApiListing[] }>
+  cost: { landed_cost: number; provider: string; approved_by: string | null; approved_at: string | null } | null
+  issues: string[]
+}
+export function useApiProducts(): Record<string, ApiProduct> | null {
+  const [m, setM] = useState<Record<string, ApiProduct> | null>(null)
+  useEffect(() => {
+    let live = true
+    get<ApiProduct>('api_product_v1?select=id,sources:doc->sources,cost:doc->store_pricing->cost,issues:doc->verification->open_issues')
+      .then((r) => live && setM(Object.fromEntries(r.map((x) => [x.id, x])))).catch(() => live && setM({}))
+    return () => { live = false }
+  }, [])
+  return m
 }
 
 export interface RefLink { type: string; title: string | null; url: string }

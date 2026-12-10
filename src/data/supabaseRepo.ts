@@ -91,7 +91,7 @@ async function rest(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: un
 const dbCreative = (ui: string | undefined, storeId: string): string | null => {
   const code = CODES[storeId]
   const m = ui?.match(new RegExp('^' + storeId + '-(\\d+-\\d+)$'))
-  return m && code ? `${code}-${m[1]}` : ui && /^[A-Z]{2}-\d+-\d+$/.test(ui) ? ui : null
+  return m && code ? `${code}-${m[1]}` : ui && /^[A-Z]{2}-(?:C\d+|\d+-\d+)$/.test(ui) ? ui : null
 }
 const dayOf = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null)
 function postRow(p: Post): Record<string, unknown> {
@@ -231,8 +231,10 @@ export async function createCreativeDraft(storeId: string, d: NewCreativeDraft):
   const code = STORE_CODE[storeId] ?? CODES[storeId]
   if (!code) throw new Error(`Không map được store ${storeId} sang mã Supabase`)
   const { creativeNo, position } = await nextCreativeNumbers(code)
-  const uiId = `${storeId}-${creativeNo}-01`
-  const dbId = `${code}-${creativeNo}-01`
+  // Chuẩn ID mới (KAN-179): AquaNest dùng AQ-C<n>; store khác giữ dạng cũ tới khi được chuẩn hóa
+  const STD = code === 'AQ'
+  const uiId = STD ? `${code}-C${creativeNo}` : `${storeId}-${creativeNo}-01`
+  const dbId = STD ? `${code}-C${creativeNo}` : `${code}-${creativeNo}-01`
   const today = new Date().toISOString().slice(0, 10)
   const titleText = d.titleText.trim() || `Từ ref VR-${d.ref.refNo}`
   const extra: Record<string, unknown> = {

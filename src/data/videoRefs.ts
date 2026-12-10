@@ -2,6 +2,8 @@
 export type RefSource = 'fastmoss' | 'ad_doi_thu' | 'fb_reel_doi_thu' | 'public_link'
 
 export interface VideoRef {
+  /** KAN-178: thời điểm quan sát số liệu (null = chưa rõ) */
+  metrics_observed_at?: string | null
   ref_no: number
   id: string
   source_type: RefSource
@@ -34,7 +36,6 @@ export interface VideoRef {
   path_rel: string | null
   rights_status: string | null
   status: string
-  used_creative_id: string | null
   potential_score: number | null
   old_ref: string | null
   note: string | null
@@ -93,8 +94,26 @@ export async function fetchVideoRefs(): Promise<VideoRef[]> {
     if (!r.ok) throw new Error(`Supabase video_refs: ${r.status}`)
     const rows = (await r.json()) as VideoRef[]
     out.push(...rows)
-    if (rows.length < PAGE) return out
+    if (rows.length < PAGE) break
   }
+  return overlayMetrics(out)
+}
+
+/** KAN-178: số liệu lấy từ bản chụp mới nhất (video_ref_metric_snapshots); cột phẳng cũ chỉ là dự phòng. */
+async function overlayMetrics(refs: VideoRef[]): Promise<VideoRef[]> {
+  try {
+    const snaps: Array<Partial<VideoRef> & { ref_id: string; observed_at: string | null; id: number }> = []
+    for (let from = 0; ; from += PAGE) {
+      const r = await fetch(`${URL_}/rest/v1/video_ref_metric_snapshots?select=*&order=ref_id.asc,id.asc`, { headers: { apikey: KEY_!, Authorization: `Bearer ${KEY_!}`, 'Range-Unit': 'items', Range: `${from}-${from + PAGE - 1}` } })
+      if (!r.ok) return refs
+      const rows = (await r.json()) as typeof snaps
+      snaps.push(...rows)
+      if (rows.length < PAGE) break
+    }
+    const latest = new Map<string, (typeof snaps)[number]>()
+    for (const s of snaps) { const c = latest.get(s.ref_id); if (!c || (s.observed_at ?? '') > (c.observed_at ?? '') || ((s.observed_at ?? '') === (c.observed_at ?? '') && s.id > c.id)) latest.set(s.ref_id, s) }
+    return refs.map((x) => { const s = latest.get(x.id); return s ? { ...x, views: s.views ?? null, likes: s.likes ?? null, comments: s.comments ?? null, shares: s.shares ?? null, saves: s.saves ?? null, orders: s.orders ?? null, gmv_usd: s.gmv_usd ?? null, sales_28d: s.sales_28d ?? null, sales_90d: s.sales_90d ?? null, gmv_28d: s.gmv_28d ?? null, gmv_90d: s.gmv_90d ?? null, ad_days_running: s.ad_days_running ?? null, metrics_observed_at: s.observed_at ?? null } : x })
+  } catch { return refs }
 }
 
 /** Liên kết ref ↔ creative (bảng video_ref_uses, KAN-157): nguồn chuẩn cho cột "Creative đã dùng". */
@@ -112,3 +131,6 @@ export async function fetchRefUses(): Promise<RefUse[]> {
     if (rows.length < PAGE) return out
   }
 }
+
+/** Nhãn hiển thị của 1 video reference: ID chuẩn (AQ-VR12) nếu có, không thì VR-<ref_no> (KAN-179). */
+export const refLabel = (r: { id: string; ref_no: number | null }): string => (/^[A-Z]{2}-VR\d+$/.test(r.id) ? r.id : `VR-${r.ref_no}`)

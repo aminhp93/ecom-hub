@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchVideoRefs, fetchRefUses, type RefUse, SOURCE_LABEL, STORE_LABEL, STATUSES, type RefSource, type VideoRef } from '../data/videoRefs'
+import { refLabel, fetchVideoRefs, fetchRefUses, type RefUse, SOURCE_LABEL, STORE_LABEL, STATUSES, type RefSource, type VideoRef } from '../data/videoRefs'
 import { drivePreviewUrl, driveFileUrl, driveDownloadUrl, driveThumbUrl, fmtNum } from '../data/savedVideos'
 import { Pill } from '../components/ui'
 import { Modal } from '../components/Modal'
@@ -52,7 +52,7 @@ function SortBtn({ k, label, sort, onSort, title }: { k: SortKey; label: string;
   )
 }
 
-function Detail({ v, used, stores, onClose }: { v: VideoRef; used: Used[]; stores?: Store[]; onClose: () => void }) {
+export function Detail({ v, used, stores, onClose }: { v: VideoRef; used: Used[]; stores?: Store[]; onClose: () => void }) {
   const row = (k: string, val: React.ReactNode) => <p style={{ margin: '0 0 4px' }}><b>{k}:</b> {val ?? '—'}</p>
   // Tiêu chí phân tích (Andrew 07/12/2026): lấy từ video_refs.extra.analysis khi có; nếu chưa ghi được
   // vào kho ref (UPDATE video_refs đang bị chặn) thì lấy từ creative đã dùng ref này (extra.ref_analysis / V0).
@@ -69,7 +69,7 @@ function Detail({ v, used, stores, onClose }: { v: VideoRef; used: Used[]; store
   }, [ownAnalysis, used, stores])
   const analysis = ownAnalysis ?? creativeAnalysis?.analysis
   return (
-    <Modal title={`VR-${v.ref_no} · ${v.product_name ?? v.creator ?? v.id}`} onClose={onClose} wide>
+    <Modal title={`${refLabel(v)} · ${v.product_name ?? v.creator ?? v.id}`} onClose={onClose} wide>
       {v.drive_file_id
         ? <iframe title="Video ref" src={drivePreviewUrl(v.drive_file_id)} style={{ width: '100%', aspectRatio: '9 / 16', maxHeight: '55vh', border: 0, background: '#111' }} allow="autoplay; encrypted-media" allowFullScreen />
         : <p className="note">Chưa có file trên Drive (theo Cổng 0 phải lưu vào Drive trước khi dùng làm ref).</p>}
@@ -88,6 +88,7 @@ function Detail({ v, used, stores, onClose }: { v: VideoRef; used: Used[]; store
       {row('Sản phẩm bán 28 / 90 ngày', `${n(v.sales_28d)} / ${n(v.sales_90d)}`)}
       {row('GMV sản phẩm 28 / 90 ngày', `${usd(v.gmv_28d)} / ${usd(v.gmv_90d)}`)}
       {row('Ad chạy (ngày)', v.ad_days_running)}
+      <p className="note">Số liệu quan sát: {v.metrics_observed_at ? v.metrics_observed_at.slice(0, 10) : 'chưa rõ thời điểm'}</p>
       {v.metrics_note && <p className="note">{v.metrics_note}</p>}
       <h3 style={{ margin: '12px 0 4px' }}>Tiêu chí phân tích</h3>
       <RefCriteria analysis={analysis} />
@@ -134,7 +135,7 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
   useEffect(() => { setPage(1) }, [store, source, status, product, q, sort, usageFilter])
 
   // Nguồn chuẩn: bảng video_ref_uses (nhiều-nhiều, KAN-157). Dữ liệu cũ chỉ làm fallback cho creative CHƯA có dòng trong bảng:
-  // creatives.extra.ref_video_id → video_refs.video_id và video_refs.used_creative_id; các mã đó có dấu * (chưa backfill).
+  // creatives.extra.ref_video_id → video_refs.video_id; các mã đó có dấu * (chưa backfill).
   const usage = useMemo(() => {
     const m = new Map<string, Used[]>()
     const add = (ref: string, u: Used) => { const l = m.get(ref) ?? []; if (!l.some((x) => x.id === u.id)) l.push(u); m.set(ref, l) }
@@ -157,12 +158,7 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
     return m
   }, [stores, uses, rows])
   const usedOf = (r: VideoRef): Used[] => {
-    const out = [...(usage.get(r.id) ?? [])]
-    if (r.used_creative_id && !out.some((x) => x.id === r.used_creative_id)) {
-      const st = stores.find((s) => s.creative.some((c) => c.id === r.used_creative_id))
-      if (st) out.push({ id: r.used_creative_id, sid: st.id, legacy: true })
-    }
-    return out
+    return [...(usage.get(r.id) ?? [])]
   }
 
   const products = useMemo(() => [...new Set((rows ?? []).filter((r) => store === 'all' || r.store_id === store).map((r) => r.product_name).filter(Boolean) as string[])].sort(), [rows, store])
@@ -251,9 +247,9 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
                 <tbody>
                   {shown.map((v) => (
                     <tr key={v.id}>
-                      <td style={{ whiteSpace: 'nowrap' }}><b>VR-{v.ref_no}</b></td>
+                      <td style={{ whiteSpace: 'nowrap' }}><b>{refLabel(v)}</b></td>
                       <td>{v.drive_file_id
-                        ? <button type="button" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết VR-${v.ref_no}`} title="Bấm để xem video" style={{ padding: 0, border: 0, background: 'none', cursor: 'pointer', display: 'block' }}><img src={driveThumbUrl(v.drive_file_id, 200)} alt={`Thumbnail VR-${v.ref_no}`} loading="lazy" style={{ width: 54, height: 96, objectFit: 'cover', borderRadius: 4, display: 'block' }} /></button>
+                        ? <button type="button" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết ${refLabel(v)}`} title="Bấm để xem video" style={{ padding: 0, border: 0, background: 'none', cursor: 'pointer', display: 'block' }}><img src={driveThumbUrl(v.drive_file_id, 200)} alt={`Thumbnail VR-${v.ref_no}`} loading="lazy" style={{ width: 54, height: 96, objectFit: 'cover', borderRadius: 4, display: 'block' }} /></button>
                         : <span className="note">—</span>}</td>
                       <td>{SOURCE_LABEL[v.source_type]}</td>
                       {!fixedStore && <td>{v.store_id ? STORE_LABEL[v.store_id] ?? v.store_id : <span className="note">—</span>}</td>}
@@ -266,7 +262,7 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
                       <td>{v.drive_url ? <a href={v.drive_url} target="_blank" rel="noreferrer">Mở</a> : <span className="note">Chưa</span>}</td>
                       <td><Pill tone={TONE[v.status] ?? 'idle'}>{v.status}</Pill></td>
                       <td><UsedList used={usedOf(v)} /></td>
-                      <td><button type="button" className="link" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết VR-${v.ref_no}`} title="Xem chi tiết" style={{ padding: 4, display: 'inline-flex' }}><EyeIcon /></button></td>
+                      <td><button type="button" className="link" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết ${refLabel(v)}`} title="Xem chi tiết" style={{ padding: 4, display: 'inline-flex' }}><EyeIcon /></button></td>
                     </tr>
                   ))}
                 </tbody>

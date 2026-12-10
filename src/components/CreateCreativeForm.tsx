@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Store, StoreProduct, Video } from '../data/types'
 import { Modal } from './Modal'
-import { fetchVideoRefs, matchRefToProduct, sortRefsByFit, type FitMatch, type VideoRef } from '../data/videoRefs'
+import { refLabel, fetchVideoRefs, matchRefToProduct, sortRefsByFit, type FitMatch, type VideoRef } from '../data/videoRefs'
 import { drivePreviewUrl } from '../data/savedVideos'
 
 /** Tài liệu quy trình V2 theo từng store (file trên Drive docs/quy-trinh-gen-video/). */
@@ -16,7 +16,7 @@ const PROCESS_DOC: Record<string, string> = {
 function nextCreativeNo(store: Store): number {
   let max = 0
   for (const v of [...(store.creative ?? []), ...(store.creativeArchive ?? [])]) {
-    const m = v.id.match(/-(\d+)-\d+$/)
+    const m = v.id.match(/-C(\d+)$/) ?? v.id.match(/-(\d+)-\d+$/)
     if (m) max = Math.max(max, Number(m[1]))
   }
   return max + 1
@@ -27,7 +27,7 @@ function storeCode(store: Store): string {
   const p = (store.products ?? [])[0]?.real_id ?? (store.products ?? [])[0]?.id
   if (p) { const m = p.match(/^([A-Z]{2})-/); if (m) return m[1] }
   const c = [...(store.creative ?? []), ...(store.creativeArchive ?? [])][0]?.id
-  if (c) { const m = c.match(/^([A-Z]{2})-\d+-\d+$/); if (m) return m[1] }
+  if (c) { const m = c.match(/^([A-Z]{2})-(?:C\d+|\d+-\d+)$/); if (m) return m[1] }
   return ''
 }
 
@@ -177,7 +177,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
       const no = nextCreativeNo(store)
       const id = `${store.id}-${no}-01`
       const today = new Date().toISOString().slice(0, 10)
-      const title = `${product.name} · ref VR-${ref.ref_no}${ref.creator ? ` (${ref.creator})` : ''}`
+      const title = `${product.name} · ref ${refLabel(ref)}${ref.creator ? ` (${ref.creator})` : ''}`
       const v: Video = {
         id,
         title,
@@ -191,7 +191,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
         gates: { A: 'Chưa review', C: 'Chưa review', B: 'Chưa review' },
         reference_id: ref.id,
         ref_drive_url: ref.drive_url ?? undefined,
-        ref_label: `VR-${ref.ref_no}${ref.creator ? ` · ${ref.creator}` : ''}${ref.product_name ? ` · ${ref.product_name}` : ''}`,
+        ref_label: `${refLabel(ref)}${ref.creator ? ` · ${ref.creator}` : ''}${ref.product_name ? ` · ${ref.product_name}` : ''}`,
         ref_path_rel: ref.path_rel ?? undefined,
         replacement_product: { id: prodSku(product), name: product.name, price: product.price_sell_usd },
         create_config: { change_product: changeProduct, change_text: changeText, change_character: changeCharacter, process_doc: processDoc },
@@ -241,7 +241,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
               <div className="cc-refcard">
                 {refPrev ? (/^https?:/.test(refPrev) && refPrev.includes('drive.google.com') ? <iframe title="Reference" className="cc-refv" src={refPrev} allow="autoplay; encrypted-media" allowFullScreen /> : <video className="cc-refv" src={`${refPrev}#t=0.1`} controls playsInline preload="metadata" />) : <span className="note">Chưa có file</span>}
                 <div>
-                  <div><b>VR-{ref.ref_no}</b> · {ref.creator ?? '—'}{ref.duration_s ? ` · ${ref.duration_s}s` : ''}</div>
+                  <div><b>{refLabel(ref)}</b> · {ref.creator ?? '—'}{ref.duration_s ? ` · ${ref.duration_s}s` : ''}</div>
                   <div className="note">{ref.product_name ?? '—'}</div>
                   <div>{ref.drive_url ? <a href={ref.drive_url} target="_blank" rel="noreferrer">Mở Drive</a> : null}{ref.url ? <> · <a href={ref.url} target="_blank" rel="noreferrer">Link gốc</a></> : null}</div>
                 </div>

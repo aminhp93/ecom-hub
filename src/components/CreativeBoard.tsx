@@ -9,7 +9,9 @@ import type { GenKit, GateState, VideoFlow } from '../data/types'
 import { FlowGates } from './VideoFlowTab'
 import { groupCreatives, parseVid } from '../data/creativeGroups'
 import { requestOpenPost } from '../socialNav'
-import { CREATIVE_NAV, takePendingCreative } from '../creativeNav'
+import { CREATIVE_NAV, CREATIVE_POPUP, takePendingCreative, takePendingProduct } from '../creativeNav'
+import { RefDetailLoader } from './RefDetailLoader'
+import { refLabel } from '../data/videoRefs'
 import type { CreativeGroup } from '../data/creativeGroups'
 import { UsedPrompt, UsedInputs } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
@@ -63,10 +65,13 @@ function VersionHistory({ store, g, open = false }: { store: Store; g?: Creative
 }
 
 /** Ảnh/preview nhỏ nhất cho cột Video: khung hình giây 0,5 (preload metadata, không tải cả file); rê chuột để xem thử (tắt tiếng). Bấm để mở trình phát có nút dừng/tua/tải về. */
-export function Thumb({ list }: { list: string[] }) {
+export function Thumb({ list, fallback }: { list: string[]; fallback?: string }) {
   const [bad, setBad] = useState(false)
   const [open, setOpen] = useState(false)
-  const src = list[0]
+  // File local (/media/…) không có trên máy này → dùng bản Drive nếu có (KAN-178)
+  const [useFb, setUseFb] = useState(false)
+  const src = useFb && fallback ? fallback : list[0]
+  const setBadOrFb = () => { if (fallback && !useFb) setUseFb(true); else setBad(true) }
   if (!src || bad) return <span className="note">Chưa có</span>
   const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
   const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
@@ -76,9 +81,9 @@ export function Thumb({ list }: { list: string[] }) {
     <>
       <span className="th-wrap" title={`${src.split('/').pop()} — bấm để xem với nút dừng / tải về`} role="button" tabIndex={0} style={{ cursor: 'pointer' }}
         onClick={openPlayer} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer() } }}>
-        {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBad(true)} />
+        {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBadOrFb()} />
           : drivePreview ? <iframe className="th" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
-          : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBad(true)}
+          : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBadOrFb()}
               onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
         <i className="th-play" aria-hidden="true">▶</i>
         {list.length > 1 ? <i className="th-n">{list.length}</i> : null}
@@ -125,6 +130,41 @@ function RefCell({ v, bare }: { v: Video; bare?: boolean }) {
     </>
   )
 }
+/** Số trong ID creative: AQ-C101 → 101; ID cũ AQ-101-01 → 101 */
+const idNum = (id: string): number => Number(id.match(/-C(\d+)$/)?.[1] ?? id.match(/-(\d+)-\d+$/)?.[1] ?? 0)
+/** Nhãn ngắn cho status_enum (KAN-178); văn bản gốc nằm ở statusNote (tooltip) */
+const STATUS_LABEL: Record<string, { t: string; tone?: 'ok' | 'warn' }> = {
+  draft: { t: 'Draft', tone: 'warn' }, generated: { t: 'Đã gen' }, in_review: { t: 'Chờ duyệt', tone: 'warn' }, verified_pass: { t: 'Verify đạt', tone: 'ok' },
+  verified_conditional: { t: 'Đạt có điều kiện', tone: 'ok' }, failed: { t: 'Không đạt', tone: 'warn' }, approved: { t: 'Approved', tone: 'ok' }, published: { t: 'Đã đăng', tone: 'ok' }, archived: { t: 'Lưu trữ' },
+}
+type Ex = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+/** Type chỉ có 2 loại (Amin 10/12/2026): Sales = có CTA (nút/chữ/lời kêu gọi) · Social = không CTA. Ưu tiên video_type đã lưu; thiếu thì suy từ nội dung CTA (derived=true). */
+function typeOf(v: Video): { t: 'sales' | 'social'; derived: boolean } {
+  if (v.kind === 'sales_cta') return { t: 'sales', derived: false }
+  if (v.kind === 'social') return { t: 'social', derived: false }
+  const vt = v.video_type
+  if (vt === 'sales' || vt === 'sales_video') return { t: 'sales', derived: false }
+  if (vt === 'social' || vt === 'social_structure') return { t: 'social', derived: false }
+  const e = v as unknown as Ex
+  const kw = String(e.text_lines?.cta_keyword ?? '')
+  const hasCta = !!(e.text_lines?.cta_bottom || e.interest_cta_text || (kw && !/no in-video/i.test(kw)))
+  return { t: hasCta ? 'sales' : 'social', derived: true }
+}
+/** Variant = thay đổi của creative này so với video reference (gom từ các trường hiện có). */
+function variantOf(v: Video): { text: string; none: boolean } {
+  const e = v as unknown as Ex
+  if (v.variantNote?.trim()) return { text: v.variantNote.trim(), none: /^no change$/i.test(v.variantNote.trim()) }
+  const vc = typeof e.variant_change === 'string' ? e.variant_change.trim() : ''
+  if (vc) return { text: vc, none: /^no change$/i.test(vc) }
+  if (e.variation && typeof e.variation === 'object') {
+    const body = Object.entries(e.variation).slice(0, 3).map(([k, x]) => `${k}: ${String(x)}`).join(' · ')
+    return { text: e.variation_vs ? `${body} (so với ${e.variation_vs})` : body, none: false }
+  }
+  if (e.changed_field) return { text: `Đổi ${e.changed_field}${e.change_reason ? ` — ${String(e.change_reason)}` : ''}`, none: false }
+  if (e.change) return { text: `Đổi: ${String(e.change).replace(/_/g, ' ')}`, none: false }
+  return { text: 'Chưa ghi thay đổi so với ref', none: true }
+}
+
 function SocialCell({ store, v }: { store: Store; v: Video }) {
   const m = socialOf(store, v)
   return (
@@ -143,16 +183,53 @@ function SocialCell({ store, v }: { store: Store; v: Video }) {
 interface Props {
   store: Store
   onChange: (s: Store) => void | Promise<void>
+  /** Dùng trong popup của bảng Sản phẩm: chỉ hiện creative của đúng Product ID này, ẩn bộ lọc sản phẩm (KAN-178) */
+  fixedProduct?: string
 }
 
-export function CreativeBoard({ store, onChange }: Props) {
+interface CreativeLink { id: string; product_id: string | null; product_name: string; refs: Array<{ id: string; ref_no: number | null; creator: string | null }> }
+const SB_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const SB_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
+const SB_CODE: Record<string, string> = { whiskerwall: 'WW', aquanest: 'AQ', heartbond: 'HB', gracecanvas: 'GC' }
+/** Product ID + tên + nguồn ref của từng creative: lấy từ view server-side v_creative_with_product (KAN-178), không join ở client. */
+function useCreativeLinks(storeId: string): Map<string, CreativeLink> | null {
+  const [m, setM] = useState<Map<string, CreativeLink> | null>(null)
+  useEffect(() => {
+    let live = true
+    const code = SB_CODE[storeId]
+    if (!SB_URL || !SB_KEY || !code) { setM(new Map()); return }
+    fetch(`${SB_URL}/rest/v1/v_creative_with_product?select=id,product_id,product_name,refs&store_id=eq.${code}&limit=1000`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` } })
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<CreativeLink[]> })
+      .then((rows) => live && setM(new Map(rows.flatMap((x) => [[x.id, x] as const, [x.id.startsWith(`${code}-`) ? `${storeId}-${x.id.slice(code.length + 1)}` : x.id, x] as const]))))
+      .catch(() => live && setM(new Map()))
+    return () => { live = false }
+  }, [storeId])
+  return m
+}
+
+export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
   const [editing, setEditing] = useState<Video | 'new' | null>(null)
   const [popup, setPopup] = useState<Video | null>(null)
+  const [refOpen, setRefOpen] = useState<string | null>(null)
+  useEffect(() => {
+    const h = (e: Event) => { const id = (e as CustomEvent<string>).detail; const hit = store.creative.find((x) => x.id === id); if (hit) setPopup(hit) }
+    window.addEventListener(CREATIVE_POPUP, h)
+    return () => window.removeEventListener(CREATIVE_POPUP, h)
+  }, [store])
   const [creating, setCreating] = useState(false)
   const [view, setViewState] = useState<'card' | 'list'>(() => { try { return localStorage.getItem('creativeView') === 'card' ? 'card' : 'list' } catch { return 'list' } })
   const setView = (v: 'card' | 'list') => { setViewState(v); try { localStorage.setItem('creativeView', v) } catch { /* bỏ qua */ } }
 
   // Mở popup khi được trỏ từ trang Video reference (KAN-157)
+  const [initProd] = useState<string>(() => fixedProduct ?? takePendingProduct() ?? '')
+  const [prod, setProd] = useState<string>(initProd) // '' = tất cả · 'none' = No product · AQ-P01…
+  const links = useCreativeLinks(store.id)
+  useEffect(() => {
+    if (fixedProduct) return
+    const goP = () => { const p = takePendingProduct(); if (p) { setProd(p); setFilterRaw('all'); setPage(1) } }
+    window.addEventListener(CREATIVE_NAV, goP)
+    return () => window.removeEventListener(CREATIVE_NAV, goP)
+  }, [])
   useEffect(() => {
     const go = () => { const id = takePendingCreative(); if (!id) return; const hit = store.creative.find((x) => x.id === id); if (hit) setPopup(hit) }
     go()
@@ -182,7 +259,7 @@ export function CreativeBoard({ store, onChange }: Props) {
       alert(`Chưa ghi được Final cho "${v.id}" lên Supabase.\n${err instanceof Error ? err.message : String(err)}`)
     })
   }
-  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>('nodraft')
+  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>(initProd ? 'all' : 'nodraft')
   const [page, setPage] = useState(1)
   const PAGE = 10
   const [sort, setSortRaw] = useState<{ key: 'id' | 'type' | 'updated'; dir: 'asc' | 'desc' }>({ key: 'updated', dir: 'desc' })
@@ -197,10 +274,15 @@ export function CreativeBoard({ store, onChange }: Props) {
   const gOf = new Map(groups.map((g) => [g.active.id, g]))
   const actives = groups.map((g) => g.active)
   const isDraft = (v: Video) => v.draft ?? !v.media
-  const drafts = actives.filter(isDraft).length
   // Draft (chưa có video) lên đầu, giữ nguyên thứ tự còn lại
-  const allShown = [...actives.filter((v) => (filter === 'nodraft' ? !isDraft(v) : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => {
-    const byUpd = (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (Number(b.id.match(/-(\d+)-\d+$/)?.[1] ?? 0) - Number(a.id.match(/-(\d+)-\d+$/)?.[1] ?? 0)) || b.id.localeCompare(a.id)
+  const prodOf = (v: Video) => links?.get(v.id)?.product_id ?? null
+  const prodOptions = [...new Set((links ? [...links.values()] : []).map((l) => l.product_id).filter(Boolean) as string[])].sort()
+  const byProd = (v: Video) => (!prod ? true : prod === 'none' ? !prodOf(v) : prodOf(v) === prod)
+  // Số trên nút Chính thức/Draft đếm theo bộ lọc sản phẩm đang áp dụng (không phải cả store)
+  const scoped = actives.filter(byProd)
+  const drafts = scoped.filter(isDraft).length
+  const allShown = [...actives.filter(byProd).filter((v) => (filter === 'nodraft' ? !isDraft(v) : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => {
+    const byUpd = (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (idNum(b.id) - idNum(a.id)) || b.id.localeCompare(a.id)
     if (sort.key === 'updated') return sort.dir === 'desc' ? byUpd : -byUpd
     const c = sort.key === 'id' ? a.id.localeCompare(b.id, undefined, { numeric: true }) : (a.video_type ?? '').localeCompare(b.video_type ?? '')
     return (sort.dir === 'asc' ? c : -c) || byUpd
@@ -228,9 +310,14 @@ export function CreativeBoard({ store, onChange }: Props) {
   return (
     <>
       <div className="bar">
-        <h2>Creative</h2>
+        <h2>{fixedProduct ? `Creative · ${fixedProduct}` : 'Creative'}</h2>
         <span className="sp" />
-        {([['nodraft', `Chính thức ${actives.length - drafts}`], ['draft', `Draft ${drafts}`]] as const).map(([k, l]) => (
+        {!fixedProduct && <select aria-label="Lọc theo Product ID" value={prod} onChange={(e) => { setProd(e.target.value); setPage(1) }} style={{ maxWidth: 190 }}>
+          <option value="">Mọi sản phẩm</option>
+          <option value="none">No product</option>
+          {prodOptions.map((p) => <option key={p} value={p}>{p}{links?.get([...links.values()].find((l) => l.product_id === p)?.id ?? '')?.product_name ? ` · ${[...links.values()].find((l) => l.product_id === p)?.product_name.slice(0, 28)}` : ''}</option>)}
+        </select>}
+        {([['nodraft', `Chính thức ${scoped.length - drafts}`], ['draft', `Draft ${drafts}`]] as const).map(([k, l]) => (
           <button key={k} className={filter === k ? 'btn pri' : 'btn'} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
         <button className={view === 'card' ? 'btn pri' : 'btn'} aria-pressed={view === 'card'} aria-label="Xem dạng thẻ" title="Dạng thẻ" onClick={() => setView('card')}>▦</button>
@@ -244,15 +331,15 @@ export function CreativeBoard({ store, onChange }: Props) {
           {view === 'list' ? (
                 <div className="vlist-wrap">
                   <table className="vlist vl-fit">
-                    <colgroup><col style={{ width: '13%' }} /><col style={{ width: '9%' }} /><col style={{ width: '8%' }} /><col style={{ width: '13%' }} /><col style={{ width: '21%' }} /><col style={{ width: '17%' }} /><col style={{ width: '9%' }} /><col style={{ width: '10%' }} /></colgroup>
-                    <thead><tr>
-                      <th aria-sort={sort.key === 'id' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('id')} title="Bấm để sắp xếp">ID{sort.key === 'id' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th><th aria-sort={sort.key === 'type' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('type')} title="Bấm để sắp xếp">Type{sort.key === 'type' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th><th>Video</th><th>Reference</th><th>Variant</th><th>Social</th><th aria-sort={sort.key === 'updated' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('updated')} title="Bấm để sắp xếp">Updated{sort.key === 'updated' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th><th>Approve</th>
-                    </tr></thead>
+                    {fixedProduct ? <colgroup><col style={{ width: '22%' }} /><col style={{ width: '14%' }} /><col style={{ width: '30%' }} /><col style={{ width: '17%' }} /><col style={{ width: '17%' }} /></colgroup> : <colgroup><col style={{ width: '11%' }} />{!fixedProduct && <col style={{ width: '13%' }} />}<col style={{ width: '7%' }} /><col style={{ width: '8%' }} /><col style={{ width: '13%' }} /><col style={{ width: '15%' }} /><col style={{ width: '13%' }} /><col style={{ width: '9%' }} />{!fixedProduct && <col style={{ width: '11%' }} />}</colgroup>}
+                    {fixedProduct ? <thead><tr><th>ID</th><th>Video</th><th>Reference</th><th title="Chưa có dữ liệu — sẽ lấy từ social khi kết nối">Views</th><th title="Chưa có dữ liệu — sẽ lấy từ social khi kết nối">Actions</th></tr></thead> : <thead><tr>
+                      <th aria-sort={sort.key === 'id' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('id')} title="Bấm để sắp xếp">ID{sort.key === 'id' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th>{!fixedProduct && <th>Product</th>}<th aria-sort={sort.key === 'type' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('type')} title="Bấm để sắp xếp">Type{sort.key === 'type' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th><th>Video</th><th>Reference</th><th>Variant</th><th>Social</th><th aria-sort={sort.key === 'updated' ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 'inherit' }} onClick={() => toggleSort('updated')} title="Bấm để sắp xếp">Updated{sort.key === 'updated' ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ' ↕'}</button></th>{!fixedProduct && <th>Approve</th>}
+                    </tr></thead>}
                     <tbody>
                       {shown.map((v) => {
                         return (
                           <Fragment key={v.id}>
-                            <CompactRow store={store} v={v} g={gOf.get(v.id)} onPopup={() => setPopup(v)} onApprove={() => approve(v)} />
+                            <CompactRow onRef={setRefOpen} store={store} v={v} link={links?.get(v.id)} hideProduct={!!fixedProduct} hideApprove={!!fixedProduct} g={gOf.get(v.id)} onPopup={() => setPopup(v)} onApprove={() => approve(v)} />
                           </Fragment>
                         )
                       })}
@@ -305,6 +392,7 @@ export function CreativeBoard({ store, onChange }: Props) {
           {pager}
         </>
       )}
+      {refOpen && <RefDetailLoader refId={refOpen} store={store} onClose={() => setRefOpen(null)} />}
       {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={store.creative.find((x) => x.id === popup.id) ?? popup} g={gOf.get(popup.id)} onPickFinal={(e) => pickFinal(store.creative.find((x) => x.id === popup.id) ?? popup, e)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
       {creating && <CreateCreativeModal store={store} onClose={() => setCreating(false)} onCreated={async (fresh) => { setCreating(false); await onChange(fresh) }} />}
@@ -536,7 +624,7 @@ function CostLine({ v, full }: { v: Video; full?: boolean }) {
 }
 
 // Hàng gọn: mỗi ô tối đa 1–2 dòng, chỉ tóm tắt; mở hàng để xem đủ.
-function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Video; g?: CreativeGroup; onPopup: () => void; onApprove: () => void }) {
+function CompactRow({ onRef, store, v, g, link, hideProduct, hideApprove, onPopup, onApprove }: { store: Store; v: Video; g?: CreativeGroup; link?: CreativeLink; onRef?: (id: string) => void; hideProduct?: boolean; hideApprove?: boolean; onPopup: () => void; onApprove: () => void }) {
   // Có version Final (Amin chọn) thì cột Video hiện đúng bản đó, không phải v.media cũ.
   const finSrc = finalSrc(v)
   const shownMedia = finSrc ? [finSrc] : v.media ? mediaList(v.media) : []
@@ -545,14 +633,16 @@ function CompactRow({ store, v, g, onPopup, onApprove }: { store: Store; v: Vide
   const draft = v.draft ?? !v.media
   return (
     <tr className="vl-cz" id={`row-${v.id}`}>
-      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}{v.gen_status === 'awaiting_gen' ? <Pill tone="warn">Đang chờ gen</Pill> : null}{v.final_version !== undefined ? <Pill tone="ok">Final: version {v.final_version}</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
-      <td className="vl-type">{v.video_type === 'sales' ? <Pill tone="ok">Sales</Pill> : v.video_type === 'social' ? <Pill>Social</Pill> : <span className="note">—</span>}</td>
-      <td className="vl-media">{nMedia ? <Thumb key={shownMedia[0]} list={shownMedia} /> : <span className="note">Chưa có</span>}</td>
-      <td className="vl-ref"><RefCell v={v} bare /></td>
-      <td className="vl-var"><div className="cz-clamp">{v.variant_change || 'No change'}</div></td>
-      <td className="vl-soc"><SocialCell store={store} v={v} /></td>
-      <td className="vl-upd" style={{ whiteSpace: 'nowrap' }}>{v.last_updated ?? <span className="note">—</span>}</td>
-      <td className="vl-appr">{draft ? <button type="button" className="btn" onClick={onApprove}>Approve</button> : <Pill tone="ok">Approved</Pill>}</td>
+      <td className="vl-id"><button type="button" className="vl-tg" onClick={onPopup} aria-label={`Mở popup chi tiết ${v.id}`} title="Mở popup chi tiết"><span aria-hidden="true">⤢</span></button><b role="button" tabIndex={0} style={{ cursor: 'zoom-in' }} onClick={onPopup} onKeyDown={(e) => { if (e.key === 'Enter') onPopup() }}>{v.id}</b>{draft ? <Pill tone="warn">Draft</Pill> : null}{v.statusEnum && STATUS_LABEL[v.statusEnum] && !(draft && v.statusEnum === 'draft') ? <span title={v.statusNote ?? ''}><Pill tone={STATUS_LABEL[v.statusEnum].tone}>{STATUS_LABEL[v.statusEnum].t}</Pill></span> : null}{v.gen_status === 'awaiting_gen' ? <Pill tone="warn">Đang chờ gen</Pill> : null}{v.final_version !== undefined ? <Pill tone="ok">Final: version {v.final_version}</Pill> : null}<div className="vl-ag"><FlowAgentCell v={v} part="agent" /></div>{nOld ? <span className="arch-b" title="Có version cũ trong Lịch sử phiên bản">+{nOld} cũ</span> : null}</td>
+      {!hideProduct && <td className="vl-prod">{link === undefined ? <span className="note">…</span> : link.product_id ? <><b>{link.product_id}</b><div className="note cz-clamp">{link.product_name}</div></> : <span className="note">No product</span>}</td>}
+      {!hideProduct && <td className="vl-type">{(() => { const ty = typeOf(v); const tip = ty.derived ? 'Suy từ nội dung CTA (chưa lưu video_type)' : ''; return ty.t === 'sales' ? <span title={tip}><Pill tone="ok">Sales{ty.derived ? '*' : ''}</Pill></span> : <span title={tip}><Pill>Social{ty.derived ? '*' : ''}</Pill></span> })()}</td>}
+      <td className="vl-media">{nMedia ? <Thumb key={shownMedia[0]} list={shownMedia} fallback={creativeDriveFallback(v)} /> : <span className="note">Chưa có</span>}</td>
+      <td className="vl-ref"><RefCell v={v} bare />{link?.refs.length ? <div className="note" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>{link.refs.map((r) => <button key={r.id} type="button" className="link" style={{ padding: 0, font: 'inherit' }} title={`Xem chi tiết video reference ${refLabel({ id: r.id, ref_no: r.ref_no })}${r.creator ? ' · ' + r.creator : ''}`} onClick={() => onRef?.(r.id)}>{refLabel({ id: r.id, ref_no: r.ref_no })}</button>)}</div> : null}</td>
+      {!hideProduct && <td className="vl-var">{(() => { const vr = variantOf(v); return <div className={vr.none ? 'cz-clamp note' : 'cz-clamp'} title={vr.text}>{vr.text}</div> })()}</td>}
+      {!hideProduct && <td className="vl-soc"><SocialCell store={store} v={v} /></td>}
+      {!hideProduct && <td className="vl-upd" style={{ whiteSpace: 'nowrap' }}>{v.last_updated ?? <span className="note">—</span>}</td>}
+      {!hideApprove && <td className="vl-appr">{draft ? <button type="button" className="btn" onClick={onApprove}>Approve</button> : <Pill tone="ok">Approved</Pill>}</td>}
+      {hideProduct && <><td className="vl-m note" title="Chưa có dữ liệu — sẽ lấy từ social khi kết nối">—</td><td className="vl-m note" title="Chưa có dữ liệu — sẽ lấy từ social khi kết nối">—</td></>}
     </tr>
   )
 }
@@ -608,6 +698,16 @@ function enrichVersions(v: Video): CreativeVersion[] {
 }
 
 /** Nguồn video của version Final (nếu Amin đã chọn và version có file); không có thì undefined để UI dùng v.media. */
+/** Bản Drive của video output (version mới nhất không phải ref) — dùng khi file local không có. */
+export function creativeDriveFallback(v: Video): string | undefined {
+  const e = [...enrichVersions(v)].reverse().find((x) => x.drive_file_id && x.form !== 'reference' && x.v !== 0)
+  return e?.drive_file_id ? drivePreviewUrl(e.drive_file_id) : undefined
+}
+/** Danh sách nguồn preview của creative (bản Final nếu có, không thì media) — dùng cho thumbnail ở nơi khác. */
+export function creativeThumbList(v: Video): string[] {
+  const f = finalSrc(v)
+  return f ? [f] : v.media ? mediaList(v.media) : []
+}
 function finalSrc(v: Video): string | undefined {
   if (v.final_version === undefined) return undefined
   const e = enrichVersions(v).find((x) => x.v === v.final_version)

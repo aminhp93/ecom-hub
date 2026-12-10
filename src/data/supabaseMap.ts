@@ -71,6 +71,7 @@ export function buildStores(rows: SupabaseRows): Store[] {
         return clean({
           id: cid(c.id),
           title: c.title, status: c.status, gate: c.gate,
+          statusEnum: nn(c.status_enum), statusNote: nn(c.status_note), kind: nn(c.kind), variantNote: nn(c.variant_note), approvedBy: nn(c.approved_by),
           angle: nn(c.angle), format: nn(c.format), hook: nn(c.hook), step: nn(c.step), note: nn(c.note),
           media: nn(c.media), last_updated: nn(c.last_updated),
           kit: nn(c.kit), flow: nn(c.flow), flowName: nn(c.flow_name), flowDesc: nn(c.flow_desc), flowNote: nn(c.flow_note), agent: nn(c.agent),

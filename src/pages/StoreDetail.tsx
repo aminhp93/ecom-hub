@@ -54,7 +54,7 @@ export function StoreDetail({ store, stores, onSave }: Props) {
       <div className="stack">
         {tab === 'eval' && <StoreEval storeId={store.id} />}
         {tab === 'product' && <ProductInfoTable store={store} onChange={onSave} />}
-        {tab === 'mrsp' && <StoreResearchProducts store={store} />}
+        {tab === 'mrsp' && <StoreResearchProducts store={store} onSave={onSave} />}
         {tab === 'creative' && <CreativeBoard store={store} onChange={onSave} />}
         {tab === 'market' && <StoreResearch id={store.id as StoreId} />}
         {tab === 'vref' && <VideoReference stores={stores} fixedStore={CODE[store.id]} />}

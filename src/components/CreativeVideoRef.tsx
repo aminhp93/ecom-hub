@@ -23,8 +23,7 @@ export function CreativeVideoRef({ v }: { v: Video }) {
   const refId = rec.ref_video_id != null ? String(rec.ref_video_id) : null
   if (err) return <p className="note">Không đọc được bảng video_refs: {err}</p>
   if (!rows) return <p className="note">Đang tải…</p>
-  const ids = [v.id, v.legacy_id].filter(Boolean)
-  const hit = rows.filter((r) => (refId && r.video_id === refId) || (r.used_creative_id && ids.includes(r.used_creative_id)))
+    const hit = rows.filter((r) => (refId && r.video_id === refId))
   if (!hit.length) return <p className="note">{refId ? `Chưa có dòng video_refs cho video ${refId}.` : 'Creative này chưa gắn video ref.'}</p>
   return (
     <>

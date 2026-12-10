@@ -2017,3 +2017,12 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .tdm-glegend .lg-m::before { border: 2px dashed var(--muted); height: 4px; }
 .tdm-glegend em { font-style: normal; flex-basis: 100%; }
 @media (max-width: 640px) { .tdm-gantt { --gl: 112px; } .tdm-glab .td-key { display: none; } .tdm-glab span:last-child { font-size: calc(12px * var(--fs)); } }
+
+/* Popup creative + video reference của SP: 2 bảng, mỗi bảng nửa trang (KAN-178) */
+.rel-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.rel-half { min-width: 0; display: grid; gap: 8px; }
+.dlg.wide:has(.rel-split) { max-width: min(1400px, 96vw); width: 96vw; }
+@media (max-width: 900px) { .rel-split { grid-template-columns: 1fr; } }
+.rel-half .sr-table td, .rel-half .sr-table th { white-space: normal; }
+.rel-half .sr-tw { overflow-x: auto; }
+.rel-half .sr-table { min-width: 0; width: 100%; }

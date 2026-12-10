@@ -5,8 +5,8 @@ import { mr, useMr } from '../data/mrRepo'
 import type { FmProd as FmProdT } from '../data/mrTypes'
 import type { Store as HubStore, StoreProduct } from '../data/types'
 import type { Listing } from '../data/mrRepo'
-import { ProductCompare, useLowestCosts, useCatalog, PLATFORM, ORIGIN, type CatalogRow } from '../components/ProductCompare'
-import { useProductRelations, relOf, RelationCell, RelationDetail, type RelMap } from '../components/ProductRelations'
+import { ProductCompare, useLowestCosts, useCatalog, useApiProducts, ORIGIN, type CatalogRow, type ApiListing } from '../components/ProductCompare'
+import { useProductRelations, relOf, RelationCell, RelationPopup, type RelMap } from '../components/ProductRelations'
 import { Modal } from '../components/Modal'
 import { hub } from '../data/hubStores'
 import { dispId } from './StoreCompare'
@@ -573,6 +573,10 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
   detail: StoreProduct | null; setDetail: (p: StoreProduct | null) => void; fmOf: (p: StoreProduct) => FmProdT | undefined
   rels: RelMap | null; onRel: (pid: string, name: string) => void
 }) {
+  const api = useApiProducts()
+  const PT: Record<string, string> = { regular: 'giá thường', new_shopper: 'giá khách mới', sale: 'giá sale', coupon: 'giá coupon', unknown: 'chưa rõ loại giá' }
+  const ML: Record<string, string> = { exact: 'khớp chính xác', similar: 'tương tự', variant: 'khác biến thể' }
+  const lstTip = (l: ApiListing | undefined) => (l ? `${PT[l.price_type] ?? l.price_type} · ${l.match_level ? ML[l.match_level] : 'chưa đánh giá mức khớp'} · ${l.verified ? 'đã verify' : 'chưa verify'} · ${l.observed_at ? l.observed_at.slice(0, 10) : 'chưa rõ ngày'}${l.seller ? ' · ' + l.seller : ''}` : '')
   const noUsd = (v: number | undefined) => usdS(v).replace(/\$/g, '')
   const nv = (v: number | null | undefined) => (v == null ? null : Number(v))
   const num = (v: number | null | undefined) => (v == null ? '' : Number(v).toLocaleString('vi-VN'))
@@ -585,15 +589,16 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
     { k: 'act', label: 'Chi tiết', def: true, cell: (r) => r.p ? <div style={{ display: 'flex', gap: 4 }}><button type="button" className="btn" title="Xem chi tiết (pop-up)" aria-label={`Xem chi tiết ${r.p.name}`} onClick={() => setDetail(r.p!)} style={{ padding: '2px 8px' }}>🔍</button><a className="btn" title="Mở trang sản phẩm ở tab mới" aria-label={`Mở ${r.p.name} ở tab mới`} href={productHref(r.p.id)} target="_blank" rel="noreferrer" style={{ padding: '2px 8px' }}>↗</a></div> : null },
     { k: 'img', label: 'Ảnh', def: true, cell: (r) => r.im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(r.im.path)} alt={r.c.name} loading="lazy" /> : r.c.image_url ? <img className="sr-img" style={{ width: 56, height: 56 }} src={r.c.image_url} alt={r.c.name} loading="lazy" referrerPolicy="no-referrer" /> : null },
     { k: 'name', label: 'Tên', def: true, sort: (r) => r.c.name.toLowerCase(), cell: (r) => <><b>{r.c.name}</b>{r.c.verdict ? <div className="note">Đánh giá: {CAT_VERDICT[r.c.verdict]?.toLowerCase() ?? r.c.verdict}</div> : null}</> },
-    { k: 'rel', label: 'Creative / Ref', title: 'Số creative đã làm và video ref gắn với SP (số trong ngoặc = ref chưa dùng). Bấm để xem chi tiết quan hệ', def: true, sort: (r) => { const x = relOf(rels, r.c.product_id ?? r.p?.real_id); return x ? x.creatives.length * 1000 + x.refs.length : null }, cell: (r) => { const pid = r.c.product_id ?? r.p?.real_id; return pid ? <RelationCell rel={relOf(rels, pid)} onOpen={() => onRel(pid, r.c.name)} /> : <span className="note">—</span> } },
+    { k: 'rel', label: 'Creative / Ref', title: 'Số creative đã làm và video ref gắn với SP (số trong ngoặc = ref chưa dùng). Bấm để mở popup creative + video reference', def: true, sort: (r) => { const x = relOf(rels, r.c.product_id ?? r.p?.real_id); return x ? x.creatives * 1000 + x.refs : null }, cell: (r) => { const pid = r.c.product_id ?? r.p?.real_id; return pid ? <RelationCell rel={relOf(rels, pid)} onOpen={() => onRel(pid, r.c.name)} /> : <span className="note">—</span> } },
     { k: 'sel', label: 'Chọn bán', def: false, sort: (r) => (r.c.is_selected ? 1 : 0), cell: (r) => r.c.is_selected ? <span className="pill ok">Chọn bán</span> : '' },
     { k: 'list', label: 'Giá bán', def: true, sort: (r) => nv(r.p?.compare_at_usd), cell: (r) => (r.p ? noUsd(r.p.compare_at_usd) : '') },
     { k: 'sale', label: 'Giá sale', def: true, sort: (r) => nv(r.p?.price_sell_usd), cell: (r) => (r.p ? noUsd(r.p.price_sell_usd) : '') },
+    { k: 'cost', label: 'Giá vốn', title: 'Giá vốn Amin chốt (landed cost = giá + ship) lấy từ snapshot giá nguồn; chưa chốt thì để trống', def: true, sort: (r) => nv(api?.[r.c.product_id ?? '']?.cost?.landed_cost), cell: (r) => { const c = r.c.product_id ? api?.[r.c.product_id]?.cost : null; return c ? <div title={c.approved_by ? `Chốt bởi ${c.approved_by}${c.approved_at ? ' ' + c.approved_at : ''}` : 'Đã gắn snapshot, chưa có người chốt'}><b>{noUsd(c.landed_cost)}</b><div className="note">{c.provider === 'cj' ? 'CJ' : c.provider === 'amazon' ? 'Amazon' : 'AliExpress'}{c.approved_by ? '' : ' · chưa chốt'}</div></div> : '' } },
     ...(['aliexpress', 'cj', 'amazon'] as const).map((src): CCol => {
       const key = (src === 'aliexpress' ? 'price_aliexpress_usd' : src === 'cj' ? 'price_cj_usd' : 'price_amazon_usd') as 'price_aliexpress_usd' | 'price_cj_usd' | 'price_amazon_usd'
       const label = src === 'aliexpress' ? 'Giá AliExpress' : src === 'cj' ? 'Giá CJ' : 'Giá Amazon'
       const lk = src === 'aliexpress' ? 'ali_link' : src === 'cj' ? 'cj_link' : 'amazon_link'
-      return { k: 'p_' + src, label, title: `${label} về US (giá + ship), dòng dưới là link. Dấu * = chưa gồm ship`, def: true, sort: (r) => nv(r.c[key]), cell: (r) => <div style={{ display: 'grid', gap: 2 }}><div>{r.c[key] == null ? '' : <span title={r.c.extra?.price_basis?.[src] === 'item' ? 'Chưa có ship, đây là giá món hàng' : 'Giá + ship tới US'}><b>{noUsd(Number(r.c[key]))}</b>{r.c.extra?.price_basis?.[src] === 'item' ? '*' : ''}</span>}</div><div>{link(r.p?.[lk])}</div></div> }
+      return { k: 'p_' + src, label, title: `${label} về US (giá + ship), dòng dưới là link. Dấu * = chưa gồm ship`, def: true, sort: (r) => nv(r.c[key]), cell: (r) => <div style={{ display: 'grid', gap: 2 }}><div>{r.c[key] == null ? '' : <span title={`${r.c.extra?.price_basis?.[src] === 'item' ? 'Chưa có ship, đây là giá món hàng' : 'Giá + ship tới US'} · ${lstTip(api?.[r.c.product_id ?? '']?.sources[src].listings.find((l) => l.landed_cost != null))}`}><b>{noUsd(Number(r.c[key]))}</b>{r.c.extra?.price_basis?.[src] === 'item' ? '*' : ''}</span>}</div><div>{link(r.p?.[lk])}</div></div> }
     }),
     { k: 'price', label: 'Giá thị trường', def: true, sort: (r) => nv(r.c.price_min_usd), cell: (r) => priceTxt(r.c) },
     { k: 'compPrice', label: 'Giá đối thủ', title: 'Giá hiển thị trên trang đối thủ (đọc trực tiếp từ link bên dưới). Có khoảng giá thì sort theo giá thấp nhất', def: true, sort: (r) => nv(r.c.competitor_price_usd), cell: (r) => <div style={{ display: 'grid', gap: 2 }}><div>{r.c.competitor_price_text ? <span title={`Đọc ngày ${r.c.competitor_price_at ?? ''} từ link đối thủ`}><b>{r.c.competitor_price_text}</b></span> : ''}</div><div>{link(r.c.competitor_url, r.c.extra?.competitor_pick)}</div></div> },
@@ -681,64 +686,40 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
   )
 }
 
-/** Bảng SP đã chốt của store (tab Sản phẩm): chỉ thông tin đã chốt — ID chuẩn Supabase, ảnh, tên, giá bán chốt.
- *  Phân tích thị trường (giá FastMoss, listing tương ứng, video related) nằm ở Market Research & Insight, không hiện ở đây. */
-function StoreMapping({ store }: { store: HubStore }) {
+const STORE_CODE: Record<string, string> = { whiskerwall: 'WW', aquanest: 'AQ', heartbond: 'HB', gracecanvas: 'GC' }
+/** Tab Sản phẩm: MỘT giao diện chuẩn (form AquaNest = CatalogTable) cho cả 4 store. Chỉ dữ liệu đổi theo store.
+ *  Dòng lấy từ catalog_products của store; SP đã chốt chưa có dòng catalog được bổ sung từ danh sách SP của store (ô chưa có dữ liệu để trống). */
+function StoreMapping({ store, onSave }: { store: HubStore; onSave: (s: HubStore) => void | Promise<void> }) {
   const [detail, setDetail] = useState<StoreProduct | null>(null)
   const lowest = useLowestCosts()
   const catAll = useCatalog()
   const rels = useProductRelations()
   const [relDetail, setRelDetail] = useState<{ pid: string; name: string } | null>(null)
-  const relModal = relDetail ? <RelationDetail pid={relDetail.pid} name={relDetail.name} rel={relOf(rels, relDetail.pid)} onClose={() => setRelDetail(null)} /> : null
   const [fsel, setFsel] = useState<'yes' | 'no' | 'all'>('yes')
   const list = (store.products ?? []).filter((p) => !p.draft)
-  const pre = (list[0]?.real_id ?? '').split('-')[0]
-  const cat = pre && catAll ? catAll.filter((c) => c.store_id === pre) : []
-  if (cat.length) return <><CatalogTable cat={cat} list={list} lowest={lowest} fsel={fsel} setFsel={setFsel} detail={detail} setDetail={setDetail} rels={rels} onRel={(pid, name) => setRelDetail({ pid, name })} fmOf={(p) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))} />{relModal}</>
-  const fmOf = (p: StoreProduct) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))
-  if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
-  return (
-    <div className="stack">
-      <p className="note"><b>{list.length} sản phẩm đã chốt</b> (gồm SP cũ và SP mới; Shopify có thể nhiều hơn nếu còn SP sót ngoài danh sách này). ID hiển thị là ID chuẩn trong Supabase (AQ-P01…).</p>
-      <div className="sr-tw">
-        <table className="sr-table">
-          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Tên</th><th>Giá bán</th><th>Giá sale</th><th title="Giá nhập thấp nhất giữa AliExpress, CJ, Amazon">Giá gốc</th><th>AliExpress</th><th>FastMoss</th><th title="Số creative đã làm và video ref gắn với SP (số trong ngoặc = ref chưa dùng). Bấm để xem chi tiết quan hệ">Creative / Ref</th></tr></thead>
-          <tbody>
-            {list.map((p, ri) => {
-              const im = p.images.find((i) => i.role === 'main') ?? p.images[0]
-              const label = p.real_id ?? dispId(p.id)
-              return (
-                <tr key={p.id}>
-                  <td>{ri + 1}</td>
-                  <td><code><b>{label}</b></code></td>
-                  <td><div style={{ display: 'flex', gap: 4 }}><button type="button" className="btn" title="Xem chi tiết (pop-up)" aria-label={`Xem chi tiết ${p.name}`} onClick={() => setDetail(p)} style={{ padding: '2px 8px' }}>🔍</button><a className="btn" title="Mở trang sản phẩm ở tab mới" aria-label={`Mở ${p.name} ở tab mới`} href={productHref(p.id)} target="_blank" rel="noreferrer" style={{ padding: '2px 8px' }}>↗</a></div></td>
-                  <td>{im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(im.path)} alt={p.name} loading="lazy" /> : <span className="sr-img sr-img-none" style={{ width: 56, height: 56 }}>—</span>}</td>
-                  <td className="sr-pn"><b>{p.name}</b></td>
-                  <td>{usdS(p.compare_at_usd)}</td>
-                  <td><b>{usdS(p.price_sell_usd)}</b>{p.compare_at_usd ? <span className="note"> −{Math.round((1 - p.price_sell_usd / p.compare_at_usd) * 100)}%</span> : null}</td>
-                  <td>{(() => { const c = lowest?.[p.real_id ?? p.id]; return c ? <span title={c.all.map((a) => `${PLATFORM[a.platform] ?? a.platform}: ${usdS(a.usd)}`).join(' · ')}><b>{usdS(c.usd)}</b><div className="note">{PLATFORM[c.platform] ?? c.platform}{c.all.length > 1 ? ` (thấp nhất / ${c.all.length} nguồn)` : ''}</div></span> : <span className="note">{lowest ? 'Chưa có' : '…'}</span> })()}</td>
-                  <td>{p.ali_link ? <a href={p.ali_link} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
-                  <td>{fmOf(p)?.pid ? <a href={detailOf(fmOf(p)!.pid!)} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
-                  <td>{p.real_id ? <RelationCell rel={relOf(rels, p.real_id)} onOpen={() => setRelDetail({ pid: p.real_id!, name: p.name })} /> : <span className="note">—</span>}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      {detail && <ProductDetail p={detail} hideFm onClose={() => setDetail(null)} />}
-      {relModal}
-    </div>
-  )
+  const code = STORE_CODE[store.id] ?? (list[0]?.real_id ?? '').split('-')[0]
+  if (!catAll) return <p className="note">Đang tải danh sách sản phẩm…</p>
+  const own = catAll.filter((c) => c.store_id === code)
+  const shipOf = (pid: string, plat: string) => lowest?.[pid]?.ship?.all.find((a) => a.platform === plat)?.usd ?? null
+  const extra: CatalogRow[] = list.filter((p) => p.real_id && !own.some((c) => c.product_id === p.real_id)).map((p) => ({
+    id: p.real_id!, store_id: code, name: p.name, is_selected: true, product_id: p.real_id!, fm_pid: null, shop: null,
+    price_text: null, price_min_usd: null, price_max_usd: null, u28: null, u90: null, g28: null, g90: null, rating: null, reviews: null,
+    price_aliexpress_usd: shipOf(p.real_id!, 'aliexpress'), price_cj_usd: shipOf(p.real_id!, 'cj'), price_amazon_usd: shipOf(p.real_id!, 'amazon'),
+    competitor_url: null, competitor_price_text: null, competitor_price_usd: null, competitor_price_at: null, extra: null,
+    origins: ['chot'], verdict: null, note: null, url: null, image_url: null,
+  }))
+  const cat = [...own, ...extra]
+  if (!cat.length) return <p className="note">Store chưa có danh sách sản phẩm.</p>
+  return <><CatalogTable cat={cat} list={list} lowest={lowest} fsel={fsel} setFsel={setFsel} detail={detail} setDetail={setDetail} rels={rels} onRel={(pid, name) => setRelDetail({ pid, name })} fmOf={(p) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))} />{relDetail && <RelationPopup pid={relDetail.pid} name={relDetail.name} store={store} onChange={onSave} onClose={() => setRelDetail(null)} />}</>
 }
 
 /** Dùng ở trang store/<id>, tab Sản phẩm: chỉ SP đã chốt đang dùng trên Shopify (top 15 xem ở trang Market Research). */
-export function StoreResearchProducts({ store }: { store: HubStore }) {
+export function StoreResearchProducts({ store, onSave }: { store: HubStore; onSave: (s: HubStore) => void | Promise<void> }) {
   const g = useMr()
   if (g.state !== 'ready') return <MrGate g={g} />
   return (
     <div className="stack">
-      <StoreMapping store={store} />
+      <StoreMapping store={store} onSave={onSave} />
     </div>
   )
 }

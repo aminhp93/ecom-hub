@@ -98,6 +98,12 @@ export interface Video {
   title: string
   status: VideoStatus
   gate: Gate
+  /** KAN-178: trạng thái chuẩn hóa + văn bản gốc, loại (sales_cta|social), ghi chú variant, người duyệt */
+  statusEnum?: string
+  statusNote?: string
+  kind?: 'sales_cta' | 'social'
+  variantNote?: string
+  approvedBy?: string
   // Trường tùy chọn (nhập từ artifact; store tạo mới có thể để trống)
   // Cột "Angle / Hook" chỉ hiện angle + hook; thiếu thì hiện —
   angle?: string

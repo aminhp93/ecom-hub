@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefAnalysis, Store, StoreProduct } from '../data/types'
 import { Modal } from './Modal'
-import { fetchVideoRefs, matchRefToProduct, sortRefsByFit, type FitMatch, type VideoRef } from '../data/videoRefs'
+import { refLabel, fetchVideoRefs, matchRefToProduct, sortRefsByFit, type FitMatch, type VideoRef } from '../data/videoRefs'
 import { drivePreviewUrl, fmtNum } from '../data/savedVideos'
 
 /**
@@ -134,7 +134,7 @@ function buildPrompt(store: Store, ref: VideoRef, prod: StoreProduct, rep: Recor
   const kv = (k: string, v: unknown) => { if (v !== undefined && v !== null && String(v).trim() !== '') add(`- ${k}: ${v}`) }
   const imgs = prod.images.map((i) => `${i.path}${i.role ? ` (${i.role}${i.label ? `: ${i.label}` : ''})` : ''}`)
 
-  add(`# NHIỆM VỤ: Tạo creative mới cho store ${store.name} từ video reference VR-${ref.ref_no}`)
+  add(`# NHIỆM VỤ: Tạo creative mới cho store ${store.name} từ video reference ${refLabel(ref)}`)
   add()
   add('Bạn là agent làm creative cho Amin. Hãy làm đúng quy trình tạm thời bên dưới. Trả lời Amin bằng tiếng Việt có dấu, ngắn.')
   add('Trước khi làm: đọc AGENTS.md ở gốc thư mục Working, rồi đọc file quy trình (mục 6). Kiểm connector theo AGENT-SETUP; thiếu thì dừng và báo.')
@@ -146,7 +146,7 @@ function buildPrompt(store: Store, ref: VideoRef, prod: StoreProduct, rep: Recor
   if (store.director_profile) kv('Hồ sơ đạo diễn/biên kịch', `v${store.director_profile.version} (${store.director_profile.source_file}) — đọc trước khi viết chữ và thiết kế nhân vật`)
   add()
   add('## 2. Video reference (bản chuẩn, không đổi)')
-  kv('video_refs.id', ref.id); kv('Số ref', `VR-${ref.ref_no}`); kv('video_id', ref.video_id)
+  kv('video_refs.id', ref.id); kv('Số ref', refLabel(ref)); kv('video_id', ref.video_id)
   kv('Creator / nguồn', ref.creator); kv('Sản phẩm trong ref', ref.product_name); kv('Thời lượng', ref.duration_s ? `${ref.duration_s}s` : ''); kv('Views', ref.views ? fmtNum(ref.views) : '')
   kv('File trong Working (path_rel)', ref.path_rel); kv('Drive file id', ref.drive_file_id); kv('Link Drive', ref.drive_url); kv('Link gốc', ref.url)
   add()
