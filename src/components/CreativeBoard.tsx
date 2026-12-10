@@ -85,7 +85,7 @@ export function Thumb({ list, fallback }: { list: string[]; fallback?: string })
         onClick={openPlayer} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer() } }}>
         {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBadOrFb()} />
           : drivePreview ? (driveId0 && !thBad ? <img className="th" src={`https://drive.google.com/thumbnail?id=${driveId0}&sz=w240`} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setThBad(true)} />
-              : <span className="th" style={{ background: '#1d1d1f' }} aria-label="Video trên Drive" />)
+              : <span className="th" style={{ background: '#1d1d1f', display: 'grid', placeItems: 'center', color: '#bbb', fontSize: 9, lineHeight: 1.2, textAlign: 'center' }} aria-label="Video dọc 9:16 trên Drive">9:16<br />Drive</span>)
           : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBadOrFb()}
               onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
         <i className="th-play" aria-hidden="true">▶</i>
@@ -107,7 +107,7 @@ function ThumbPlayer({ src, onClose }: { src: string; onClose: () => void }) {
   return (
     <Modal title={name} onClose={onClose}>
       {isImg ? <img className="fin-pv" src={url} alt={name} />
-        : driveId ? <iframe title={name} src={drivePreviewUrl(driveId)} style={{ width: '100%', aspectRatio: '9 / 16', maxHeight: '55vh', border: 0, background: '#111' }} allow="autoplay; encrypted-media" allowFullScreen />
+        : driveId ? <iframe title={name} src={drivePreviewUrl(driveId)} style={{ display: 'block', margin: '0 auto', height: 'min(72vh, 640px)', aspectRatio: '9 / 16', maxWidth: '100%', border: 0, background: '#111' }} allow="autoplay; encrypted-media" allowFullScreen />
         : <video className="fin-pv" src={url} controls autoPlay playsInline preload="metadata" />}
       <div className="rowact">
         {external
