@@ -28,7 +28,12 @@ type SocState = { state: 'posted' | 'scheduled' | 'created'; url?: string; postI
 export function socialOf(store: Store, v: Video): Partial<Record<'FB' | 'IG' | 'TT' | 'YT', SocState>> {
   const ids = new Set(store.creative.map((c) => c.id))
   const base = (x: string) => String(x).split('/').pop() ?? String(x)
-  const mine = new Set((Array.isArray(v.media) ? v.media : v.media ? [v.media] : []).map(base))
+  const mediaOf = (c: Video) => (Array.isArray(c.media) ? c.media : c.media ? [c.media] : []).map(base)
+  // Khớp bài theo tên file video chỉ khi file đó thuộc DUY NHẤT creative này và creative không phải draft:
+  // draft thường mượn file video gốc/ref của creative khác, nếu khớp theo file thì bài ĐÃ ĐĂNG của creative kia hiện nhầm sang draft.
+  const sharedBy = new Map<string, number>()
+  for (const c of store.creative) if (!(c.draft ?? !c.media)) for (const m of new Set(mediaOf(c))) sharedBy.set(m, (sharedBy.get(m) ?? 0) + 1)
+  const mine = new Set((v.draft ?? !v.media) ? [] : mediaOf(v).filter((m) => sharedBy.get(m) === 1))
   const out: Partial<Record<'FB' | 'IG' | 'TT' | 'YT', SocState>> = {}
   for (const [k] of SOC_CH) {
     for (const p of store.social?.[k]?.posts ?? []) {
