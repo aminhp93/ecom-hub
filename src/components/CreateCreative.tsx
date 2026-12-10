@@ -108,7 +108,7 @@ const refRow = (x: { ref: VideoRef; match: FitMatch }) => {
     <span className="cc-prow">
       <LazyThumb src={refThumbSrc(r)} />
       <span>
-        <b>VR-{r.ref_no}</b> · {(r.creator ?? r.product_name ?? '—').replace(/\s*\(Meta Page ID[^)]*\)?/, '')}{r.duration_s ? <span className="note"> · {r.duration_s}s</span> : null} · [{MATCH_LABEL[x.match]}]
+        <b>{r.id}</b> · {(r.creator ?? r.product_name ?? '—').replace(/\s*\(Meta Page ID[^)]*\)?/, '')}{r.duration_s ? <span className="note"> · {r.duration_s}s</span> : null} · [{MATCH_LABEL[x.match]}]
         <br /><span className="note">{r.product_name ?? '—'}</span>
         <br /><span className="note"><code>{r.id}</code></span>
       </span>
@@ -246,11 +246,15 @@ export function CreateCreativeModal({ store, onClose }: Props) {
     if (!refs) return []
     // Đang tìm theo ID: tìm trên TẤT CẢ ref (kể cả ref bị lọc theo fit, kể cả chưa chọn SP) để dán ID nào cũng ra.
     const q = refQ.trim().toLowerCase()
-    const byQ = (x: { ref: VideoRef }) => [x.ref.id, x.ref.video_id, `vr-${x.ref.ref_no}`, String(x.ref.ref_no)].some((f) => f != null && String(f).toLowerCase().includes(q))
-    if (!prod) { const all = refs.map((ref) => ({ ref, match: 'none' as FitMatch })); return q ? all.filter(byQ) : all }
+    const byQ = (x: { ref: VideoRef }) => [x.ref.id, x.ref.video_id].some((f) => f != null && String(f).toLowerCase().includes(q))
+    // Gõ số: chỉ cần chứa số đó trong ID (vd 51 ra AQ-VR51, AQ-VR151…); ID trùng đúng số xếp lên đầu
+    const num = (x: { ref: VideoRef }) => x.ref.id.match(/(\d+)$/)?.[1]
+    const rank = (x: { ref: VideoRef }) => (/^\d+$/.test(q) && num(x) === q ? 0 : 1)
+    const byRank = (a: { ref: VideoRef }, b: { ref: VideoRef }) => rank(a) - rank(b)
+    if (!prod) { const all = refs.map((ref) => ({ ref, match: 'none' as FitMatch })); return q ? all.filter(byQ).sort(byRank) : all }
     const fit = prod.fit ?? null
     const list = sortRefsByFit(refs, fit)
-    if (q) return list.filter(byQ)
+    if (q) return list.filter(byQ).sort(byRank)
     if (!fit || showAllRefs) return list
     return list.filter((x) => x.match !== 'none')
   }, [refs, prod, showAllRefs, refQ])
@@ -291,12 +295,14 @@ export function CreateCreativeModal({ store, onClose }: Props) {
           <h3>2 · Video reference{prod ? <span className="note"> (đã lọc theo {prodSku(prod)})</span> : null}</h3>
           {refsErr ? <p><b>Không đọc được bảng video_refs.</b> {refsErr}</p> : refs === null ? <p className="note">Đang tải…</p> : refs.length === 0 ? <p className="note">Store này chưa có video reference trong bảng video_refs. Hãy đăng ký ref ở tab Video reference trước.</p> : (
             <>
-              <input type="search" className="cc-search" placeholder="Tìm / dán ID video reference (vd VR-12, video_refs.id…)" value={refQ}
+              <input type="search" className="cc-search" placeholder="Gõ số hoặc một phần ID video reference (vd 51 → AQ-VR51, VR-12…)" value={refQ}
                 onChange={(e) => {
                   const v = e.target.value; setRefQ(v)
                   const q = v.trim().toLowerCase()
-                  const exact = q ? refs.filter((r) => r.id.toLowerCase() === q || String(r.video_id ?? '').toLowerCase() === q || `vr-${r.ref_no}` === q) : []
+                  const exact = q ? refs.filter((r) => r.id.toLowerCase() === q || String(r.video_id ?? '').toLowerCase() === q) : []
+                  const byNum = /^\d+$/.test(q) ? refs.filter((r) => r.id.match(/(\d+)$/)?.[1] === q) : []
                   if (exact.length === 1) setRefId(exact[0].id)
+                  else if (byNum.length === 1) setRefId(byNum[0].id)
                 }}
                 style={{ width: '100%', margin: '0 0 6px', padding: '6px 8px', boxSizing: 'border-box' }} />
               {refQ.trim() && ranked.length === 0 ? <p className="note">Không có ref nào khớp “{refQ.trim()}”.</p> : null}
@@ -310,7 +316,7 @@ export function CreateCreativeModal({ store, onClose }: Props) {
                 <div className="cc-refcard">
                   {prev ? (/^https?:/.test(prev) && prev.includes('drive.google.com') ? <iframe title="Reference" className="cc-refv" src={prev} allow="autoplay; encrypted-media" allowFullScreen /> : <video className="cc-refv" src={`${prev}#t=0.1`} controls playsInline preload="metadata" />) : <span className="note">Chưa có file</span>}
                   <div>
-                    <div><b>VR-{ref.ref_no}</b> · {ref.creator ?? '—'}{ref.duration_s ? ` · ${ref.duration_s}s` : ''}</div>
+                    <div><b>{ref.id}</b> · {ref.creator ?? '—'}{ref.duration_s ? ` · ${ref.duration_s}s` : ''}</div>
                     <div className="note">video_refs.id: <code>{ref.id}</code></div>
                     <div className="note">{ref.product_name ?? '—'} · {fmtNum(ref.views ?? 0)} views</div>
                     <div>{ref.drive_url ? <a href={ref.drive_url} target="_blank" rel="noreferrer">Mở Drive</a> : <span className="note">Chưa có file Drive</span>}{ref.url ? <> · <a href={ref.url} target="_blank" rel="noreferrer">Link gốc</a></> : null}</div>
