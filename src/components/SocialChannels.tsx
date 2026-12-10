@@ -27,6 +27,10 @@ export function SocialChannels({ store, onChange }: Props) {
   const [more, setMore] = useState<Record<string, boolean>>({})
   const [syncMsg, setSyncMsg] = useState('')
   const [q, setQ] = useState('')
+  const [sortKey, setSortKey] = useState<'id' | 'date' | 'status' | 'title'>('id')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+  const [stF, setStF] = useState<PostStatus | 'all'>('all')
+  const [dateF, setDateF] = useState<'all' | 'nodate' | 'hasdate'>('all')
 
   const allPosts = (Object.keys(CHANNELS) as ChannelKey[]).flatMap((k) => store.social[k].posts.map((p) => [k, p] as const))
 
@@ -69,9 +73,25 @@ export function SocialChannels({ store, onChange }: Props) {
     setAdding(null)
   }
 
-  // Mới nhất lên đầu: theo số Creative ID giảm dần (…-87-01 trước …-80-01), rồi version; bài chưa gắn creative nằm cuối
-  const keyOf = (c?: string) => { const m = c?.match(/-(\d+)-(\d+)$/); return m ? Number(m[1]) * 100 + Number(m[2]) : -1 }
-  const filtered = (filter === 'all' ? allPosts : allPosts.filter(([k]) => k === filter)).slice().sort((a, b) => keyOf(b[1].creative) - keyOf(a[1].creative))
+  // Sắp xếp/lọc do người dùng chọn (mặc định: ID creative giảm dần = mới nhất lên đầu; bài chưa gắn creative nằm cuối)
+  const keyOf = (c?: string) => { const m = c?.match(/(\d+)(?:-(\d+))?$/); return m ? Number(m[1]) * 100 + Number(m[2] ?? 0) : -1 }
+  const dateOf = (d?: string) => { if (!d) return NaN; const m = d.match(/(\d{4})-(\d{2})-(\d{2})/) ?? d.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return NaN; return /^\d{4}/.test(m[0]) ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : Date.UTC(+m[3], +m[2] - 1, +m[1]) }
+  const STATUS_ORDER: PostStatus[] = ['Chưa đăng', 'Đã tạo', 'Đã lên lịch', 'Đã đăng']
+  const base = (c: readonly [ChannelKey, Post], d: readonly [ChannelKey, Post]): number => {
+    if (sortKey === 'id') return keyOf(c[1].creative) - keyOf(d[1].creative)
+    if (sortKey === 'status') return STATUS_ORDER.indexOf(c[1].status) - STATUS_ORDER.indexOf(d[1].status)
+    if (sortKey === 'title') return c[1].title.localeCompare(d[1].title, 'vi', { numeric: true })
+    return dateOf(c[1].date) - dateOf(d[1].date)
+  }
+  const dirMul = sortDir === 'asc' ? 1 : -1
+  const filtered = (filter === 'all' ? allPosts : allPosts.filter(([k]) => k === filter))
+    .filter(([, p]) => (stF === 'all' || p.status === stF) && (dateF === 'all' || (dateF === 'nodate' ? !p.date : !!p.date)))
+    .slice().sort((x, y) => {
+      if (sortKey === 'date') { const nx = isNaN(dateOf(x[1].date)), ny = isNaN(dateOf(y[1].date)); if (nx !== ny) return nx ? 1 : -1 } // chưa có ngày luôn nằm cuối
+      return base(x, y) * dirMul || keyOf(y[1].creative) - keyOf(x[1].creative)
+    })
+  const clickSort = (k: typeof sortKey) => { if (sortKey === k) setSortDir(sortDir === 'asc' ? 'desc' : 'asc'); else { setSortKey(k); setSortDir(k === 'title' ? 'asc' : 'desc') }; setPage(1) }
+  const sortTh = (k: typeof sortKey, label: string) => <th aria-sort={sortKey === k ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}><button type="button" className="link" style={{ padding: 0, font: 'inherit', fontWeight: 700 }} title="Bấm để sắp xếp" onClick={() => clickSort(k)}>{label}{sortKey === k ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}</button></th>
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE))
   const cur = Math.min(page, pages)
   const shown = filtered.slice((cur - 1) * PAGE, cur * PAGE)
@@ -149,6 +169,19 @@ export function SocialChannels({ store, onChange }: Props) {
           <button className={'chip' + (filter === 'all' ? ' on' : '')} onClick={() => setFilter('all')}>Tất cả ({allPosts.length})</button>
           <button className="btn" onClick={() => void syncZernio()}>Đồng bộ trạng thái Zernio</button>
         </div>
+        <div className="bar" style={{ flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '6px 0' }}>
+          <label>Sắp xếp <select value={sortKey} onChange={(e) => { setSortKey(e.target.value as typeof sortKey); setPage(1) }}>
+            <option value="id">ID creative</option><option value="date">Ngày đăng / dự kiến</option><option value="status">Trạng thái</option><option value="title">Tên bài</option>
+          </select></label>
+          <button className="btn" onClick={() => { setSortDir(sortDir === 'asc' ? 'desc' : 'asc'); setPage(1) }} title="Đổi chiều sắp xếp">{sortDir === 'asc' ? '▲ Tăng dần' : '▼ Giảm dần'}</button>
+          <label>Trạng thái <select value={stF} onChange={(e) => { setStF(e.target.value as PostStatus | 'all'); setPage(1) }}>
+            <option value="all">Tất cả</option>{STATUS_ORDER.map((x) => <option key={x} value={x}>{x}</option>)}
+          </select></label>
+          <label>Ngày <select value={dateF} onChange={(e) => { setDateF(e.target.value as typeof dateF); setPage(1) }}>
+            <option value="all">Tất cả</option><option value="hasdate">Đã có ngày</option><option value="nodate">Chưa có ngày</option>
+          </select></label>
+          {(stF !== 'all' || dateF !== 'all' || sortKey !== 'id' || sortDir !== 'desc') && <button className="btn" onClick={() => { setStF('all'); setDateF('all'); setSortKey('id'); setSortDir('desc'); setPage(1) }}>Đặt lại</button>}
+        </div>
         {syncMsg && <p className="note" role="status">{syncMsg}</p>}
         <div className="card" style={{ margin: '8px 0' }}>
           <input aria-label="Tìm bài theo link bài đã đăng, creative hoặc link sản phẩm" placeholder="Dán link bài đã đăng / mã creative / link sản phẩm để tìm bài và link mua hàng…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: '100%' }} />
@@ -170,7 +203,7 @@ export function SocialChannels({ store, onChange }: Props) {
           <div className="scroll">
             <p className="sp-sum"><b>{filtered.filter(([, p]) => p.status === 'Đã đăng').length}</b> / {filtered.length} bài đã đăng</p>
             <table className="sp">
-              <thead><tr><th>Bài</th>{filter === 'all' && <th>Kênh</th>}<th>Trạng thái</th><th>Ngày đăng / dự kiến</th><th>Thao tác</th></tr></thead>
+              <thead><tr>{sortTh('id', 'Bài (ID)')}{filter === 'all' && <th>Kênh</th>}{sortTh('status', 'Trạng thái')}{sortTh('date', 'Ngày đăng / dự kiến')}<th>Thao tác</th></tr></thead>
               <tbody>
                 {shown.map(([k, p]) => (
                   <tr key={k + p.id} className={p.status === 'Đã đăng' ? 'posted' : ''}>
