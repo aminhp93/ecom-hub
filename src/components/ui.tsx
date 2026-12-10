@@ -55,7 +55,7 @@ function MediaOne({ src, drive }: { src: string; drive?: boolean }) {
   // Google Drive: link download trực tiếp trả về Content-Disposition: attachment nên thẻ <video> không phát được; dùng link preview (/file/d/<id>/preview) nhúng bằng iframe.
   const drivePreview = /drive\.google\.com\/file\/d\/[^/]+\/preview/.test(src)
   const el = bad ? <p className="note">Không mở được file: {src}</p>
-    : drivePreview ? <iframe className="media" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
+    : drivePreview ? <iframe src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} style={{ display: 'block', margin: '0 auto', height: 'min(72vh, 640px)', aspectRatio: '9 / 16', maxWidth: '100%', border: 0, background: '#111' }} />
     : /(\.(png|jpe?g|gif|webp)$|googleusercontent\.com\/d\/)/i.test(src) ? <img referrerPolicy="no-referrer" loading="lazy" className="media" src={url} alt="" onError={() => setBad(true)} />
     : <video className="media" src={url} controls preload="metadata" playsInline onError={() => setBad(true)} />
   if (!drive) return el

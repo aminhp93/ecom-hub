@@ -5,6 +5,7 @@ import { uid } from '../data/template'
 import { Modal } from './Modal'
 import { Field, Media, Pill } from './ui'
 import { Kit } from './CreativeBoard'
+import { driveImage, driveIdOf } from '../data/driveMap'
 import { postInput } from '../data/postInputs'
 import { takePendingPost } from '../socialNav'
 
@@ -31,6 +32,7 @@ export function SocialChannels({ store, onChange }: Props) {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
   const [stF, setStF] = useState<PostStatus | 'all'>('all')
   const [dateF, setDateF] = useState<'all' | 'nodate' | 'hasdate'>('all')
+  const [crF, setCrF] = useState<'all' | 'draft' | 'official'>('all')
 
   const allPosts = (Object.keys(CHANNELS) as ChannelKey[]).flatMap((k) => store.social[k].posts.map((p) => [k, p] as const))
 
@@ -83,11 +85,15 @@ export function SocialChannels({ store, onChange }: Props) {
     if (sortKey === 'title') return c[1].title.localeCompare(d[1].title, 'vi', { numeric: true })
     return dateOf(c[1].date) - dateOf(d[1].date)
   }
+  // Creative nháp (Draft, vd AQ-C98…C109) lấy theo bảng Creative; khi sắp theo ID thì Draft lên trước, rồi tới ID giảm dần
+  const crById = new Map(store.creative.map((v) => [v.id, v]))
+  const isDraftPost = (c?: string) => { const v = c ? crById.get(c) : undefined; return v ? (v.draft ?? !v.media) : false }
   const dirMul = sortDir === 'asc' ? 1 : -1
   const filtered = (filter === 'all' ? allPosts : allPosts.filter(([k]) => k === filter))
-    .filter(([, p]) => (stF === 'all' || p.status === stF) && (dateF === 'all' || (dateF === 'nodate' ? !p.date : !!p.date)))
+    .filter(([, p]) => (stF === 'all' || p.status === stF) && (crF === 'all' || (crF === 'draft') === isDraftPost(p.creative)) && (dateF === 'all' || (dateF === 'nodate' ? !p.date : !!p.date)))
     .slice().sort((x, y) => {
       if (sortKey === 'date') { const nx = isNaN(dateOf(x[1].date)), ny = isNaN(dateOf(y[1].date)); if (nx !== ny) return nx ? 1 : -1 } // chưa có ngày luôn nằm cuối
+      if (sortKey === 'id') { const dx = isDraftPost(x[1].creative), dy = isDraftPost(y[1].creative); if (dx !== dy) return dx ? -1 : 1 }
       return base(x, y) * dirMul || keyOf(y[1].creative) - keyOf(x[1].creative)
     })
   const clickSort = (k: typeof sortKey) => { if (sortKey === k) setSortDir(sortDir === 'asc' ? 'desc' : 'asc'); else { setSortKey(k); setSortDir(k === 'title' ? 'asc' : 'desc') }; setPage(1) }
@@ -171,16 +177,19 @@ export function SocialChannels({ store, onChange }: Props) {
         </div>
         <div className="bar" style={{ flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '6px 0' }}>
           <label>Sắp xếp <select value={sortKey} onChange={(e) => { setSortKey(e.target.value as typeof sortKey); setPage(1) }}>
-            <option value="id">ID creative</option><option value="date">Ngày đăng / dự kiến</option><option value="status">Trạng thái</option><option value="title">Tên bài</option>
+            <option value="id">ID creative (Draft lên trước)</option><option value="date">Ngày đăng / dự kiến</option><option value="status">Trạng thái</option><option value="title">Tên bài</option>
           </select></label>
           <button className="btn" onClick={() => { setSortDir(sortDir === 'asc' ? 'desc' : 'asc'); setPage(1) }} title="Đổi chiều sắp xếp">{sortDir === 'asc' ? '▲ Tăng dần' : '▼ Giảm dần'}</button>
           <label>Trạng thái <select value={stF} onChange={(e) => { setStF(e.target.value as PostStatus | 'all'); setPage(1) }}>
             <option value="all">Tất cả</option>{STATUS_ORDER.map((x) => <option key={x} value={x}>{x}</option>)}
           </select></label>
+          <label>Creative <select value={crF} onChange={(e) => { setCrF(e.target.value as typeof crF); setPage(1) }}>
+            <option value="all">Tất cả</option><option value="draft">Draft</option><option value="official">Chính thức</option>
+          </select></label>
           <label>Ngày <select value={dateF} onChange={(e) => { setDateF(e.target.value as typeof dateF); setPage(1) }}>
             <option value="all">Tất cả</option><option value="hasdate">Đã có ngày</option><option value="nodate">Chưa có ngày</option>
           </select></label>
-          {(stF !== 'all' || dateF !== 'all' || sortKey !== 'id' || sortDir !== 'desc') && <button className="btn" onClick={() => { setStF('all'); setDateF('all'); setSortKey('id'); setSortDir('desc'); setPage(1) }}>Đặt lại</button>}
+          {(stF !== 'all' || crF !== 'all' || dateF !== 'all' || sortKey !== 'id' || sortDir !== 'desc') && <button className="btn" onClick={() => { setStF('all'); setCrF('all'); setDateF('all'); setSortKey('id'); setSortDir('desc'); setPage(1) }}>Đặt lại</button>}
         </div>
         {syncMsg && <p className="note" role="status">{syncMsg}</p>}
         <div className="card" style={{ margin: '8px 0' }}>
@@ -211,7 +220,7 @@ export function SocialChannels({ store, onChange }: Props) {
                       <div className="sp-post">
                         <Thumb src={p.media} />
                         <div className="sp-txt">
-                          <b>{p.title}</b>
+                          <b>{p.title}{isDraftPost(p.creative) && <> <Pill tone="warn">Draft</Pill></>}</b>
                           {p.caption && <span className="sp-cap">{p.caption.replace(/\s+/g, ' ')}</span>}
                         </div>
                       </div>
@@ -317,9 +326,22 @@ function Thumb({ src: raw }: { src?: string | string[] }) {
   const src = Array.isArray(raw) ? raw.find((x) => typeof x === 'string' && x) : typeof raw === 'string' ? raw : undefined
   const [dur, setDur] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [posterBad, setPosterBad] = useState(false)
   if (!src) return <div className="sp-thumb none">Chưa có</div>
   const url = src
-  if (/drive\.google\.com\/file\/d\//.test(src)) return <div className="sp-thumb"><iframe src={src} allow="autoplay; encrypted-media" allowFullScreen title="Video trên Drive" style={{ width: '100%', height: '100%', border: 0 }} /></div>
+  const dId = src.match(/drive\.google\.com\/file\/d\/([^/?]+)/)?.[1] ?? driveIdOf(src)
+  if (dId && /drive\.google\.com\/file\/d\//.test(src)) return (
+    <>
+      <div className="sp-thumb" onClick={() => setPlaying(true)} title="Bấm để xem video (tỉ lệ 9:16)">
+        {!posterBad ? <img referrerPolicy="no-referrer" loading="lazy" src={driveImage(dId, 240)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} onError={() => setPosterBad(true)} /> : null}
+        <span className="play" aria-hidden>▶</span>
+      </div>
+      {playing && <Modal title="Video" onClose={() => setPlaying(false)}>
+        <iframe title="Video trên Drive" src={src} allow="autoplay; encrypted-media" allowFullScreen style={{ display: 'block', margin: '0 auto', height: 'min(72vh, 640px)', aspectRatio: '9 / 16', maxWidth: '100%', border: 0, background: '#111' }} />
+        <div className="rowact"><a className="btn" href={`https://drive.google.com/file/d/${dId}/view`} target="_blank" rel="noreferrer">Mở trên Drive</a><button className="btn" onClick={() => setPlaying(false)}>Đóng</button></div>
+      </Modal>}
+    </>
+  )
   const fmt = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.round(n % 60)).padStart(2, '0')}`
   return (
     <div className="sp-thumb" onClick={(e) => { const v = e.currentTarget.querySelector('video'); if (!v) return; if (v.paused) void v.play(); else v.pause() }}>
