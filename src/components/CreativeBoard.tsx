@@ -14,7 +14,7 @@ import { CREATIVE_NAV, CREATIVE_POPUP, takePendingCreative, takePendingProduct }
 import { RefDetailLoader } from './RefDetailLoader'
 import { refLabel } from '../data/videoRefs'
 import type { CreativeGroup } from '../data/creativeGroups'
-import { UsedPrompt, UsedInputs } from './UsedAssets'
+import { UsedPrompt, UsedInputs, usePrompts, joinPrompts } from './UsedAssets'
 import { ReviewCell } from './CreativeReviews'
 import { ConclusionCell, FlowAgentCell, GateCell, flowLabel } from './CreativeEval'
 import { CreativeVideoRef } from './CreativeVideoRef'
@@ -264,6 +264,11 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
       alert(`Chưa ghi được Final cho "${v.id}" lên Supabase.\n${err instanceof Error ? err.message : String(err)}`)
     })
   }
+  // Lưu prompt thực tế (Amin 10/12/2026): ghi creatives.extra.used_prompt; lỗi thì báo rõ.
+  const savePrompt = async (v: Video, text: string) => {
+    try { await upsert({ ...v, used_prompt: text || undefined, used_prompt_by: text ? 'Amin' : undefined, used_prompt_at: text ? new Date().toISOString().slice(0, 10) : undefined }) }
+    catch (err) { console.error('Lưu prompt:', err); alert(`Chưa lưu được prompt cho "${v.id}" lên Supabase.\n${err instanceof Error ? err.message : String(err)}`); throw err }
+  }
   const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>(initProd ? 'all' : 'nodraft')
   const [page, setPage] = useState(1)
   const PAGE = 10
@@ -398,7 +403,7 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
         </>
       )}
       {refOpen && <RefDetailLoader refId={refOpen} store={store} onClose={() => setRefOpen(null)} />}
-      {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={store.creative.find((x) => x.id === popup.id) ?? popup} g={gOf.get(popup.id)} onPickFinal={(e) => pickFinal(store.creative.find((x) => x.id === popup.id) ?? popup, e)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
+      {popup && <div className="cz-pop"><Modal title={`${popup.id} · chi tiết`} onClose={() => setPopup(null)}><DetailBody store={store} v={store.creative.find((x) => x.id === popup.id) ?? popup} g={gOf.get(popup.id)} onPickFinal={(e) => pickFinal(store.creative.find((x) => x.id === popup.id) ?? popup, e)} onSavePrompt={(t) => savePrompt(store.creative.find((x) => x.id === popup.id) ?? popup, t)} onEdit={() => { setEditing(popup); setPopup(null) }} onRemove={() => { if (window.confirm(`Xóa ${popup.id}?`)) { remove(popup.id); setPopup(null) } }} /></Modal></div>}
       {editing && <VideoForm video={editing === 'new' ? undefined : editing} onSave={upsert} onDelete={(id) => { remove(id); setEditing(null) }} onClose={() => setEditing(null)} />}
       {creating && <CreateCreativeModal store={store} onClose={() => setCreating(false)} onCreated={async (fresh) => { setCreating(false); await onChange(fresh) }} />}
     </>
@@ -838,8 +843,55 @@ function CreativeReqs({ v }: { v: Video }) {
   )
 }
 
+// Prompt thực tế đã lưu cho creative (Amin 10/12/2026): lưu vào creatives.extra.used_prompt; chưa lưu thì hiện prompt đọc từ file trong thư mục input và cho nhập/lưu.
+function PromptSave({ store, v, onSave }: { store: Store; v: Video; onSave: (text: string) => Promise<void> | void }) {
+  const files = usePrompts(store, v)
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const saved = v.used_prompt?.trim()
+  // Chưa có used_prompt thì lấy luôn prompt đang có trong database (cột prompt / kit.prompt); không có nữa mới đọc file input.
+  const dbPrompt = (v.kit?.prompt ?? (v as unknown as { prompt?: string }).prompt ?? '').trim()
+  const start = () => { setText(saved ?? (dbPrompt || (files?.items.length ? joinPrompts(files.items).text : ''))); setEditing(true) }
+  const save = async () => { setBusy(true); try { await onSave(text.trim()); setEditing(false) } finally { setBusy(false) } }
+  const copy = async () => { try { await navigator.clipboard.writeText(saved ?? '') ; setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { window.prompt('Copy prompt:', saved ?? '') } }
+  if (editing) {
+    return (
+      <div className="ps">
+        <textarea className="ps-ta" value={text} rows={14} onChange={(e) => setText(e.target.value)} placeholder="Dán prompt thực tế đã dùng để gen video này" />
+        <div className="rowact"><button className="btn pri" disabled={busy} onClick={() => void save()}>{busy ? 'Đang lưu…' : 'Lưu prompt'}</button><button className="btn" disabled={busy} onClick={() => setEditing(false)}>Hủy</button>{saved ? <button className="btn" disabled={busy} onClick={() => { if (window.confirm('Xóa prompt đã lưu?')) void (async () => { setBusy(true); try { await onSave(''); setEditing(false) } finally { setBusy(false) } })() }}>Xóa prompt</button> : null}</div>
+      </div>
+    )
+  }
+  if (saved) {
+    return (
+      <div className="ps">
+        <pre className="ps-pre">{saved}</pre>
+        <div className="note">Đã lưu{v.used_prompt_by ? ` bởi ${v.used_prompt_by}` : ''}{v.used_prompt_at ? ` · ${v.used_prompt_at}` : ''}</div>
+        <div className="rowact"><button className="btn" onClick={() => void copy()}>{copied ? 'Đã copy ✓' : 'Copy prompt'}</button><button className="btn" onClick={start}>Sửa</button></div>
+      </div>
+    )
+  }
+  if (dbPrompt) {
+    return (
+      <div className="ps">
+        <pre className="ps-pre">{dbPrompt}</pre>
+        <div className="note">Lấy từ database (chưa xác nhận là prompt thực tế đã gen). Đúng thì bấm Xác nhận & lưu.</div>
+        <div className="rowact"><button className="btn pri" disabled={busy} onClick={() => void (async () => { setBusy(true); try { await onSave(dbPrompt) } finally { setBusy(false) } })()}>{busy ? 'Đang lưu…' : 'Xác nhận & lưu'}</button><button className="btn" onClick={start}>Sửa</button></div>
+      </div>
+    )
+  }
+  return (
+    <div className="ps">
+      <div className="note ps-missing">Chưa có prompt. Cần bổ sung{files?.items.length ? ' (có file prompt trong thư mục input, bấm để nạp rồi lưu)' : ''}.</div>
+      <div className="rowact"><button className="btn pri" onClick={start}>{files?.items.length ? 'Nạp từ file & lưu' : 'Nhập & lưu prompt'}</button></div>
+    </div>
+  )
+}
+
 // Chi tiết đầy đủ hiện trong popup (bấm ID / icon ⤢).
-function DetailBody({ store, v, g, onEdit, onRemove, onPickFinal }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void; onPickFinal: (e: CreativeVersion) => void }) {
+function DetailBody({ store, v, g, onEdit, onRemove, onPickFinal, onSavePrompt }: { store: Store; v: Video; g?: CreativeGroup; onEdit: () => void; onRemove: () => void; onPickFinal: (e: CreativeVersion) => void; onSavePrompt: (text: string) => Promise<void> | void }) {
   const versions = enrichVersions(v)
   const videoCount = versions.length ? versions.length : (v.media ? mediaList(v.media).length : 0)
   const fin = v.final_version !== undefined ? versions.find((e) => e.v === v.final_version) : undefined
@@ -865,7 +917,7 @@ function DetailBody({ store, v, g, onEdit, onRemove, onPickFinal }: { store: Sto
           </section>
           {g && (g.history.length || v.archive?.length) ? <section className="wide"><h4>Lịch sử phiên bản</h4><VersionHistory store={store} g={g} open /></section> : null}
           <section className="wide"><h4>Video reference</h4><CreativeVideoRef v={v} /></section>
-          <section className="wide"><h4>Prompt</h4><PromptCell store={store} v={v} /></section>
+          <section className="wide"><h4>Prompt</h4><PromptSave store={store} v={v} onSave={onSavePrompt} /></section>
           <section className="wide"><h4>Social</h4><SocialCell store={store} v={v} /></section>
           <section className="vl-dact"><button className="link" onClick={onEdit}>Sửa</button><button className="link bad" onClick={onRemove}>Xóa</button></section>
         </div>

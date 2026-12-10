@@ -155,6 +155,10 @@ export interface Video {
   final_version?: number
   final_by?: string
   final_at?: string
+  // Prompt thực tế đã dùng để gen (Amin 10/12/2026): lưu ở creatives.extra.used_prompt (persistUsedPrompt); ai lưu + ngày lưu.
+  used_prompt?: string
+  used_prompt_by?: string
+  used_prompt_at?: string
   flowChecks?: { schema: string; source?: string; groups: Array<{ id: string; name: string; items: Array<{ k: string; t: string; tier: 'M' | 'C' | 'O'; s: 'ok' | 'bad' | 'unk' | 'na'; n?: string; cond?: string; ft?: 'Chặn' | 'Hậu kỳ'; stage?: 'G' | 'P' }> }>; flow?: string; gateGen?: string }
   brief?: { goal: string; channel?: string; duration?: string; cta?: boolean; text?: boolean; voice?: boolean; music?: boolean; ai?: boolean; source?: string }
   // Flow 3: tài nguyên đầu vào thực sự đã dùng (cột Input). Không có file/bằng chứng thì để path rỗng, UI ghi "Chưa có bằng chứng".

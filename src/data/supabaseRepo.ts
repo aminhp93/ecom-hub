@@ -171,6 +171,22 @@ async function persistCreativeApproval(prev: Store | undefined, next: Store, sto
     await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { draft: false, extra })
   }
 }
+/** Ghi bền prompt thực tế đã dùng (Amin 10/12/2026): merge used_prompt/by/at vào extra HIỆN TẠI. Lỗi thì ném ra để UI báo. */
+async function persistUsedPrompt(prev: Store | undefined, next: Store, storeId: string): Promise<void> {
+  if (!prev) return
+  const before = new Map([...(prev.creative ?? []), ...(prev.creativeArchive ?? [])].map((v) => [v.id, v]))
+  for (const v of next.creative ?? []) {
+    if (v.used_prompt === before.get(v.id)?.used_prompt) continue
+    const dbId = dbCreative(v.id, storeId)
+    if (!dbId) throw new Error(`Không map được id creative ${v.id} sang id trong Supabase để lưu prompt`)
+    const row = await fetchCreativeRow(dbId)
+    if (!row) throw new Error(`Không tìm thấy creative ${dbId} trong Supabase để lưu prompt`)
+    const extra = { ...((row.extra as Record<string, unknown> | null) ?? {}) } as Record<string, unknown>
+    if (v.used_prompt && v.used_prompt.trim()) { extra.used_prompt = v.used_prompt; extra.used_prompt_by = v.used_prompt_by ?? 'Amin'; extra.used_prompt_at = v.used_prompt_at ?? new Date().toISOString().slice(0, 10) }
+    else { delete extra.used_prompt; delete extra.used_prompt_by; delete extra.used_prompt_at }
+    await rest('PATCH', `creatives?id=eq.${encodeURIComponent(dbId)}`, { extra })
+  }
+}
 /** Ghi bền việc chọn version Final (Amin 07/12/2026): merge final_version/final_by/final_at vào extra HIỆN TẠI của dòng creatives. Lỗi thì ném ra, UI báo và không coi là đã chọn. */
 async function persistFinalVersion(prev: Store | undefined, next: Store, storeId: string): Promise<void> {
   if (!prev) return
@@ -312,6 +328,7 @@ export const supabaseRepo: StoreRepo = {
     await persistSocial(prev, next, storeDb)
     await persistCreativeApproval(prev, next, store.id)
     await persistFinalVersion(prev, next, store.id)
+    await persistUsedPrompt(prev, next, store.id)
     await persistCreativeRemoval(prev, next, store.id)
     save(cur.map((s) => (s.id === store.id ? next : s)))
     return structuredClone(next)

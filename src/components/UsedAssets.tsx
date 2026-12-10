@@ -46,7 +46,7 @@ export function usePrompts(store: Store, v: Video) {
 }
 
 /** Ghép nhiều file prompt (md/txt) thành một văn bản markdown: .txt đặt trong khối code, nhiều file có tiêu đề theo tên file. */
-function joinPrompts(items: PF[]): { text: string; marked: boolean } {
+export function joinPrompts(items: PF[]): { text: string; marked: boolean } {
   const multi = items.length > 1
   const rs = items.map((it) => {
     const name = it.file.split('/').pop() ?? it.file
