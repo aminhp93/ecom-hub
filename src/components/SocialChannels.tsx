@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChannelKey, Post, PostFormat, PostStatus, Store } from '../data/types'
 import { CHANNELS } from '../data/types'
 import { uid } from '../data/template'
@@ -129,6 +129,10 @@ export function SocialChannels({ store, onChange }: Props) {
   }, [openId])
 
   // Mở tab Social: tự đồng bộ các bài đang "Đã lên lịch" với Zernio
+  // Sau khi bấm Đăng ngay: hỏi lại Zernio sau vài giây (dùng bản syncZernio mới nhất, không dùng store cũ) để bài chuyển "Đã đăng" + link mà không phải bấm tay.
+  const syncRef = useRef(syncZernio)
+  syncRef.current = syncZernio
+  const afterSend = () => { for (const ms of [4000, 12000, 30000]) setTimeout(() => { void syncRef.current(true) }, ms) }
   useEffect(() => { void syncZernio(true) }, [store.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const channelCard = (k: ChannelKey) => {
@@ -295,14 +299,14 @@ export function SocialChannels({ store, onChange }: Props) {
                     <option>Chưa đăng</option><option>Đã tạo</option><option>Đã lên lịch</option><option>Đã đăng</option>
                   </select>
                 </Field>
-                <Field label="Ngày (đăng hoặc dự kiến)"><input type="date" defaultValue={p.date ?? ''} onBlur={(e) => edit('date', e.target.value)} /></Field>
-                <Field label="Link bài đã đăng"><input defaultValue={p.url} placeholder="https://" onBlur={(e) => edit('url', e.target.value)} /></Field>
+                <Field label="Ngày (đăng hoặc dự kiến)"><input key={`d-${p.date ?? ''}`} type="date" defaultValue={p.date ?? ''} onBlur={(e) => edit('date', e.target.value)} /></Field>
+                <Field label="Link bài đã đăng"><input key={`u-${p.url ?? ''}`} defaultValue={p.url} placeholder="https://" onBlur={(e) => edit('url', e.target.value)} /></Field>
                 <Field label={`Link sản phẩm mua hàng${p.productName ? ` · ${p.productName}` : ''}`}>
                   {p.buyUrl ? <a href={p.buyUrl} target="_blank" rel="noreferrer">{p.buyUrl}</a> : <span className="note">Chưa có (trống nếu chưa gắn sản phẩm hoặc store chưa có domain Shopify)</span>}
                 </Field>
                 <div className="pd-actions">
                   {(() => {
-                    const z = <ZernioSend channel={k} post={p} store={store} onSent={(url, zid) => patchPost(k, p.id, { ...(url ? { url } : {}), ...(zid ? { zernioId: zid } : {}), status: 'Đã lên lịch' })} onPosted={(url) => patchPost(k, p.id, { url, status: 'Đã đăng', date: new Date().toISOString().slice(0, 10) })} />
+                    const z = <ZernioSend channel={k} post={p} store={store} onSent={(url, zid) => patchPost(k, p.id, { ...(url ? { url } : {}), ...(zid ? { zernioId: zid } : {}), status: 'Đã lên lịch' })} onPosted={(url, zid) => patchPost(k, p.id, { url, ...(zid ? { zernioId: zid } : {}), status: 'Đã đăng', date: new Date().toISOString().slice(0, 10) })} onAfter={afterSend} />
                     // Đã đăng: gập khu gửi Zernio lại để tránh bấm đăng lần hai
                     return posted ? <details className="more"><summary>Đăng lại lên Zernio (bài đã đăng rồi)</summary>{z}</details> : z
                   })()}
@@ -395,7 +399,7 @@ function belongsToStore(a: ZAccount, store: Store, channel: ChannelKey): boolean
   return names.some((n) => have.some((h) => h && (h.includes(n) || n.includes(h))))
 }
 
-function ZernioSend({ channel, post, store, onSent, onPosted }: { channel: ChannelKey; post: Post; store: Store; onSent: (url?: string, zernioId?: string) => void; onPosted: (url: string) => void }) {
+function ZernioSend({ channel, post, store, onSent, onPosted, onAfter }: { channel: ChannelKey; post: Post; store: Store; onSent: (url?: string, zernioId?: string) => void; onPosted: (url: string, zernioId?: string) => void; onAfter?: () => void }) {
   const [accounts, setAccounts] = useState<ZAccount[] | null>(null)
   const [err, setErr] = useState('')
   const [accountId, setAccountId] = useState('')
@@ -436,7 +440,10 @@ function ZernioSend({ channel, post, store, onSent, onPosted }: { channel: Chann
         const link = post.platforms?.find((x) => x.platformPostUrl)?.platformPostUrl ?? (j as { platformPostUrl?: string }).platformPostUrl
         if (r.status === 207 || post.status === 'failed' || post.status === 'partial') { setMsg(`Zernio báo đăng chưa trọn vẹn (${r.status}): ${JSON.stringify(j).slice(0, 400)}`); return }
         setMsg(link ? `Zernio báo đã đăng: ${link}. Hãy mở link kiểm lại.` : `Zernio nhận lệnh đăng (trạng thái ${post.status ?? '?'}), chưa có link. Kiểm trên Page rồi dán link vào ô bên trên.`)
-        if (post.status === 'published' && link) onPosted(link)
+        // Ghi lại NGAY khi Zernio đã nhận lệnh: có link + published thì "Đã đăng"; chưa có link (đang xử lý) thì "Đã lên lịch" kèm zernioId để đồng bộ tự nâng lên "Đã đăng" khi Zernio báo xong. Trước đây chỉ ghi khi đã có link nên phần UI phía trên không đổi.
+        const zid = (j as { post?: { _id?: string } }).post?._id
+        if (post.status === 'published' && link) onPosted(link, zid)
+        else { onSent(link, zid); onAfter?.() }
         return
       }
       setMsg(mode === 'draft' ? 'Đã lưu nháp trên Zernio. Vào dashboard Zernio để xem và đăng.' : 'Đã hẹn giờ trên Zernio.')
