@@ -70,19 +70,22 @@ export function Thumb({ list, fallback }: { list: string[]; fallback?: string })
   const [open, setOpen] = useState(false)
   // File local (/media/…) không có trên máy này → dùng bản Drive nếu có (KAN-178)
   const [useFb, setUseFb] = useState(false)
+  const [thBad, setThBad] = useState(false)
   const src = useFb && fallback ? fallback : list[0]
   const setBadOrFb = () => { if (fallback && !useFb) setUseFb(true); else setBad(true) }
   if (!src || bad) return <span className="note">Chưa có</span>
   const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
   const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
   const drivePreview = /drive\.google\.com\/file\/d\/[^/]+\/preview/.test(src)
+  const driveId0 = src.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]
   const openPlayer = () => setOpen(true)
   return (
     <>
       <span className="th-wrap" title={`${src.split('/').pop()} — bấm để xem với nút dừng / tải về`} role="button" tabIndex={0} style={{ cursor: 'pointer' }}
         onClick={openPlayer} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer() } }}>
         {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBadOrFb()} />
-          : drivePreview ? <iframe className="th" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
+          : drivePreview ? (driveId0 && !thBad ? <img className="th" src={`https://drive.google.com/thumbnail?id=${driveId0}&sz=w240`} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setThBad(true)} />
+              : <span className="th" style={{ background: '#1d1d1f' }} aria-label="Video trên Drive" />)
           : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBadOrFb()}
               onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
         <i className="th-play" aria-hidden="true">▶</i>
