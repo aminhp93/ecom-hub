@@ -5,7 +5,7 @@ import { uid } from '../data/template'
 import { Modal } from './Modal'
 import { Field, Media, Pill } from './ui'
 import { Kit } from './CreativeBoard'
-import { driveImage, driveIdOf } from '../data/driveMap'
+import { driveImage, driveIdOf, pathOfDrive } from '../data/driveMap'
 import { postInput } from '../data/postInputs'
 import { takePendingPost } from '../socialNav'
 
@@ -427,7 +427,7 @@ function ZernioSend({ channel, post, store, onSent, onPosted }: { channel: Chann
     try {
       const r = await fetch('/zernio/publish', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ storeId: store.id, mediaPath: post.media, caption: text, title: (channel === 'YT' && post.ytTitle ? post.ytTitle : post.title).slice(0, 100), platform: PLATFORM[channel], accountId, mode, scheduledFor: when || undefined, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        body: JSON.stringify({ storeId: store.id, mediaPath: Array.isArray(post.media) ? post.media.map(pathOfDrive) : post.media ? pathOfDrive(post.media) : post.media, caption: text, title: (channel === 'YT' && post.ytTitle ? post.ytTitle : post.title).slice(0, 100), platform: PLATFORM[channel], accountId, mode, scheduledFor: when || undefined, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       })
       const j = await r.json()
       if (!r.ok) { setMsg(`Lỗi ${r.status}: ${JSON.stringify(j).slice(0, 400)}`); return }

@@ -239,7 +239,7 @@ function zernioPlugin(): Plugin {
           if (!/^https?:/.test(mp)) {
             const file = path.resolve(root, mp)
             const type = TYPES[path.extname(file).toLowerCase()]
-            if (!file.startsWith(root + path.sep) || !type || !fs.existsSync(file)) return json(res, 404, { error: 'Không thấy file media', file: mp })
+            if (!file.startsWith(root + path.sep) || !type || !fs.existsSync(file)) return json(res, 404, { error: 'Không thấy file video trên máy này (Drive for desktop chưa đồng bộ về, hoặc file chỉ có trên Drive cloud). Cách xử lý: mở Drive for desktop và đồng bộ/tải thư mục chứa file về máy rồi đăng lại; hoặc tự đặt file đó "Anyone with the link" trên Drive (Amin quyết, đây là chia sẻ công khai).', file: mp })
             const buf = fs.readFileSync(file)
             const pre = await call(k, '/media/presign', { method: 'POST', body: JSON.stringify({ filename: path.basename(file), contentType: type, size: buf.length }) })
             const pd = pre.data as { uploadUrl?: string; publicUrl?: string }

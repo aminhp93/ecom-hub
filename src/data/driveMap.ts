@@ -4,7 +4,10 @@
  * Máy local chỉ dùng để Drive đồng bộ cho người xem; Hub KHÔNG phục vụ /media/.
  */
 const map = new Map<string, string>()
-export const registerDrive = (path?: string | null, id?: string | null): void => { if (path && id) map.set(path, id) }
+const rev = new Map<string, string>()
+export const registerDrive = (path?: string | null, id?: string | null): void => { if (path && id) { map.set(path, id); if (!rev.has(id)) rev.set(id, path) } }
+/** Link Drive (/file/d/<id>/...) → đường dẫn gốc trong Working/ (chỉ dùng khi ĐĂNG bài: cầu Zernio cần đọc byte file để tải lên Zernio). */
+export const pathOfDrive = (src: string): string => { const id = src.match(/drive\.google\.com\/file\/d\/([^/?]+)/)?.[1]; return (id && rev.get(id)) || src }
 export const driveIdOf = (path: string): string | undefined => map.get(path) ?? path.match(/drive\.google\.com\/file\/d\/([^/?]+)/)?.[1]
 
 const VIDEO = /\.(mp4|mov|m4v|webm)(\?|#|$)/i
