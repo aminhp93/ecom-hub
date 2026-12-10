@@ -338,7 +338,7 @@ function Thumb({ src: raw }: { src?: string | string[] }) {
       </div>
       {playing && <Modal title="Video" onClose={() => setPlaying(false)}>
         <iframe title="Video trên Drive" src={src} allow="autoplay; encrypted-media" allowFullScreen style={{ display: 'block', margin: '0 auto', height: 'min(72vh, 640px)', aspectRatio: '9 / 16', maxWidth: '100%', border: 0, background: '#111' }} />
-        <div className="rowact"><a className="btn" href={`https://drive.google.com/file/d/${dId}/view`} target="_blank" rel="noreferrer">Mở trên Drive</a><button className="btn" onClick={() => setPlaying(false)}>Đóng</button></div>
+        <div className="rowact"><a className="btn" href={`https://drive.google.com/uc?export=download&id=${dId}`} target="_blank" rel="noreferrer">⬇ Tải video về máy</a><a className="btn" href={`https://drive.google.com/file/d/${dId}/view`} target="_blank" rel="noreferrer">Mở trên Drive</a><button className="btn" onClick={() => setPlaying(false)}>Đóng</button></div>
       </Modal>}
     </>
   )

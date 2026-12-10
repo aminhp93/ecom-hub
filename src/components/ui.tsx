@@ -58,6 +58,8 @@ function MediaOne({ src, drive }: { src: string; drive?: boolean }) {
     : drivePreview ? <iframe src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} style={{ display: 'block', margin: '0 auto', height: 'min(72vh, 640px)', aspectRatio: '9 / 16', maxWidth: '100%', border: 0, background: '#111' }} />
     : /(\.(png|jpe?g|gif|webp)$|googleusercontent\.com\/d\/)/i.test(src) ? <img referrerPolicy="no-referrer" loading="lazy" className="media" src={url} alt="" onError={() => setBad(true)} />
     : <video className="media" src={url} controls preload="metadata" playsInline onError={() => setBad(true)} />
-  if (!drive) return el
-  return <div className="mdrive">{el}<p className="note full">{src.split('/').pop()} · <DriveLink src={src} /></p></div>
+  const dlId = src.match(/drive\.google\.com\/file\/d\/([^/?]+)/)?.[1]
+  const dl = dlId ? <a className="btn" href={`https://drive.google.com/uc?export=download&id=${dlId}`} target="_blank" rel="noreferrer" style={{ display: 'block', width: 'fit-content', margin: '6px auto' }}>⬇ Tải video về máy</a> : null
+  if (!drive) return dl ? <>{el}{dl}</> : el
+  return <div className="mdrive">{el}{dl}<p className="note full">{src.split('/').pop()} · <DriveLink src={src} /></p></div>
 }
