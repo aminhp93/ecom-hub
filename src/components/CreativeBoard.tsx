@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { CreativeVersion, Store, Video, VideoInput } from '../data/types'
 import { uid } from '../data/template'
+import { createPortal } from 'react-dom'
 import { Modal } from './Modal'
 import { Field, Media, Pill, DriveLink } from './ui'
 import { Clamp } from './CreativeVersions'
@@ -105,7 +106,8 @@ function ThumbPlayer({ src, onClose }: { src: string; onClose: () => void }) {
   const external = driveId != null || /^https?:/.test(src)
   const downloadHref = driveId ? driveDownloadUrl(driveId) : /^https?:/.test(src) ? url : `${url}?download=1`
   return (
-    <Modal title={name} onClose={onClose}>
+    // Render ra document.body để không bị popup chi tiết creative (.cz-pop) hay ô bảng che phía sau (Amin 10/12/2026)
+    createPortal(<div className="th-pop"><Modal title={name} onClose={onClose}>
       {isImg ? <img referrerPolicy="no-referrer" loading="lazy" className="fin-pv" src={url} alt={name} />
         : driveId ? <iframe title={name} src={drivePreviewUrl(driveId)} style={{ display: 'block', margin: '0 auto', height: 'min(72vh, 640px)', aspectRatio: '9 / 16', maxWidth: '100%', border: 0, background: '#111' }} allow="autoplay; encrypted-media" allowFullScreen />
         : <video className="fin-pv" src={url} controls autoPlay playsInline preload="metadata" />}
@@ -117,7 +119,7 @@ function ThumbPlayer({ src, onClose }: { src: string; onClose: () => void }) {
         <button className="btn" onClick={onClose}>Đóng</button>
       </div>
       <p className="note">{driveId ? 'Video trên Drive: trình phát của Drive đã có nút dừng/tua; nút Tải về mở link tải trực tiếp của Drive.' : 'Video phát bằng trình phát của trình duyệt: dừng, tua, âm lượng, toàn màn hình.'}</p>
-    </Modal>
+    </Modal></div>, document.body)
   )
 }
 /** Ô Reference: preview xem ngay ở trên (cùng pattern Thumb của cột Video), dưới là nhãn ref + link mở Drive. Ưu tiên ref_path_rel ('/media/…'); không có thì fallback iframe Drive preview suy từ ref_drive_url. */

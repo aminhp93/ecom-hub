@@ -2026,3 +2026,11 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .rel-half .sr-table td, .rel-half .sr-table th { white-space: normal; }
 .rel-half .sr-tw { overflow-x: auto; }
 .rel-half .sr-table { min-width: 0; width: 100%; }
+
+/* Trình phát mở từ thumbnail luôn nằm trên mọi popup khác (popup chi tiết creative, ô timer nổi) */
+.th-pop .modal { z-index: 3000; }
+/* Cột Video và cột Reference dùng chung một kích thước thumbnail (Amin 10/12/2026): 40x71 (9:16) */
+.vlist td.vl-ref .th-wrap, .vlist td.vl-ref video.th, .vlist td.vl-ref img.th, .vlist td.vl-ref iframe.th { width: 40px !important; min-width: 0 !important; max-width: 40px !important; height: 71px !important; }
+.vlist td.vl-ref .th-wrap { display: inline-block; }
+/* Ô thumbnail Reference không bị cắt ở 3.9em của chế độ vl-fit (làm nhỏ hơn cột Video) */
+.vlist.vl-fit tr.vl-cz td.vl-ref > .th-wrap { max-height: 71px; overflow: hidden; }
