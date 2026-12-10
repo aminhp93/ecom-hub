@@ -142,8 +142,20 @@ function buildPrompt(store: Store, ref: VideoRef, prod: StoreProduct, rep: Recor
   add('## 1. Store')
   kv('Tên', store.name); kv('Store ID', store.id); kv('Mã store (video_refs.store_id)', CODE[store.id])
   kv('Thị trường', store.market); kv('Sản phẩm chính', store.product); kv('Domain', store.domain); kv('Jira', store.jira)
-  kv('Định vị store', store.positioning); kv('Theme creative chung', store.creative_theme)
-  if (store.director_profile) kv('Hồ sơ đạo diễn/biên kịch', `v${store.director_profile.version} (${store.director_profile.source_file}) — đọc trước khi viết chữ và thiết kế nhân vật`)
+  kv('Định vị store', store.positioning)
+  // creative_theme là object (name, sense, format, forbidden, structure, audio_rule, cta_pattern, visual_rules, per_product_notes), không phải chuỗi
+  const theme: unknown = store.creative_theme
+  if (typeof theme === 'string') kv('Theme creative chung', theme)
+  else if (theme && typeof theme === 'object') {
+    const TL: Record<string, string> = { name: 'Tên theme', sense: 'Cảm giác / cao trào bắt buộc', format: 'Định dạng', forbidden: 'CẤM', structure: 'Khung cấu trúc (gợi ý)', audio_rule: 'Luật audio', cta_pattern: 'CTA', visual_rules: 'Luật hình ảnh', per_product_notes: 'Ghi chú theo sản phẩm' }
+    add('- Theme creative chung:')
+    for (const [k, v] of Object.entries(theme as Record<string, unknown>)) {
+      if (v == null || v === '') continue
+      if (Array.isArray(v)) { add(`  - ${TL[k] ?? k}:`); v.forEach((x) => add(`    - ${typeof x === 'string' ? x : JSON.stringify(x)}`)) }
+      else add(`  - ${TL[k] ?? k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`)
+    }
+  }
+  if (store.director_profile) kv('Hồ sơ đạo diễn/biên kịch', `${/^v/i.test(String(store.director_profile.version)) ? '' : 'v'}${store.director_profile.version} (${store.director_profile.source_file}) — đọc trước khi viết chữ và thiết kế nhân vật`)
   add()
   add('## 2. Video reference (bản chuẩn, không đổi)')
   kv('video_refs.id', ref.id); kv('Số ref', refLabel(ref)); kv('video_id', ref.video_id)
