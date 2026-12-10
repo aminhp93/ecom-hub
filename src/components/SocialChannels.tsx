@@ -318,7 +318,8 @@ function Thumb({ src: raw }: { src?: string | string[] }) {
   const [dur, setDur] = useState(0)
   const [playing, setPlaying] = useState(false)
   if (!src) return <div className="sp-thumb none">Chưa có</div>
-  const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
+  const url = src
+  if (/drive\.google\.com\/file\/d\//.test(src)) return <div className="sp-thumb"><iframe src={src} allow="autoplay; encrypted-media" allowFullScreen title="Video trên Drive" style={{ width: '100%', height: '100%', border: 0 }} /></div>
   const fmt = (n: number) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(Math.round(n % 60)).padStart(2, '0')}`
   return (
     <div className="sp-thumb" onClick={(e) => { const v = e.currentTarget.querySelector('video'); if (!v) return; if (v.paused) void v.play(); else v.pause() }}>

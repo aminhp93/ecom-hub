@@ -16,7 +16,7 @@ type F = { path: string; size: number }
 const listDir = (d: string) => once('ls:' + d, async () => { try { const r = await fetch(`/ls/${enc(d)}`); return r.ok ? ((await r.json()) as F[]) : [] } catch { return [] as F[] } })
 const readText = (p: string) => once('tx:' + p, async () => { try { const r = await fetch(`/preview/${enc(p)}`); return r.ok ? await r.text() : null } catch { return null } })
 
-const kind = (p: string) => /\.(png|jpe?g|gif|webp)$/i.test(p) ? 'image' : /\.(mp4|mov|webm)$/i.test(p) ? 'video' : /\.(mp3|wav|m4a|aac)$/i.test(p) ? 'audio' : 'text'
+const kind = (p: string) => /(\.(png|jpe?g|gif|webp)$|googleusercontent\.com\/d\/)/i.test(p) ? 'image' : /\.(mp4|mov|webm)$/i.test(p) ? 'video' : /\.(mp3|wav|m4a|aac)$/i.test(p) ? 'audio' : 'text'
 const role = (n: string) => /REJECTED|LOAI|loai/.test(n) ? 'Bản bị loại (không dùng)' : /anchor/i.test(n) ? 'Ảnh neo' : /EDL/i.test(n) ? 'Bảng cắt ghép (danh sách cảnh cắt từ video nguồn)' : /ffmpeg/i.test(n) ? 'Lệnh dựng (ffmpeg)' : /^brief/i.test(n) ? 'Brief' : /prompts?/i.test(n) ? 'Prompt đã dùng' : /ref-structure/i.test(n) ? 'Cấu trúc ref' : /audio|music|nhac|sfx/i.test(n) ? 'Âm thanh' : /clip/i.test(n) ? 'Clip nguồn' : 'File bổ sung'
 
 /** Phần prompt đã chấp nhận/dùng trong bản cuối: bỏ các đoạn có LOẠI / REJECTED; chỉ lấy tiêu đề CHẤP NHẬN hoặc "dùng trong bản cuối" hoặc "Dựng bản cuối".

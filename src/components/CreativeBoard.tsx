@@ -75,7 +75,7 @@ export function Thumb({ list, fallback }: { list: string[]; fallback?: string })
   const setBadOrFb = () => { if (fallback && !useFb) setUseFb(true); else setBad(true) }
   if (!src || bad) return <span className="note">Chưa có</span>
   const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
-  const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
+  const isImg = /(\.(png|jpe?g|gif|webp)$|googleusercontent\.com\/d\/)/i.test(src)
   const drivePreview = /drive\.google\.com\/file\/d\/[^/]+\/preview/.test(src)
   const driveId0 = src.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]
   const openPlayer = () => setOpen(true)
@@ -84,7 +84,7 @@ export function Thumb({ list, fallback }: { list: string[]; fallback?: string })
       <span className="th-wrap" title={`${src.split('/').pop()} — bấm để xem với nút dừng / tải về`} role="button" tabIndex={0} style={{ cursor: 'pointer' }}
         onClick={openPlayer} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlayer() } }}>
         {isImg ? <img className="th" src={url} alt="" loading="lazy" onError={() => setBadOrFb()} />
-          : drivePreview ? (driveId0 && !thBad ? <img className="th" src={`https://drive.google.com/thumbnail?id=${driveId0}&sz=w240`} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setThBad(true)} />
+          : drivePreview ? (driveId0 && !thBad ? <img className="th" src={`https://lh3.googleusercontent.com/d/${driveId0}=w240`} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setThBad(true)} />
               : <span className="th" style={{ background: '#1d1d1f', display: 'grid', placeItems: 'center', color: '#bbb', fontSize: 9, lineHeight: 1.2, textAlign: 'center' }} aria-label="Video dọc 9:16 trên Drive">9:16<br />Drive</span>)
           : <video className="th" src={`${url}#t=0.5`} muted playsInline preload="metadata" onError={() => setBadOrFb()}
               onMouseEnter={(e) => { void e.currentTarget.play().catch(() => {}) }} onMouseLeave={(e) => { e.currentTarget.pause(); e.currentTarget.currentTime = 0.5 }} />}
@@ -100,7 +100,7 @@ export function Thumb({ list, fallback }: { list: string[]; fallback?: string })
 function ThumbPlayer({ src, onClose }: { src: string; onClose: () => void }) {
   const url = /^https?:/.test(src) ? src : `/media/${src.split('/').map(encodeURIComponent).join('/')}`
   const name = src.split('/').pop() ?? 'video'
-  const isImg = /\.(png|jpe?g|gif|webp)$/i.test(src)
+  const isImg = /(\.(png|jpe?g|gif|webp)$|googleusercontent\.com\/d\/)/i.test(src)
   const driveId = src.match(/drive\.google\.com\/file\/d\/([^/]+)/)?.[1]
   const external = driveId != null || /^https?:/.test(src)
   const downloadHref = driveId ? driveDownloadUrl(driveId) : /^https?:/.test(src) ? url : `${url}?download=1`

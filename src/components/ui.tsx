@@ -56,7 +56,7 @@ function MediaOne({ src, drive }: { src: string; drive?: boolean }) {
   const drivePreview = /drive\.google\.com\/file\/d\/[^/]+\/preview/.test(src)
   const el = bad ? <p className="note">Không mở được file: {src}</p>
     : drivePreview ? <iframe className="media" src={url} allow="autoplay; encrypted-media" allowFullScreen title={src.split('/').pop()} />
-    : /\.(png|jpe?g|gif|webp)$/i.test(src) ? <img className="media" src={url} alt="" onError={() => setBad(true)} />
+    : /(\.(png|jpe?g|gif|webp)$|googleusercontent\.com\/d\/)/i.test(src) ? <img className="media" src={url} alt="" onError={() => setBad(true)} />
     : <video className="media" src={url} controls preload="metadata" playsInline onError={() => setBad(true)} />
   if (!drive) return el
   return <div className="mdrive">{el}<p className="note full">{src.split('/').pop()} · <DriveLink src={src} /></p></div>

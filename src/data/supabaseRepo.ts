@@ -12,6 +12,7 @@ import { buildStores, type SupabaseRows } from './supabaseMap'
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const KEY_ = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 const EDITS = 'store-hub:sb-edits:v1'
+import { registerDrive, viaDrive, driveIdOf } from './driveMap'
 const TABLES = ['stores', 'store_info', 'products', 'media_assets', 'creatives', 'creative_reviews', 'social_channels', 'social_posts'] as const
 const PAGE = 1000
 
@@ -62,6 +63,10 @@ async function all(): Promise<Store[]> {
     const got = await Promise.all(TABLES.map((t) => fetchTable(t)))
     const rows = Object.fromEntries(TABLES.map((t, i) => [t, got[i]])) as unknown as SupabaseRows
     rows.product_sources = await fetchTable('product_sources').catch(() => [])
+    // Registry đường dẫn → Drive (web không đọc /media/ local)
+    const extraFiles = await Promise.all([fetchTable('creative_files').catch(() => []), fetchTable('video_refs').catch(() => [])])
+    for (const r of [...rows.media_assets, ...extraFiles[0], ...extraFiles[1]] as any[]) registerDrive(r.path_rel, r.drive_file_id)
+    for (const c of rows.creatives as any[]) for (const v of (c.extra?.versions ?? []) as any[]) registerDrive(v.path_rel ?? v.media, v.drive_file_id)
     for (const r of rows.stores as any[]) CODES[r.legacy_id ?? r.id] = r.code
     const edits = await readEdits()
     prevIds = new Set(Object.keys(edits))
@@ -75,8 +80,16 @@ async function all(): Promise<Store[]> {
     })
     const have = new Set(stores.map((s) => s.id))
     for (const e of Object.values(edits)) if (!have.has(e.id)) stores.push(e)
-    cache = stores
-    return stores
+    // Web không đọc file local: đổi mọi đường dẫn đã có id Drive thành link Drive ngay ở tầng dữ liệu
+    const swap = (x: unknown): unknown => {
+      if (typeof x === 'string') { const u = !/^https?:/.test(x) && driveIdOf(x) ? viaDrive(x) : ''; return u || x }
+      if (Array.isArray(x)) return x.map(swap)
+      if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([k, v]) => [k, swap(v)]))
+      return x
+    }
+    const driven = stores.map((st) => swap(st) as Store)
+    cache = driven
+    return driven
   })().finally(() => { loading = null })
   return loading
 }
