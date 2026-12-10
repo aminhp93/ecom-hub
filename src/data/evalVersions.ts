@@ -9,6 +9,8 @@ export interface EvalVersion {
   task_key: string | null; note: string | null
   /** Đường dẫn tương đối từ Working/ trên Drive. */
   md_path: string; html_path: string
+  /** Id Drive (file .md, file .html, thư mục chứa) — web chỉ mở bằng link Drive. */
+  md_drive_id: string | null; html_drive_id: string | null; folder_drive_id: string | null
 }
 export interface EvalTab { key: string; name: string; versions: EvalVersion[] }
 
@@ -25,5 +27,3 @@ export function groupTabs(rows: EvalVersion[]): EvalTab[] {
 export const latestVersion = (t: EvalTab): EvalVersion | undefined => t.versions.reduce<EvalVersion | undefined>((a, b) => (!a || b.v > a.v ? b : a), undefined)
 export const versionsNewestFirst = (t: EvalTab): EvalVersion[] => [...t.versions].sort((a, b) => b.v - a.v)
 export const nextVersionNo = (t: EvalTab): number => (latestVersion(t)?.v ?? 0) + 1
-/** URL xem file Drive qua cầu dev/preview của web. */
-export const previewUrl = (p: string): string => `/preview/${p.split('/').map(encodeURIComponent).join('/')}`
