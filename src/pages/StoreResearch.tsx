@@ -6,6 +6,7 @@ import type { FmProd as FmProdT } from '../data/mrTypes'
 import type { Store as HubStore, StoreProduct } from '../data/types'
 import type { Listing } from '../data/mrRepo'
 import { ProductCompare, useLowestCosts, useCatalog, PLATFORM, ORIGIN, type CatalogRow } from '../components/ProductCompare'
+import { useProductRelations, relOf, RelationCell, RelationDetail, type RelMap } from '../components/ProductRelations'
 import { Modal } from '../components/Modal'
 import { hub } from '../data/hubStores'
 import { dispId } from './StoreCompare'
@@ -567,9 +568,10 @@ interface CCol { k: string; label: string; title?: string; def: boolean; sort?: 
 const COLS_KEY = 'store-hub:catalog-cols:v4'
 const CAT_VERDICT: Record<string, string> = { ok: 'Ổn', warn: 'Cân nhắc', bad: 'Kém' }
 /** Bảng mọi sản phẩm của store (catalog_products): lọc "Chọn để bán" (mặc định Có = SP đã chốt), bấm tiêu đề cột để sắp xếp, chọn cột hiển thị. Thiếu dữ liệu thì để trống. */
-function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmOf }: {
+function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmOf, rels, onRel }: {
   cat: CatalogRow[]; list: StoreProduct[]; lowest: LowMap; fsel: 'yes' | 'no' | 'all'; setFsel: (v: 'yes' | 'no' | 'all') => void
   detail: StoreProduct | null; setDetail: (p: StoreProduct | null) => void; fmOf: (p: StoreProduct) => FmProdT | undefined
+  rels: RelMap | null; onRel: (pid: string, name: string) => void
 }) {
   const noUsd = (v: number | undefined) => usdS(v).replace(/\$/g, '')
   const nv = (v: number | null | undefined) => (v == null ? null : Number(v))
@@ -583,6 +585,7 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
     { k: 'act', label: 'Chi tiết', def: true, cell: (r) => r.p ? <div style={{ display: 'flex', gap: 4 }}><button type="button" className="btn" title="Xem chi tiết (pop-up)" aria-label={`Xem chi tiết ${r.p.name}`} onClick={() => setDetail(r.p!)} style={{ padding: '2px 8px' }}>🔍</button><a className="btn" title="Mở trang sản phẩm ở tab mới" aria-label={`Mở ${r.p.name} ở tab mới`} href={productHref(r.p.id)} target="_blank" rel="noreferrer" style={{ padding: '2px 8px' }}>↗</a></div> : null },
     { k: 'img', label: 'Ảnh', def: true, cell: (r) => r.im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(r.im.path)} alt={r.c.name} loading="lazy" /> : r.c.image_url ? <img className="sr-img" style={{ width: 56, height: 56 }} src={r.c.image_url} alt={r.c.name} loading="lazy" referrerPolicy="no-referrer" /> : null },
     { k: 'name', label: 'Tên', def: true, sort: (r) => r.c.name.toLowerCase(), cell: (r) => <><b>{r.c.name}</b>{r.c.verdict ? <div className="note">Đánh giá: {CAT_VERDICT[r.c.verdict]?.toLowerCase() ?? r.c.verdict}</div> : null}</> },
+    { k: 'rel', label: 'Creative / Ref', title: 'Số creative đã làm và video ref gắn với SP (số trong ngoặc = ref chưa dùng). Bấm để xem chi tiết quan hệ', def: true, sort: (r) => { const x = relOf(rels, r.c.product_id ?? r.p?.real_id); return x ? x.creatives.length * 1000 + x.refs.length : null }, cell: (r) => { const pid = r.c.product_id ?? r.p?.real_id; return pid ? <RelationCell rel={relOf(rels, pid)} onOpen={() => onRel(pid, r.c.name)} /> : <span className="note">—</span> } },
     { k: 'sel', label: 'Chọn bán', def: false, sort: (r) => (r.c.is_selected ? 1 : 0), cell: (r) => r.c.is_selected ? <span className="pill ok">Chọn bán</span> : '' },
     { k: 'list', label: 'Giá bán', def: true, sort: (r) => nv(r.p?.compare_at_usd), cell: (r) => (r.p ? noUsd(r.p.compare_at_usd) : '') },
     { k: 'sale', label: 'Giá sale', def: true, sort: (r) => nv(r.p?.price_sell_usd), cell: (r) => (r.p ? noUsd(r.p.price_sell_usd) : '') },
@@ -684,11 +687,14 @@ function StoreMapping({ store }: { store: HubStore }) {
   const [detail, setDetail] = useState<StoreProduct | null>(null)
   const lowest = useLowestCosts()
   const catAll = useCatalog()
+  const rels = useProductRelations()
+  const [relDetail, setRelDetail] = useState<{ pid: string; name: string } | null>(null)
+  const relModal = relDetail ? <RelationDetail pid={relDetail.pid} name={relDetail.name} rel={relOf(rels, relDetail.pid)} onClose={() => setRelDetail(null)} /> : null
   const [fsel, setFsel] = useState<'yes' | 'no' | 'all'>('yes')
   const list = (store.products ?? []).filter((p) => !p.draft)
   const pre = (list[0]?.real_id ?? '').split('-')[0]
   const cat = pre && catAll ? catAll.filter((c) => c.store_id === pre) : []
-  if (cat.length) return <CatalogTable cat={cat} list={list} lowest={lowest} fsel={fsel} setFsel={setFsel} detail={detail} setDetail={setDetail} fmOf={(p) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))} />
+  if (cat.length) return <><CatalogTable cat={cat} list={list} lowest={lowest} fsel={fsel} setFsel={setFsel} detail={detail} setDetail={setDetail} rels={rels} onRel={(pid, name) => setRelDetail({ pid, name })} fmOf={(p) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))} />{relModal}</>
   const fmOf = (p: StoreProduct) => (mr.fm[store.id] ?? []).find((x) => x.id === p.id || (!!p.real_id && x.id === p.real_id))
   if (!list.length) return <p className="note">Store chưa có danh sách sản phẩm đã chốt.</p>
   return (
@@ -696,7 +702,7 @@ function StoreMapping({ store }: { store: HubStore }) {
       <p className="note"><b>{list.length} sản phẩm đã chốt</b> (gồm SP cũ và SP mới; Shopify có thể nhiều hơn nếu còn SP sót ngoài danh sách này). ID hiển thị là ID chuẩn trong Supabase (AQ-P01…).</p>
       <div className="sr-tw">
         <table className="sr-table">
-          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Tên</th><th>Giá bán</th><th>Giá sale</th><th title="Giá nhập thấp nhất giữa AliExpress, CJ, Amazon">Giá gốc</th><th>AliExpress</th><th>FastMoss</th></tr></thead>
+          <thead><tr><th>#</th><th>ID</th><th aria-label="Chi tiết"></th><th>Ảnh</th><th>Tên</th><th>Giá bán</th><th>Giá sale</th><th title="Giá nhập thấp nhất giữa AliExpress, CJ, Amazon">Giá gốc</th><th>AliExpress</th><th>FastMoss</th><th title="Số creative đã làm và video ref gắn với SP (số trong ngoặc = ref chưa dùng). Bấm để xem chi tiết quan hệ">Creative / Ref</th></tr></thead>
           <tbody>
             {list.map((p, ri) => {
               const im = p.images.find((i) => i.role === 'main') ?? p.images[0]
@@ -713,6 +719,7 @@ function StoreMapping({ store }: { store: HubStore }) {
                   <td>{(() => { const c = lowest?.[p.real_id ?? p.id]; return c ? <span title={c.all.map((a) => `${PLATFORM[a.platform] ?? a.platform}: ${usdS(a.usd)}`).join(' · ')}><b>{usdS(c.usd)}</b><div className="note">{PLATFORM[c.platform] ?? c.platform}{c.all.length > 1 ? ` (thấp nhất / ${c.all.length} nguồn)` : ''}</div></span> : <span className="note">{lowest ? 'Chưa có' : '…'}</span> })()}</td>
                   <td>{p.ali_link ? <a href={p.ali_link} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
                   <td>{fmOf(p)?.pid ? <a href={detailOf(fmOf(p)!.pid!)} target="_blank" rel="noreferrer">Có ↗</a> : <span className="note">Chưa có</span>}</td>
+                  <td>{p.real_id ? <RelationCell rel={relOf(rels, p.real_id)} onOpen={() => setRelDetail({ pid: p.real_id!, name: p.name })} /> : <span className="note">—</span>}</td>
                 </tr>
               )
             })}
@@ -720,6 +727,7 @@ function StoreMapping({ store }: { store: HubStore }) {
         </table>
       </div>
       {detail && <ProductDetail p={detail} hideFm onClose={() => setDetail(null)} />}
+      {relModal}
     </div>
   )
 }
