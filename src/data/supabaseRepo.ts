@@ -245,7 +245,7 @@ export async function createCreativeDraft(storeId: string, d: NewCreativeDraft):
   if (!code) throw new Error(`Không map được store ${storeId} sang mã Supabase`)
   const { creativeNo, position } = await nextCreativeNumbers(code)
   // Chuẩn ID mới (KAN-179): AquaNest, HeartBond, GraceCanvas dùng <MÃ>-C<n>; store khác giữ dạng cũ tới khi được chuẩn hóa
-  const STD = code === 'AQ' || code === 'HB' || code === 'GC'
+  const STD = true // mọi store (AQ, HB, GC, WW) dùng <MÃ>-C<n> sau KAN-179
   const uiId = STD ? `${code}-C${creativeNo}` : `${storeId}-${creativeNo}-01`
   const dbId = STD ? `${code}-C${creativeNo}` : `${code}-${creativeNo}-01`
   const today = new Date().toISOString().slice(0, 10)

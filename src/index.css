@@ -2034,3 +2034,7 @@ ol.td-top li.on .td-tick input { accent-color: var(--ok); }
 .vlist td.vl-ref .th-wrap { display: inline-block; }
 /* Ô thumbnail Reference không bị cắt ở 3.9em của chế độ vl-fit (làm nhỏ hơn cột Video) */
 .vlist.vl-fit tr.vl-cz td.vl-ref > .th-wrap { max-height: 71px; overflow: hidden; }
+
+/* Cột Type: Sales và Social khác màu để dễ phân biệt (Amin 10/12/2026) */
+.pill.ty-sales { background: #fff0d9; color: #a85a00; border: 1px solid #f0b76a; }
+.pill.ty-social { background: #e4efff; color: #1f55b8; border: 1px solid #9dbcf0; }
