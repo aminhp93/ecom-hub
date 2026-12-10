@@ -64,7 +64,7 @@ function ProposedDetail({ x, onClose }: { x: CmpItem; onClose: () => void }) {
   return (
     <Modal title={x.name} onClose={onClose} wide>
       <div className="stack">
-        {cover ? <a href={cover} target="_blank" rel="noreferrer"><img className="sr-img" style={{ width: 200, height: 200, objectFit: 'cover' }} src={cover} alt={x.name} referrerPolicy="no-referrer" /></a> : null}
+        {cover ? <a href={cover} target="_blank" rel="noreferrer"><img loading="lazy" className="sr-img" style={{ width: 200, height: 200, objectFit: 'cover' }} src={cover} alt={x.name} referrerPolicy="no-referrer" /></a> : null}
         <table className="sr-table"><tbody>
           <Line k="Trạng thái" v="Ứng viên đề xuất, chưa có trong store" />
           <Line k="Hạng đề xuất / điểm" v={x.rank ? `#${x.rank}${x.score !== null ? ` · ${x.score} điểm` : ''}` : null} />

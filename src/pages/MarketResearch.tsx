@@ -79,7 +79,7 @@ function ProdThumb({ r, onOpen }: { r: Row; onOpen: (r: Row) => void }) {
   if (!ph || bad) return <div className="mr-pimg mr-pimg-none" role="img" aria-label={`Chưa có ảnh cho ${r['Sản phẩm']}`}>Chưa có ảnh</div>
   return (
     <button type="button" className="mr-pimg" onClick={() => onOpen(r)} aria-label={`Xem ảnh lớn: ${r['Sản phẩm']}`} title="Ảnh minh họa, bấm để phóng to">
-      <img src={unsplash(ph.p, 240)} alt={`${r['Sản phẩm']} (ảnh minh họa)`} onError={() => setBad(true)} />
+      <img referrerPolicy="no-referrer" loading="lazy" src={unsplash(ph.p, 240)} alt={`${r['Sản phẩm']} (ảnh minh họa)`} onError={() => setBad(true)} />
       <span className="mr-pimg-tag">Ảnh minh họa</span>
     </button>
   )
@@ -134,7 +134,7 @@ function Compare({ rows }: { rows: Row[] }) {
       </table>
       {big && bigPh && (
         <Modal title={big['Sản phẩm']} onClose={() => setBig(null)}>
-          <img className="mr-pimg-big" src={unsplash(bigPh.p, 900)} alt={`${big['Sản phẩm']} (ảnh minh họa)`} />
+          <img referrerPolicy="no-referrer" loading="lazy" className="mr-pimg-big" src={unsplash(bigPh.p, 900)} alt={`${big['Sản phẩm']} (ảnh minh họa)`} />
           <p className="note">
             <b>{bigPh.label}</b>, không phải listing thật và không phải nhà cung cấp đã xác minh. Ảnh: {bigPh.by || 'Chưa rõ tác giả'} trên{' '}
             {bigPh.page ? <a className="db-lk" href={bigPh.page} target="_blank" rel="noreferrer">Unsplash</a> : 'Unsplash'} · {bigPh.license}.

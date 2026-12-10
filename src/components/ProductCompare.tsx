@@ -177,7 +177,7 @@ export function ProductCompare({ p }: { p: StoreProduct }) {
             <tbody>{refs.map((r) => (
               <tr key={r.id}>
                 <td><b>{r.source_name}</b><div className="note">{TYPE[r.source_type] ?? r.source_type}</div></td>
-                <td>{r.image_url ? <img className="sprod-thumb" style={{ width: 56, height: 56 }} src={r.image_url} alt="" referrerPolicy="no-referrer" /> : '—'}</td>
+                <td>{r.image_url ? <img loading="lazy" className="sprod-thumb" style={{ width: 56, height: 56 }} src={r.image_url} alt="" referrerPolicy="no-referrer" /> : '—'}</td>
                 <td>{r.source_url ? <a href={r.source_url} target="_blank" rel="noreferrer">{r.title ?? r.source_url}</a> : r.title}<div className="note">{r.source_item_id ?? ''}</div></td>
                 <td>{range(r.price_min_usd, r.price_max_usd)}</td>
                 <td>{diff(r)}</td>

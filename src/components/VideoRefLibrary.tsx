@@ -60,7 +60,7 @@ function Card({ r, used, onPlay }: { r: Ref; used: string[]; onPlay: () => void 
   return (
     <div className="card stack" style={{ padding: 10 }}>
       <button className="thumb" style={{ width: '100%', aspectRatio: '16/9', cursor: 'pointer', overflow: 'hidden', padding: 0 }} onClick={onPlay} disabled={!r.file} aria-label={`Xem video ${name}`}>
-        {fr && !badImg ? <img src={fr} alt="" loading="lazy" onError={() => setBadImg(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : r.file ? <video src={`/media/${enc(r.file)}#t=0.5`} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} /> : <span>Chỉ có link gốc, chưa tải file</span>}
+        {fr && !badImg ? <img referrerPolicy="no-referrer" src={fr} alt="" loading="lazy" onError={() => setBadImg(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : r.file ? <video src={`/media/${enc(r.file)}#t=0.5`} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} /> : <span>Chỉ có link gốc, chưa tải file</span>}
       </button>
       <p style={{ margin: 0, fontWeight: 600, wordBreak: 'break-word' }}>{r.id}{r.maCu && <span className="note"> · mã cũ {r.maCu}</span>}</p>
       <p className="note" style={{ margin: 0 }}>{r.nenTang}{r.taiKhoan ? ` · ${r.taiKhoan}` : ''} · xem {r.ngay || '—'}</p>
@@ -142,7 +142,7 @@ export function VideoRefLibrary({ store }: { store: Store }) {
                         <td><b style={{ wordBreak: 'break-word' }}>{r.id}</b><div className="note">{r.loai}</div>{r.maCu && <div className="note">mã cũ: {r.maCu}</div>}</td>
                         <td>
                           <button className="thumb" style={{ width: 96, aspectRatio: '16/9', cursor: r.file ? 'pointer' : 'default', overflow: 'hidden', padding: 0 }} onClick={() => r.file && setPlay(r)} disabled={!r.file} aria-label={`Xem ${r.id}`}>
-                            {fr ? <img src={fr} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : r.file ? <video src={`/media/${enc(r.file)}#t=0.5`} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} /> : <span className="note">Chưa có file</span>}
+                            {fr ? <img referrerPolicy="no-referrer" src={fr} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : r.file ? <video src={`/media/${enc(r.file)}#t=0.5`} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} /> : <span className="note">Chưa có file</span>}
                           </button>
                         </td>
                         <td>{r.nenTang}{r.taiKhoan ? ` · ${r.taiKhoan}` : ''}<div className="note">xem {r.ngay || '—'}</div>{r.link && <a href={r.link} target="_blank" rel="noreferrer" className="note">Link gốc</a>}</td>

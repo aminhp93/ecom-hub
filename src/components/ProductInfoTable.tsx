@@ -121,7 +121,7 @@ export function ProductInfoTable({ store, onChange }: Props) {
       {store.avatar && (
         <div className="bar">
           <button className="avatar-btn" onClick={() => setPreview(true)} title="Bấm để xem lớn và tải về" aria-label={`Xem avatar ${store.name}`}>
-            <img className="store-avatar" src={`/media/${store.avatar}`} alt={`Avatar ${store.name}`} />
+            <img referrerPolicy="no-referrer" loading="lazy" className="store-avatar" src={`/media/${store.avatar}`} alt={`Avatar ${store.name}`} />
           </button>
           <span className="note">Avatar {store.name}: <span className="mono">{store.avatar.split('/').pop()}</span></span>
         </div>
@@ -145,7 +145,7 @@ export function ProductInfoTable({ store, onChange }: Props) {
                   <span className="pi-imgs">
                     {imgs.map((im) => (
                       <button key={im.src} className="pi-img" onClick={() => setZoom(im)} title={im.label} aria-label={`Xem ảnh: ${im.label}`}>
-                        <img src={`/media/${im.src}`} alt={im.label} loading="lazy" />
+                        <img referrerPolicy="no-referrer" src={`/media/${im.src}`} alt={im.label} loading="lazy" />
                       </button>
                     ))}
                   </span>
@@ -192,7 +192,7 @@ export function ProductInfoTable({ store, onChange }: Props) {
       </div>
       {preview && store.avatar && (
         <Modal title={`Avatar ${store.name}`} onClose={() => setPreview(false)}>
-          <img className="avatar-big" src={`/media/${store.avatar}`} alt={`Avatar ${store.name}`} />
+          <img referrerPolicy="no-referrer" loading="lazy" className="avatar-big" src={`/media/${store.avatar}`} alt={`Avatar ${store.name}`} />
           <div className="rowact">
             <a className="btn pri" href={`/media/${store.avatar}`} download={store.avatar.split('/').pop()}>Tải về</a>
             <a className="btn" href={`/media/${store.avatar}`} target="_blank" rel="noreferrer">Mở ảnh gốc</a>
@@ -202,7 +202,7 @@ export function ProductInfoTable({ store, onChange }: Props) {
       )}
       {zoom && (
         <Modal title={zoom.label} onClose={() => setZoom(null)}>
-          <img className="avatar-big" src={`/media/${zoom.src}`} alt={zoom.label} />
+          <img referrerPolicy="no-referrer" loading="lazy" className="avatar-big" src={`/media/${zoom.src}`} alt={zoom.label} />
           <div className="rowact">
             <a className="btn" href={`/media/${zoom.src}`} target="_blank" rel="noreferrer">Mở ảnh gốc</a>
             <button className="btn" onClick={() => setZoom(null)}>Đóng</button>

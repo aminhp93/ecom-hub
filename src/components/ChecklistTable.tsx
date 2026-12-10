@@ -97,7 +97,7 @@ function Detail({ v, r, flowSrc, groupName, onClose }: { v: Video; r: CkRow; flo
   return (
     <Modal title={`${r.k} · ${r.label}`} onClose={onClose} wide>
       <Markdown text={md} />
-      {imgs.length > 0 && <div className="ckt-imgs">{imgs.slice(0, 4).map((p) => <a key={p} href={`/preview/${enc(p)}`} target="_blank" rel="noreferrer"><img src={`/preview/${enc(p)}`} alt={`Bằng chứng ${p.split('/').pop()}`} loading="lazy" onError={(e) => { const a = e.currentTarget.parentElement; if (a) a.style.display = 'none' }} /></a>)}</div>}
+      {imgs.length > 0 && <div className="ckt-imgs">{imgs.slice(0, 4).map((p) => <a key={p} href={`/preview/${enc(p)}`} target="_blank" rel="noreferrer"><img referrerPolicy="no-referrer" src={`/preview/${enc(p)}`} alt={`Bằng chứng ${p.split('/').pop()}`} loading="lazy" onError={(e) => { const a = e.currentTarget.parentElement; if (a) a.style.display = 'none' }} /></a>)}</div>}
       <div className="rowact"><button type="button" className="btn" onClick={onClose}>Đóng</button></div>
     </Modal>
   )

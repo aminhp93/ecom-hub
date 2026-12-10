@@ -44,7 +44,7 @@ function VideoCard({ v, onOpen }: { v: SavedVideo; onOpen: () => void }) {
   return (
     <article className="card" style={{ cursor: 'pointer', overflow: 'hidden' }} onClick={onOpen}>
       {poster ? (
-        <img src={poster} alt="" style={{ width: '100%', aspectRatio: '9 / 16', objectFit: 'cover', display: 'block', background: '#111' }} loading="lazy" />
+        <img referrerPolicy="no-referrer" src={poster} alt="" style={{ width: '100%', aspectRatio: '9 / 16', objectFit: 'cover', display: 'block', background: '#111' }} loading="lazy" />
       ) : (
         <div style={{ width: '100%', aspectRatio: '9 / 16', background: '#222', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13 }}>
           {v.platform === 'instagram' ? 'Instagram' : 'TikTok'}

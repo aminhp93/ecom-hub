@@ -153,7 +153,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
     const countText = refsLoading ? '…' : c === -1 ? 'chưa gắn fit tag' : `${c} ref`
     return (
       <span className="cc-prow">
-        {prodThumb(p) ? <img className="cc-pimg" src={prodThumb(p)} alt="" loading="lazy" /> : <span className="cc-pimg" />}
+        {prodThumb(p) ? <img referrerPolicy="no-referrer" className="cc-pimg" src={prodThumb(p)} alt="" loading="lazy" /> : <span className="cc-pimg" />}
         <span><b>{prodSku(p)}</b><br />{p.name}<span className="note"> · ${p.price_sell_usd} · {countText}</span></span>
       </span>
     )
@@ -218,7 +218,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
             <ThumbPicker items={products} value={productId} getId={prodSku} row={prodRow} onChange={(id) => { setProductId(id); setRefId('') }} placeholder="— Chọn sản phẩm —" />
             {product && prodThumb(product) && (
               <div className="cc-refcard">
-                <img src={prodThumb(product)} alt={product.name} style={{ width: 160, height: 160, objectFit: 'cover', borderRadius: 6 }} />
+                <img referrerPolicy="no-referrer" loading="lazy" src={prodThumb(product)} alt={product.name} style={{ width: 160, height: 160, objectFit: 'cover', borderRadius: 6 }} />
                 <div>
                   <div><b>{prodSku(product)}</b> · {product.name}</div>
                   <div className="note">${product.price_sell_usd}{(() => { const c = refCounts.get(prodSku(product)); return c === undefined || c === -1 ? '' : ` · ${c} ref khớp` })()}</div>

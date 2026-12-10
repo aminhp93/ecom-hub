@@ -249,7 +249,7 @@ export function VideoReference({ stores = [], fixedStore }: { stores?: Store[]; 
                     <tr key={v.id}>
                       <td style={{ whiteSpace: 'nowrap' }}><b>{refLabel(v)}</b></td>
                       <td>{v.drive_file_id
-                        ? <button type="button" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết ${refLabel(v)}`} title="Bấm để xem video" style={{ padding: 0, border: 0, background: 'none', cursor: 'pointer', display: 'block' }}><img src={driveThumbUrl(v.drive_file_id, 200)} alt={`Thumbnail VR-${v.ref_no}`} loading="lazy" style={{ width: 54, height: 96, objectFit: 'cover', borderRadius: 4, display: 'block' }} /></button>
+                        ? <button type="button" onClick={() => setOpenId(v.id)} aria-label={`Xem chi tiết ${refLabel(v)}`} title="Bấm để xem video" style={{ padding: 0, border: 0, background: 'none', cursor: 'pointer', display: 'block' }}><img referrerPolicy="no-referrer" src={driveThumbUrl(v.drive_file_id, 200)} alt={`Thumbnail VR-${v.ref_no}`} loading="lazy" style={{ width: 54, height: 96, objectFit: 'cover', borderRadius: 4, display: 'block' }} /></button>
                         : <span className="note">—</span>}</td>
                       <td>{SOURCE_LABEL[v.source_type]}</td>
                       {!fixedStore && <td>{v.store_id ? STORE_LABEL[v.store_id] ?? v.store_id : <span className="note">—</span>}</td>}

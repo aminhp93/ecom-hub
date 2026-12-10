@@ -143,7 +143,7 @@ function AssetRow({ a }: { a: { path: string; role: string; ok: boolean } }) {
   const name = a.path.split('/').pop() ?? a.path
   return (
     <div className="ui-it">
-      {k === 'image' ? <img className="ui-pv" src={url} alt={name} loading="lazy" /> : k === 'video' ? <video className="ui-pv" src={url} controls playsInline preload="metadata" /> : k === 'audio' ? <audio src={url} controls preload="metadata" /> : null}
+      {k === 'image' ? <img referrerPolicy="no-referrer" className="ui-pv" src={url} alt={name} loading="lazy" /> : k === 'video' ? <video className="ui-pv" src={url} controls playsInline preload="metadata" /> : k === 'audio' ? <audio src={url} controls preload="metadata" /> : null}
       <div className="note"><b>{name}</b> · {a.role}</div>
       {k === 'text' ? <div className="note"><a href={`/preview/${enc(a.path)}`} target="_blank" rel="noreferrer">Mở file</a></div> : null}
       {a.ok ? null : <div className="note up-none">Chưa xác minh đã dùng</div>}

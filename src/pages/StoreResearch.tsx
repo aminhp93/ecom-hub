@@ -434,7 +434,7 @@ export function PublicListing({ l }: { l?: Listing }) {
         <KV k="Notices">{ul(l.notices)}</KV>
         <KV k="Images (file · alt · source)">{l.images?.length ? <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{l.images.map((im) => (
           <figure key={im.path} style={{ margin: 0, width: 140 }}>
-            <img className="sr-img" style={{ width: 140, height: 140 }} src={/^https?:/.test(im.path) ? im.path : mediaSrc(im.path)} alt={im.alt} loading="lazy" />
+            <img referrerPolicy="no-referrer" className="sr-img" style={{ width: 140, height: 140 }} src={/^https?:/.test(im.path) ? im.path : mediaSrc(im.path)} alt={im.alt} loading="lazy" />
             <figcaption className="note" style={{ wordBreak: 'break-all' }}>{im.role} · {im.file}<br />alt: {im.alt}<br />nguồn: {im.source}</figcaption>
           </figure>))}</div> : <span className="note">Chưa có ảnh (cần ảnh riêng/được duyệt)</span>}</KV>
       </tbody></table>
@@ -511,7 +511,7 @@ function ProductBody({ p, x, onClose, closeLabel = 'Đóng', hideFm }: { p: Stor
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {p.images.map((im) => (
                 <figure key={im.path} style={{ margin: 0, width: 150 }}>
-                  <a href={mediaSrc(im.path)} target="_blank" rel="noreferrer"><img className="sr-img" style={{ width: 150, height: 150, objectFit: 'cover' }} src={mediaSrc(im.path)} alt={im.label} loading="lazy" /></a>
+                  <a href={mediaSrc(im.path)} target="_blank" rel="noreferrer"><img referrerPolicy="no-referrer" className="sr-img" style={{ width: 150, height: 150, objectFit: 'cover' }} src={mediaSrc(im.path)} alt={im.label} loading="lazy" /></a>
                   <figcaption className="note">{im.role}</figcaption>
                 </figure>
               ))}
@@ -587,7 +587,7 @@ function CatalogTable({ cat, list, lowest, fsel, setFsel, detail, setDetail, fmO
     { k: 'stt', label: '#', def: true, cell: (_r, i) => i + 1 },
     { k: 'id', label: 'ID', def: true, sort: (r) => r.c.id, cell: (r) => <code><b>{r.c.id}</b></code> },
     { k: 'act', label: 'Chi tiết', def: true, cell: (r) => r.p ? <div style={{ display: 'flex', gap: 4 }}><button type="button" className="btn" title="Xem chi tiết (pop-up)" aria-label={`Xem chi tiết ${r.p.name}`} onClick={() => setDetail(r.p!)} style={{ padding: '2px 8px' }}>🔍</button><a className="btn" title="Mở trang sản phẩm ở tab mới" aria-label={`Mở ${r.p.name} ở tab mới`} href={productHref(r.p.id)} target="_blank" rel="noreferrer" style={{ padding: '2px 8px' }}>↗</a></div> : null },
-    { k: 'img', label: 'Ảnh', def: true, cell: (r) => r.im ? <img className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(r.im.path)} alt={r.c.name} loading="lazy" /> : r.c.image_url ? <img className="sr-img" style={{ width: 56, height: 56 }} src={r.c.image_url} alt={r.c.name} loading="lazy" referrerPolicy="no-referrer" /> : null },
+    { k: 'img', label: 'Ảnh', def: true, cell: (r) => r.im ? <img referrerPolicy="no-referrer" className="sr-img" style={{ width: 56, height: 56 }} src={mediaSrc(r.im.path)} alt={r.c.name} loading="lazy" /> : r.c.image_url ? <img className="sr-img" style={{ width: 56, height: 56 }} src={r.c.image_url} alt={r.c.name} loading="lazy" referrerPolicy="no-referrer" /> : null },
     { k: 'name', label: 'Tên', def: true, sort: (r) => r.c.name.toLowerCase(), cell: (r) => <><b>{r.c.name}</b>{r.c.verdict ? <div className="note">Đánh giá: {CAT_VERDICT[r.c.verdict]?.toLowerCase() ?? r.c.verdict}</div> : null}</> },
     { k: 'rel', label: 'Creative / Ref', title: 'Số creative đã làm và video ref gắn với SP (số trong ngoặc = ref chưa dùng). Bấm để mở popup creative + video reference', def: true, sort: (r) => { const x = relOf(rels, r.c.product_id ?? r.p?.real_id); return x ? x.creatives * 1000 + x.refs : null }, cell: (r) => { const pid = r.c.product_id ?? r.p?.real_id; return pid ? <RelationCell rel={relOf(rels, pid)} onOpen={() => onRel(pid, r.c.name)} /> : <span className="note">—</span> } },
     { k: 'sel', label: 'Chọn bán', def: false, sort: (r) => (r.c.is_selected ? 1 : 0), cell: (r) => r.c.is_selected ? <span className="pill ok">Chọn bán</span> : '' },

@@ -117,7 +117,7 @@ const refRow = (x: { ref: VideoRef; match: FitMatch }) => {
 }
 const prodRow = (p: StoreProduct, countText?: string) => (
   <span className="cc-prow">
-    {prodThumb(p) ? <img className="cc-pimg" src={prodThumb(p)} alt="" loading="lazy" /> : <span className="cc-pimg" />}
+    {prodThumb(p) ? <img referrerPolicy="no-referrer" className="cc-pimg" src={prodThumb(p)} alt="" loading="lazy" /> : <span className="cc-pimg" />}
     <span><b>{prodSku(p)}</b>{p.code ? <span className="note"> · {p.code}</span> : null}<br />{p.name}<span className="note"> · ${p.price_sell_usd}{countText ? ` · ${countText}` : ''}</span></span>
   </span>
 )
@@ -276,7 +276,7 @@ export function CreateCreativeModal({ store, onClose }: Props) {
               <ThumbPicker items={products} value={productId} getId={prodSku} row={(p) => prodRow(p, prodCountText(p))} onChange={(id) => { setProductId(id); setRefId('') }} placeholder="— Chọn sản phẩm —" />
               {prod && prodThumb(prod) && (
                 <div className="cc-refcard">
-                  <img src={prodThumb(prod)} alt={prod.name} style={{ width: 160, height: 160, objectFit: 'cover', borderRadius: 6 }} />
+                  <img referrerPolicy="no-referrer" loading="lazy" src={prodThumb(prod)} alt={prod.name} style={{ width: 160, height: 160, objectFit: 'cover', borderRadius: 6 }} />
                   <div>
                     <div><b>{prodSku(prod)}</b> · {prod.name}</div>
                     <div className="note">${prod.price_sell_usd} · {prodCountText(prod)}</div>
