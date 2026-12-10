@@ -227,7 +227,7 @@ function zernioPlugin(): Plugin {
         return json(res, r.status, r.data)
       }
       if (url === '/zernio/publish' && req.method === 'POST') {
-        const b = JSON.parse(await readBody(req)) as { storeId?: string; mediaPath?: string | string[]; caption: string; platform: string; accountId: string; mode: 'draft' | 'schedule' | 'now'; scheduledFor?: string; timezone?: string; title?: string }
+        const b = JSON.parse(await readBody(req)) as { storeId?: string; mediaPath?: string | string[]; mediaDrive?: string[]; caption: string; platform: string; accountId: string; mode: 'draft' | 'schedule' | 'now'; scheduledFor?: string; timezone?: string; title?: string }
         const k = b.storeId ? zernioKey(b.storeId) : ''
         if (!k) return json(res, 500, { error: `Thiếu key Zernio của store "${b.storeId ?? ''}"` })
         if (!['draft', 'schedule', 'now'].includes(b.mode)) return json(res, 400, { error: 'mode phải là draft, schedule hoặc now' })
@@ -235,10 +235,13 @@ function zernioPlugin(): Plugin {
         // mediaPath có thể là một đường dẫn hoặc danh sách (bài social copy từ video.media): xử lý từng file, giữ thứ tự
         const paths = (Array.isArray(b.mediaPath) ? b.mediaPath : b.mediaPath ? [b.mediaPath] : []).filter((x): x is string => typeof x === 'string' && !!x)
         let mediaItems: { type: string; url: string }[] | undefined
-        for (const mp of paths) {
+        for (const [pi, mp] of paths.entries()) {
           if (!/^https?:/.test(mp)) {
             const file = path.resolve(root, mp)
             const type = TYPES[path.extname(file).toLowerCase()]
+            // File chưa đồng bộ về máy nhưng đã có link Drive công khai (Anyone with the link): đưa link cho Zernio tự tải
+            const dl = b.mediaDrive?.[pi]
+            if (type && !fs.existsSync(file) && dl && /^https:\/\/drive\.google\.com\/file\/d\//.test(dl)) { ;(mediaItems ??= []).push({ type: type.startsWith('video') ? 'video' : 'image', url: dl.replace(/\/(preview|edit)(\?.*)?$/, '/view') }); continue }
             if (!file.startsWith(root + path.sep) || !type || !fs.existsSync(file)) return json(res, 404, { error: 'Không thấy file video trên máy này (Drive for desktop chưa đồng bộ về, hoặc file chỉ có trên Drive cloud). Cách xử lý: mở Drive for desktop và đồng bộ/tải thư mục chứa file về máy rồi đăng lại; hoặc tự đặt file đó "Anyone with the link" trên Drive (Amin quyết, đây là chia sẻ công khai).', file: mp })
             const buf = fs.readFileSync(file)
             const pre = await call(k, '/media/presign', { method: 'POST', body: JSON.stringify({ filename: path.basename(file), contentType: type, size: buf.length }) })
