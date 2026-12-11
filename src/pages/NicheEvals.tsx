@@ -54,24 +54,33 @@ function Detail({ e }: { e: Ev }) {
 }
 
 
-/** Nội dung đánh giá lưu trong Supabase (eval_versions.md_content / html_content) — xem trực tiếp trên web, không đọc Drive/local. */
-function EvalDoc({ id, fallback }: { id: number; fallback: React.ReactNode }) {
+/** Nội dung một version. HTML nằm trong repo store-hub (public/danh-gia/..., Amin 11/12/2026: Drive không xem trước được HTML) và mở thẳng trong khung;
+ *  Markdown (bản gốc) lấy từ eval_versions.md_content nếu đã nạp, không thì mở bằng link Drive. */
+const repoHtml = (p?: string | null) => (p && p.startsWith('public/') ? p.slice('public'.length) : '')
+function EvalDoc({ id, htmlPath, fallback }: { id: number; htmlPath?: string | null; fallback: React.ReactNode }) {
   const q = useSb<{ md_content: string | null; html_content: string | null }>(`eval_versions?id=eq.${id}&select=md_content,html_content`)
   const [asMd, setAsMd] = useState(false)
   if (q.loading) return <p className="note">Đang đọc nội dung đánh giá…</p>
   const d = q.data[0]
-  if (!d || (!d.html_content && !d.md_content)) return <>{<p className="note">Nội dung version này chưa được nạp vào Supabase.</p>}{fallback}</>
-  const showMd = asMd || !d.html_content
+  const src = repoHtml(htmlPath)
+  const hasHtml = !!(src || d?.html_content)
+  if (!d || (!hasHtml && !d.md_content)) return <>{<p className="note">Version này chưa có file HTML trong codebase.</p>}{fallback}</>
+  const showMd = (asMd && !!d.md_content) || !hasHtml
   const btn = (on: boolean, t: string, f: () => void) => <button type="button" className="jr-wlbtn" aria-pressed={on} onClick={f} style={on ? { fontWeight: 700, textDecoration: 'underline' } : undefined}>{t}</button>
+  const frame = { width: '100%', height: '82vh', border: '1px solid var(--border, #26314a)', borderRadius: 12, background: '#fff' }
   return (
     <>
-      <div style={{ display: 'flex', gap: 8, margin: '0 0 10px' }}>
-        {d.html_content ? btn(!showMd, 'Visualize (HTML)', () => setAsMd(false)) : null}
+      <div style={{ display: 'flex', gap: 8, margin: '0 0 10px', flexWrap: 'wrap', alignItems: 'center' }}>
+        {hasHtml ? btn(!showMd, 'Visualize (HTML)', () => setAsMd(false)) : null}
         {d.md_content ? btn(showMd, 'Markdown (bản gốc)', () => setAsMd(true)) : null}
+        {src ? <a href={src} target="_blank" rel="noreferrer">Mở HTML ở tab mới ↗</a> : null}
       </div>
       {showMd
         ? <div className="ne-gen">{renderMd(d.md_content ?? '')}</div>
-        : <iframe title={`Đánh giá ${id}`} srcDoc={d.html_content ?? ''} sandbox="allow-scripts" style={{ width: '100%', height: '82vh', border: '1px solid var(--border, #26314a)', borderRadius: 12, background: '#fff' }} />}
+        : src
+          ? <iframe title={`Đánh giá ${id}`} src={src} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style={frame} />
+          : <iframe title={`Đánh giá ${id}`} srcDoc={d.html_content ?? ''} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" style={frame} />}
+      {!d.md_content ? fallback : null}
     </>
   )
 }
@@ -104,7 +113,7 @@ function VersionedEvals({ keys, category, children }: { keys?: string[]; categor
         <>
           <p className="note" style={{ margin: '0 0 10px' }}><b>{tab.name} · version v{cur.v}</b> · đánh giá ngày {fmtDate(cur.evaluated_on)}{cur.task_key ? ` · ${cur.task_key}` : ''}{cur.note ? ` · ${cur.note}` : ''}{cur.v !== latest?.v ? ` · (đây là version cũ, mới nhất là v${latest?.v})` : ''}
 </p>
-          <EvalDoc key={cur.id} id={cur.id} fallback={<DriveLinks folder={cur.folder_drive_id} md={cur.md_drive_id} html={cur.html_drive_id} />} />
+          <EvalDoc key={cur.id} id={cur.id} htmlPath={cur.html_path} fallback={<DriveLinks folder={cur.folder_drive_id} md={cur.md_drive_id} html={repoHtml(cur.html_path) ? null : cur.html_drive_id} />} />
         </>
       ) : <p className="note">Chưa có đánh giá cho {tab.name}.</p>}
       <p className="note">Mỗi lần đánh giá lại là một version mới (lần sau của {tab.name} sẽ là <b>v{nextVersionNo(tab)}</b>); version cũ được giữ nguyên để so sánh.</p>

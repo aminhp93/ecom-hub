@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đánh giá chung 4 store — lần 1 (04/12/2026)</title>
+<style>
+:root{--ink:#1d2433;--mut:#667085;--line:#e4e7ec;--bg:#f7f8fa;--ok:#1f9d4d;--bad:#d93025;--acc:#3b5bdb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 12px}h3{font-size:15px;margin:0 0 6px}
+.sub{color:var(--mut);font-size:13px}
+.warn{background:#fff7e6;border:1px solid #ffd591;border-radius:10px;padding:10px 14px;margin:14px 0;font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.rank{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.badge{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.role{font-size:13px;color:var(--mut);margin:0 0 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
+.cols h4{margin:0 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.o h4{color:var(--ok)}.r h4{color:var(--bad)}
+ul{margin:0;padding-left:18px;font-size:13.5px}li{margin:2px 0}
+.o li::marker{color:var(--ok)}.r li::marker{color:var(--bad)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:10px;font-size:14px}
+.track{height:20px;background:#eef0f4;border-radius:6px;position:relative;overflow:hidden}
+.fill{height:100%;background:var(--acc);border-radius:6px}.range{position:absolute;top:0;height:100%;background:rgba(59,91,219,.25)}
+.bar b{text-align:right}
+.matrix{width:100%;border-collapse:collapse;font-size:13.5px}.matrix th,.matrix td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.matrix th{background:#fafbfc;font-size:12px;color:var(--mut)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.t-go{background:#e6f6ec;color:#1f7a3f}.t-mid{background:#eef2ff;color:#3446a8}.t-long{background:#fff4e0;color:#9a5b00}.t-stop{background:#fdeceb;color:#a3261c}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:0;list-style:none}
+.steps li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:0}
+.steps li::before{content:counter(s);display:block;font-weight:700;color:var(--acc);font-size:18px}
+.formula{background:#eef2ff;border-left:4px solid var(--acc);padding:10px 14px;border-radius:6px;font-size:14px;margin-bottom:12px}
+.chk{columns:2;font-size:13.5px;padding-left:18px}@media(max-width:560px){.chk{columns:1}}
+footer{margin-top:30px;color:var(--mut);font-size:12.5px}
+</style></head><body><main>
+<h1>Đánh giá chung 4 store: cơ hội và rủi ro</h1>
+<div class="sub">Lần 1 · 04/12/2026 · Nguồn: <code>lan-1-2026-12-04-chung.md</code> và 4 báo cáo ngách của Muse (03–04/12)</div>
+<div class="warn"><b>Lưu ý (Fact):</b> "% win" là <b>ước tính của Muse</b>, không phải xác suất thống kê hay dự báo doanh thu. Phần lớn số liệu là của đối thủ; landed cost, margin và SKU thật <b>chưa xác minh</b>.</div>
+
+<h2>1. % win ước tính theo ngách (lần 1)</h2>
+<div class="card"><div class="bars">
+ <div class="bar"><span>HeartBond</span><div class="track"><div class="range" style="left:30%;width:10%"></div><div class="fill" style="width:35%"></div></div><b>~35%</b></div>
+ <div class="bar"><span>GraceCanvas</span><div class="track"><div class="range" style="left:25%;width:10%"></div><div class="fill" style="width:30%"></div></div><b>~30%</b></div>
+ <div class="bar"><span>WhiskerWall</span><div class="track"><div class="range" style="left:20%;width:10%"></div><div class="fill" style="width:25%"></div></div><b>~25%</b></div>
+ <div class="bar"><span>AquaNest</span><div class="track"><div class="range" style="left:10%;width:10%"></div><div class="fill" style="width:15%"></div></div><b>~15%</b></div>
+</div><p class="sub" style="margin:10px 0 0">Thanh đậm = ước tính; vùng nhạt = khoảng Muse đưa ra. Mô hình con tốt nhất: dây chuyền dainty 316L giá $25–40 (~40–45%).</p></div>
+
+<h2>2. Ưu tiên hiện tại</h2>
+<div class="card"><table class="matrix"><thead><tr><th>#</th><th>Store</th><th>Vai trò đề xuất</th><th>Điều kiện / việc kế</th></tr></thead><tbody>
+<tr><td>1</td><td><b>HeartBond</b></td><td><span class="tag t-go">Test ngắn hạn</span></td><td>Xác minh nguồn hàng, landed cost, chất liệu, thời gian giao</td></tr>
+<tr><td>2</td><td><b>GraceCanvas</b></td><td><span class="tag t-mid">Kiểm chứng 1 SP chủ lực</span></td><td>Nghiên cứu đối thủ Christian wall art / Jesus canvas trước khi mở danh mục</td></tr>
+<tr><td>3</td><td><b>WhiskerWall</b></td><td><span class="tag t-long">Thương hiệu dài hạn</span></td><td>UGC thật cho nội thất tường; test nhanh bằng phụ kiện nhỏ/theo mùa</td></tr>
+<tr><td>4</td><td><b>AquaNest</b></td><td><span class="tag t-stop">Thu hẹp</span></td><td>Chỉ giữ hàng khô qua cổng margin; không mở rộng danh mục</td></tr>
+</tbody></table></div>
+
+<h2>3. Cơ hội và rủi ro từng store</h2>
+<div class="grid">
+<div class="card"><div class="rank"><span class="badge">1</span><h3>HeartBond</h3></div><p class="role">Store ưu tiên test lấy đơn ngắn hạn</p><div class="cols">
+<div class="o"><h4>Cơ hội</h4><ul><li>Có tín hiệu mua và số đơn tham chiếu</li><li>Nhẹ, dễ ship, giá nhập thấp</li><li>Video POV bàn tay dễ sản xuất, dễ test</li><li>Dainty 316L $25–40, góc quà tặng</li></ul></div>
+<div class="r"><h4>Rủi ro</h4><ul><li>Cạnh tranh cao, bị copy nhanh, gần như không moat</li><li>Ship chậm, sai chất liệu, thiếu review làm mất trust</li><li>Số liệu chủ yếu của đối thủ, chưa phải đơn của HeartBond</li></ul></div></div></div>
+
+<div class="card"><div class="rank"><span class="badge">2</span><h3>GraceCanvas</h3></div><p class="role">Kiểm chứng một sản phẩm chủ lực</p><div class="cols">
+<div class="o"><h4>Cơ hội</h4><ul><li>Cộng đồng Cơ Đốc có bản sắc mạnh, mua để thể hiện đức tin hoặc làm quà</li><li>Danh mục lõi bán quanh năm + collection theo dịp lễ</li><li>Nhắm rõ người nhận quà</li></ul></div>
+<div class="r"><h4>Rủi ro</h4><ul><li>Mới xác minh faith-gift nói chung, chưa xác minh tranh Jesus canvas</li><li>Dễ copy, rủi ro bản quyền hình ảnh, chi phí ship</li><li>Mùa vụ, cầu giảm sau lễ</li></ul></div></div></div>
+
+<div class="card"><div class="rank"><span class="badge">3</span><h3>WhiskerWall</h3></div><p class="role">Xây thương hiệu dài hạn</p><div class="cols">
+<div class="o"><h4>Cơ hội</h4><ul><li>Thị trường mèo lớn; đã có dữ liệu, nội dung, vận hành</li><li>Nội thất tường: định vị riêng, AOV cao</li><li>Phụ kiện mèo theo mùa để test nhanh</li></ul></div>
+<div class="r"><h4>Rủi ro</h4><ul><li>Cần SP thật, hướng dẫn lắp, kiểm tra chịu tải, UGC</li><li>Khó bán nhanh chỉ bằng video AI</li><li>Viral bị copy nhanh; nhiều view chưa chắc có đơn</li></ul></div></div></div>
+
+<div class="card"><div class="rank"><span class="badge">4</span><h3>AquaNest</h3></div><p class="role">Không mở rộng lúc này</p><div class="cols">
+<div class="o"><h4>Cơ hội</h4><ul><li>Hàng khô giải quyết vấn đề rõ (máy hút cặn, nắp bể custom-fit)</li><li>Có tín hiệu đơn từ phía đối thủ</li><li>Custom-fit khác biệt hóa tốt hơn generic</li></ul></div>
+<div class="r"><h4>Rủi ro</h4><ul><li>Hàng sống không hợp dropship cổ điển (giữ hàng, chết khi ship)</li><li>Thiết bị generic đối đầu Amazon/AliExpress</li><li>Cộng đồng IG thiên về thảo luận hơn hỏi mua</li><li>Custom-fit cần gia công riêng</li></ul></div></div></div>
+</div>
+
+<h2>4. Hướng mở rộng: decor một sản phẩm bán bằng organic</h2>
+<div class="card">
+<div class="formula"><b>Công thức:</b> một sản phẩm decor tạo hiệu ứng hình ảnh rõ + cho một cộng đồng có bản sắc + làm quà được + không vướng sở hữu trí tuệ.</div>
+<div class="grid" style="margin-bottom:12px">
+<div><h3>Hướng gần hệ thống hiện tại</h3><ul><li><b>Christian home decor</b> cho phụ nữ Cơ Đốc và người mua quà</li><li><b>Book-lover shelf decor</b> nguyên bản (không dùng fandom có bản quyền)</li><li><b>Cat-friendly wall decor/furniture</b> cho nhà nuôi mèo</li></ul></div>
+<div><h3>Số liệu tham chiếu</h3><ul><li>Đồng hồ miniature cho kệ sách niêm yết <b>$159</b></li><li>Faith-gift thường <b>$35–60</b></li><li>Decor sách/fantasy: chỉ khoảng <b>0–7%</b> bình luận mẫu có ý định mua rõ</li></ul></div></div>
+<h3>8 tiêu chí sản phẩm nên test</h3>
+<ul class="chk"><li>Nhỏ gọn, không dễ vỡ, ship kiểm soát được</li><li>Khác biệt hình ảnh rõ trong 3 giây đầu</li><li>Phục vụ một cộng đồng/người nhận quà cụ thể</li><li>Bán quanh năm, đổi hook theo dịp</li><li>Không dùng IP, logo, nhân vật của bên khác</li><li>Có nguồn đúng SKU, landed cost, margin đã xác minh</li><li>Có tín hiệu hỏi mua rõ, không chỉ view</li><li>Chưa quá nhiều đối thủ bán cùng mẫu</li></ul>
+<p class="sub" style="margin:12px 0 0"><b>Rủi ro chính:</b> view ≠ ý định mua · IP (Harry Potter, LOTR…) · cồng kềnh/dễ vỡ/pre-order dài · copycat nhanh · store một sản phẩm phụ thuộc một funnel. <b>Kết luận tạm:</b> không mở store decor tổng hợp; thu hẹp theo cộng đồng + công năng thẩm mỹ + quà tặng.</p></div>
+
+<h2>5. Rủi ro chung và hành động chung</h2>
+<div class="grid"><div class="card r"><h4 style="color:var(--bad);margin:0 0 6px;font-size:12px">RỦI RO CHUNG CẢ 4 STORE</h4><ul><li>Tín hiệu phần lớn là dữ liệu đối thủ, chưa phải doanh số của store</li><li>Số đơn hoặc view cao không chứng minh lợi nhuận</li><li>Chưa đủ landed cost, margin, SKU, dữ liệu ads đã xác minh</li><li>Mở nhiều SP cùng lúc làm loãng ngân sách, nội dung và khả năng học</li></ul></div>
+<div class="card"><h3>Mỗi store chọn một sản phẩm chủ lực rồi:</h3></div></div>
+<ol class="steps" style="margin-top:12px"><li>Xác minh đúng SKU và nguồn hàng</li><li>Tính landed cost và margin thật</li><li>Chọn một góc khách hàng và một lời hứa rõ</li><li>Chạy một vòng test nhỏ</li><li>Đặt điều kiện dừng theo thời gian, ngân sách, tín hiệu mua (không chỉ view)</li></ol>
+
+<footer>Tạo 04/12/2026 từ <code>lan-1-2026-12-04-chung.md</code>. Khi có lần 2 (HeartBond/trang sức, Muse đang làm), thêm file <code>lan-2-…</code> cùng thư mục.</footer>
+</main></body></html>

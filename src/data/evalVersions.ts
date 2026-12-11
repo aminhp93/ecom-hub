@@ -1,7 +1,8 @@
 /** Phiên bản đánh giá của trang "Đánh giá chung" (Amin 06/12/2026): 5 tab = tổng hợp 4 store + từng store.
- *  Danh mục nằm ở Supabase bảng `eval_versions` (KHÔNG hardcode); file lớn nằm ở Drive.
- *  LUẬT: mỗi version luôn có đủ 2 file Drive cùng tên: Markdown (bản gốc) + HTML (visualize). Đánh giá lại = thêm dòng version mới (v tăng dần), không ghi đè version cũ.
- *  Thêm version mới: tạo 2 file Drive `lan-<n>-<ngày>-<tên>.md` + `.html`, rồi insert 1 dòng vào eval_versions. */
+ *  Danh mục nằm ở Supabase bảng `eval_versions` (KHÔNG hardcode).
+ *  LUẬT (Amin 11/12/2026): mỗi version có 2 file cùng tên: Markdown (bản gốc) ở Drive + HTML (visualize) trong repo này ở `public/danh-gia/<thư mục>/` (Drive không xem trước được HTML).
+ *  Đánh giá lại = thêm dòng version mới (v tăng dần), không ghi đè version cũ.
+ *  Thêm version mới: tạo `lan-<n>-<ngày>-<tên>.md` trên Drive + `public/danh-gia/.../lan-<n>-<ngày>-<tên>.html` trong repo (ảnh kèm: bản thu nhỏ cạnh file), rồi insert 1 dòng eval_versions (html_path = 'public/danh-gia/...'). */
 /** Loại đánh giá (Amin 11/12/2026): chung · market research · video creative. Mỗi loại có version tăng dần riêng. */
 export type EvalCategory = 'general' | 'market' | 'creative' | 'results'
 export const EVAL_CATEGORIES: { key: EvalCategory; label: string; hint: string }[] = [
@@ -15,7 +16,7 @@ export interface EvalVersion {
   /** YYYY-MM-DD */
   evaluated_on: string
   task_key: string | null; note: string | null
-  /** Đường dẫn tương đối từ Working/ trên Drive. */
+  /** md_path: tương đối từ Working/ trên Drive. html_path: từ gốc repo store-hub (public/danh-gia/...), web mở tại /danh-gia/... */
   md_path: string; html_path: string
   /** Id Drive (file .md, file .html, thư mục chứa) — web chỉ mở bằng link Drive. */
   md_drive_id: string | null; html_drive_id: string | null; folder_drive_id: string | null

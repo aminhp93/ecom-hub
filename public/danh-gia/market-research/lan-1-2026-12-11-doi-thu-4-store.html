@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân tích đối thủ chính của 4 store · 11/12/2026</title>
+<style>
+:root{--ink:#1f2933;--mut:#6b7785;--bg:#f4f3ef;--card:#fff;--line:#e3e0d8;--a:#c2410c;--b:#1d4ed8;--ok:#15803d;--warn:#b45309;--bad:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#18222d;color:#fff;padding:20px 28px}
+header h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:#b9c4cf;font-size:13px}
+.tabs{display:flex;gap:6px;padding:12px 28px 0;position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+.tab{border:0;background:#e5e2d9;color:#333;padding:10px 16px;border-radius:9px 9px 0 0;font-weight:600;cursor:pointer;font-size:14px;text-align:left}
+.tab small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.tab.on{background:#18222d;color:#fff}.tab.on small{color:#b9c4cf}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+.panel{display:none}.panel.on{display:block}
+.note{background:#fff8e1;border:1px solid #f1d98c;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.card h2{margin:0 0 4px;font-size:16px}.card h3{margin:14px 0 6px;font-size:14px}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 10px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.who{border-radius:12px;padding:14px 16px;color:#fff}
+.who.a{background:linear-gradient(135deg,#c2410c,#9a3412)}.who.b{background:linear-gradient(135deg,#1d4ed8,#1e3a8a)}
+.who small{opacity:.85;display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.who b{font-size:18px}.who p{margin:6px 0 0;font-size:13px;opacity:.95}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{background:#faf9f6;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi span{display:block;color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+.kpi b{font-size:20px;display:block;margin:2px 0}
+.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
+.kpi .p{color:var(--a)}.kpi .q{color:var(--b)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#faf9f6;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.lg{display:flex;gap:16px;font-size:12.5px;margin:4px 0 8px}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:5px 0}
+.row .lab{font-size:12.5px;text-align:right;color:#374151}
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{height:15px;border-radius:0 4px 4px 0;position:relative;min-width:2px}
+.bar.a{background:var(--a)}.bar.b{background:var(--b)}.bar.c{background:#7c3aed}
+.bar em{position:absolute;left:calc(100% + 6px);top:-1px;font-size:11.5px;font-style:normal;color:#374151;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid;margin-right:4px;white-space:nowrap}
+.t-f{color:#15803d;border-color:#86c99b;background:#effaf2}.t-i{color:#b45309;border-color:#e8c27c;background:#fff7e6}.t-u{color:#6b7785;border-color:#cbd2d9;background:#f4f6f8}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.box{border-radius:10px;padding:12px 14px;border:1px solid var(--line);background:#fff}
+.box h4{margin:0 0 6px;font-size:13px}.box ul{margin:0;padding-left:18px}.box li{margin:3px 0}
+.box.g{border-left:5px solid var(--ok)}.box.r{border-left:5px solid var(--bad)}.box.o{border-left:5px solid var(--warn)}.box.bl{border-left:5px solid var(--b)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.flag{color:var(--bad);font-weight:600}
+a{color:var(--b)}
+@media(max-width:760px){.vs{grid-template-columns:1fr}.row{grid-template-columns:100px 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Phân tích đối thủ chính của 4 store · AquaNest · GraceCanvas · HeartBond · WhiskerWall</h1>
+  <p>Sản phẩm · mức giá · phân khúc khách hàng. Số liệu catalog công khai đọc ngày 11/12/2026, thị trường Mỹ, giá USD. So với chính catalog của store trên Shopify (nestboundhome.com).</p>
+</header>
+<div class="tabs" id="tabs"></div>
+<main id="main"></main>
+
+<script>
+const A='var(--a)',B='var(--b)';
+/* ---------- DỮ LIỆU ---------- */
+const D={
+GC:{ tab:'GraceCanvas',sub:'vs Jesus Canvas',
+ comp:{name:'Jesus Canvas',url:'https://jesuscanvas.co',line:'Web riêng chuyên tranh canvas Chúa. Ra mắt ~tháng 6/2026, bán duy nhất canvas, chạy quảng cáo video Meta đều.'},
+ ours:{name:'GraceCanvas',line:'15 mẫu canvas Chúa trên Shopify nestboundhome.com (collection faithcanvas).'},
+ kpi:[['Số SP','91','15','tranh canvas, cùng một loại'],['Giá vào (size 8x12)','$59','$59','giống hệt'],['Giá cao nhất','$269','$269','canvas khung gỗ 24x36'],['Giá gạch (compare-at)','+25% (giảm 20%)','+~25%','$73.75 vs $73.99 ở 8x12'],['Quảng cáo đang chạy','30 video 15s','chưa đo','Meta Ads Library 29/11']],
+ chartTitle:'Bảng giá theo size (canvas không khung)',chartSub:'Hai store dùng cùng một thang giá. Canvas khung gỗ của đối thủ: 79 / 119 / 169 / 229 / 269.',
+ chart:[['8x12',[59,59,79]],['12x16',[79,79,119]],['16x20',[99,99,169]],['20x30',[139,139,229]],['24x36',[169,169,269]]],
+ chartKeys:['Jesus Canvas (không khung)','GraceCanvas (không khung)','Jesus Canvas (khung gỗ)'],chartCols:['a','b','c'],chartUnit:'$',
+ chart2Title:'Chủ đề tranh: ai bán gì',chart2Sub:'Tỉ lệ % số mẫu theo chủ đề (đếm từ khóa trong tên, mỗi mẫu tính một chủ đề).',
+ chart2:[['Jesus + người (ôm, an ủi)',[14/91*100,3/15*100]],['Walking on Water',[13/91*100,3/15*100]],['Khuôn mặt Chúa / King of Kings',[12/91*100,0]],['Chiên lạc / mục tử',[10/91*100,0]],['Cầu nguyện / Gethsemane',[10/91*100,0]],['Bàn tay Chúa',[5/91*100,0]],['Thập giá / Phục sinh',[5/91*100,3/15*100]],['Last Supper (Tiệc Ly)',[0,4/15*100]],['Khác',[22/91*100,2/15*100]]],
+ chart2Keys:['Jesus Canvas (91)','GraceCanvas (15)'],chart2Cols:['a','b'],chart2Unit:'%',
+ seg:[
+ ['Phụ nữ 30–55, mua cho nhà mình lúc khó khăn','Chủ đề "ôm / an ủi / Never Walk Alone / Comfort in His Arms" chiếm 14/91 mẫu; ad ghi "Bring Jesus Into Your Home"','Tranh an ủi khổ cỡ vừa (12x16–20x30)','Chấp nhận giá cao nếu cảm xúc đúng: giá vào $59','i'],
+ ['Người mua tặng người đang bệnh / mất mát','Hầu hết mẫu là cảnh Chúa ở bên cạnh; ad "Fill Your Home with His Presence"','Mẫu nhỏ 8x12–12x16 làm quà ($59–79)','Quà nên giá vừa phải','i'],
+ ['Gia đình theo truyền thống, trang trí phòng khách / phòng cầu nguyện','Face of Jesus (12 mẫu), King of Kings, Golden Glory; khung gỗ $79–269','Canvas khung gỗ cỡ lớn (20x30, 24x36)','Giá cao, chọn theo nhà','i'],
+ ['Người theo đạo yêu nước','"One Nation Under God"','1 mẫu','Không rõ','u']],
+ strong:['Một thương hiệu một ngách: 91 mẫu cùng canvas Chúa, quảng cáo thống nhất (30 video 15s, cùng headline) và chạy từ 30/6/2026, nhiều ad tới nay vẫn Active.','Thang giá cao ($59–269) với giá gạch cố định +25%, nhìn giống tranh gallery.','Có khung gỗ 5 màu (Natural Oak / Walnut / Black / White) làm giá tăng gấp 1.5–2 lần.'],
+ weak:['Chỉ bán canvas, không có tranh chữ Kinh Thánh hay đồ sáng đèn (theo bản định vị GC đây là khoảng trống).','Không có Last Supper (0/91). Mẫu này chiếm 4/15 SP của GC.','Không thấy thương hiệu, review, hoặc chính sách trên catalog JSON (chưa đọc trang).'],
+ opp:['Thang giá và compare-at của GC đang gần như sao chép Jesus Canvas. Muốn khác biệt hãy thử giá vào thấp hơn cho size nhỏ làm quà, hoặc bán bộ quà.','Khoảng trống chưa ai lấp: tranh câu Kinh Thánh dạng chữ, decor phát sáng.','Tập chủ đề: GC chỉ trùng ~13 chủ đề; "Chiên lạc", "Cầu nguyện", "Bàn tay" Jesus Canvas chạy nhiều mà GC chưa có.'],
+ risk:['Cùng artwork với Jesus Canvas: nguy cơ quyền dùng thương mại và bị so sánh trực tiếp (file market research GC đã ghi rủi ro này).','Chưa có số đơn hay traffic của Jesus Canvas (không có trên TikTok Shop; FastMoss không đo được).'],
+ limits:'Số ad lấy từ Meta Ads Library ngày 29/11 (chưa quét lại). Phân khúc khách là suy luận từ tên mẫu, copy quảng cáo và định vị GC; chưa có dữ liệu khách thật (GC 0 đơn).'},
+
+HB:{ tab:'HeartBond',sub:'vs Hope Rings',
+ comp:{name:'Hope Rings',url:'https://hoperings.com',line:'Trang sức thông điệp (nhẫn, dây chuyền, vòng) mua tặng người thân. Catalog rất lớn, gần như đồng giá.'},
+ ours:{name:'HeartBond',line:'15 mẫu dây chuyền / 1 nhẫn thông điệp trên Shopify.'},
+ kpi:[['Số SP','547','15','Hope Rings gồm cả SP từ ShineOn (49)'],['Giá trung vị','$39.99','$50.99','HeartBond cao hơn 28%'],['Khoảng giá','$0–999.99','$12–65.99','2 mẫu HB giá $12 và $20'],['Giá gạch (compare-at)','$79.98 (giảm 50%)','giảm ~20%','432/547 SP của Hope Rings đồng giá $39.99 / $79.98'],['Loại hình','Nhẫn 346 · Dây chuyền 111 · Vòng 67','Dây chuyền 14 · Nhẫn 1','Đếm từ khóa trong tên SP']],
+ chartTitle:'Phân bố giá: % số SP theo mức giá',chartSub:'Hope Rings dồn 81% vào mức $30–39.99. HeartBond dồn 80% vào mức $50–69.99.',
+ chart:[['< $30',[17/547*100,2/15*100]],['$30–39.99',[442/547*100,0]],['$40–49.99',[23/547*100,1/15*100]],['$50–69.99',[36/547*100,12/15*100]],['$70–99.99',[25/547*100,0]],['$100+',[4/547*100,0]]],
+ chartKeys:['Hope Rings (547)','HeartBond (15)'],chartCols:['a','b'],chartUnit:'%',
+ chart2Title:'Người nhận quà: Hope Rings nhắm vào ai',chart2Sub:'Số SP có tiêu đề dạng "To My …" (khoảng 144 SP). Chưa gồm các SP không ghi người nhận.',
+ chart2:[['To My Daughter',[29]],['To My Granddaughter',[28]],['To My Wife',[20]],['To My Sister',[15]],['To My Love',[8]],['To My Son',[7]],['To My Mom',[7]],['To My Girl / Girlfriend',[9]],['To My Mother',[5]],['To My Friend / Niece',[8]]],
+ chart2Keys:['Số SP Hope Rings'],chart2Cols:['a'],chart2Unit:'',
+ seg:[
+ ['Phụ nữ trưởng thành mua cho con gái / cháu gái','"To My Daughter" 29 SP, "Granddaughter" 28 SP; tag mùa lễ xmas-daughter, xmas-granddaughter','Nhẫn / vòng $39.99 kèm thiệp lời nhắn','Giá cố định thấp, giảm 50% là điểm bán','i'],
+ ['Vợ chồng / người yêu','"To My Wife" 20 SP, "To My Love" 8, "Girlfriend" 4, tag xmas-partner','Nhẫn đôi, dây chuyền $39.99–59.99','Giá thấp, mua nhiều dịp (Valentine, kỷ niệm)','i'],
+ ['Chị em / bạn / dì cô','"To My Sister" 15, "Friend" 4, "Niece" 4','Vòng tay, nhẫn nhỏ $39.99','Nhạy giá','i'],
+ ['Mẹ / con trai (ít)','"To My Mom" 7, "Mother" 5, "Son" 7','Vòng, nhẫn','Nhạy giá','i'],
+ ['Khách giá cao (~5%)','19 SP $99.99 giá gạch $699.90, nhóm $60/$100','Trang sức cao hơn (không rõ chất liệu)','Không phải trọng tâm','u']],
+ strong:['Cỗ máy catalog: 547 SP, 79% đồng giá $39.99, dễ chạy quảng cáo đại trà và dễ nhớ giá.','Giảm 50% niêm yết (gạch $79.98) cho khách thấy "mua rẻ hơn một nửa".','Chia theo người nhận (Daughter, Granddaughter, Wife…) giúp mỗi quảng cáo nhắm đúng một người.'],
+ weak:['Nhiều dòng đồng chất, nhẫn chiếm 63% catalog: ít khác biệt.','Từ ghi chú bố cục (10/11): trang dùng các claim rủi ro như "tarnish-free", "limited stock", 30,000+ khách mà HeartBond không nên học theo.'],
+ opp:['HeartBond cao giá hơn 28% ($50.99 vs $39.99): bắt buộc phải thể hiện giá trị hộp quà + thiệp thật, nếu không khách so với Hope Rings sẽ thấy đắt.','Hope Rings tập trung gia đình; khoảng trống: "bạn thân / ride or die", đồ đôi. HeartBond đã đi hướng này (My People, Ride or Die, Better Together).','Tách khách mua quà dịp lễ khỏi khách tự mua: tag lễ của Hope Rings cho thấy họ làm theo mùa.'],
+ risk:['HB-P23 ($20) và HB-P24 ($12) trên Shopify: giá có vẻ là giá thử. Cần Amin xác nhận trước khi chạy quảng cáo.','Lời hứa "thiệp trong hộp" chỉ dùng khi thiệp thật đã có (định vị HB).'],
+ limits:'Không có số đơn, traffic hay review (chỉ catalog). Phân khúc là suy luận từ tên SP và tag; Hope Rings còn bán SP từ ShineOn (print-on-demand) chung catalog.'},
+
+WW:{ tab:'WhiskerWall',sub:'vs Catastrophic Creations',
+ comp:{name:'Catastrophic Creations',url:'https://www.catastrophicreations.com',line:'Nội thất mèo gắn tường kiểu thủ công, thương hiệu Mỹ, giá cao. Catalog ít, nhiều phụ kiện thay thế.'},
+ ours:{name:'WhiskerWall',line:'10 SP chơi – leo – nghỉ cho mèo trong nhà, đa số giá $26–45.'},
+ kpi:[['Số SP','95 (81 hiện)','10','21 là phụ tùng thay thế'],['Giá trung vị','$56','$35.99','hơn nhau chủ yếu ở nhóm đắt'],['Khoảng giá','$0.25–800','$25.99–63.99','đối thủ có nhóm $200–800'],['SP "Best seller"','18','chưa có','gồm nhiều món $300–700'],['SP ra mới','5 từ 2025','10 từ 12/2026','đối thủ ít cập nhật']],
+ chartTitle:'Phân bố giá: % số SP theo mức giá',chartSub:'Catastrophic Creations trải từ $0.25 tới $800; WhiskerWall nằm gọn ở nhóm $25–49 (90% số SP).',
+ chart:[['< $25',[24/81*100,0]],['$25–49',[15/81*100,9/10*100]],['$50–99',[6/81*100,1/10*100]],['$100–199',[13/81*100,0]],['$200–399',[15/81*100,0]],['$400+',[8/81*100,0]]],
+ chartKeys:['Catastrophic Creations (81)','WhiskerWall (10)'],chartCols:['a','b'],chartUnit:'%',
+ chart2Title:'Giá trung bình theo nhóm sản phẩm của đối thủ',chart2Sub:'Giá vào trung bình của mỗi nhóm (USD). Nhóm gọi theo từ khóa trong tên SP.',
+ chart2:[['Cây / condo (15)',[359]],['Bàn cào / cột (7)',[139]],['Cầu mèo (5)',[131]],['Giường / võng / perch (14)',[87]],['Kệ tường (13)',[69]],['Bậc thang (1)',[39]],['Đồ chơi / catnip (5)',[16]]],
+ chart2Keys:['Giá TB nhóm của đối thủ'],chart2Cols:['a'],chart2Unit:'$',
+ seg:[
+ ['Chủ mèo thích nội thất đẹp, nhà riêng hoặc căn hộ, sẵn sàng khoan tường','Hệ gắn tường $253–806; Juggernaut $630–710; cam kết "Easy install", 60 ngày hoàn trả','Bộ nhiều món, chất liệu tre / thép','Giá cao chấp nhận; free ship từ $59','f'],
+ ['Chủ mèo mua lẻ, thử trước','Hammock $64–144, kệ lẻ $56–93, perch $45, bậc $39','Món lẻ, mở rộng dần','Nhạy giá hơn','f'],
+ ['Người sửa / mở rộng bộ cũ','21 SP phụ tùng thay thế ($0.25–40)','Phụ tùng, đệm, ốc vít','Giá thấp, lặp lại','f'],
+ ['Người thuê nhà, ngại khoan tường','Ghi nhận trong research 23/10: pain point "kệ bung khỏi tường"','Chưa thấy Catastrophic phục vụ nhóm này','Không rõ','i']],
+ strong:['Thương hiệu Mỹ rõ, ảnh phòng thật, 18 SP gắn nhãn "Best seller" và nhóm giá $250–800.','Nhiều phụ tùng thay thế: giữ khách lâu và là bằng chứng thiết kế bền.','Chính sách: free ship từ $59, trả hàng 60 ngày (theo ghi chú 10/11).'],
+ weak:['Catalog gần như đứng yên: chỉ 5 SP đăng từ 2025 (53 từ 2023, 23 từ 2024).','Giá cao: trung vị $56 nhưng 29% SP ≥$200, bỏ trống phân khúc $25–50 (chỉ 18% SP).','Phải khoan tường: chưa phục vụ người thuê nhà.'],
+ opp:['WhiskerWall nằm đúng khoảng giá mà đối thủ bỏ trống ($25–49: 90% SP của WW vs 18% của đối thủ).','Điểm khác: "đặt sàn / dán / gấp, không khoan" so với đối thủ phải khoan stud.','Mua món lẻ: bàn cào dán $25.99, ổ donut $25.99 so với hammock đối thủ $64+.'],
+ risk:['Không có số đơn hay traffic của đối thủ để đo thị phần thật.','WW chưa có review, chưa có best seller; đối thủ có ~5.000 review (theo trang của họ, chưa xác minh).','Đối thủ rẻ hơn thật sự (Petomg, Amazon $50–63) mới là áp lực giá của WW.'],
+ limits:'Quảng cáo và đối thủ phụ (Petomg, Mau Pets, SisuPets) lấy từ file nghiên cứu 23/10, chưa quét lại. Phân nhóm sản phẩm theo từ khóa trong tên, có thể lệch.'},
+
+AQ:{ tab:'AquaNest',sub:'vs hygger',
+ comp:{name:'hygger',url:'https://www.hygger-online.com',line:'Hãng thiết bị bể cá (đèn, máy sưởi, lọc, dụng cụ dọn) bán trực tiếp từ kho Mỹ. Catalog rộng, giá trung bình thấp, review cao.'},
+ ours:{name:'AquaNest',line:'10 SP dọn bể và phụ kiện, chủ yếu cá nước ngọt.'},
+ kpi:[['Số SP','275','10','hygger bán cả đèn, sưởi, lọc, CO2'],['Giá trung vị','$26.24','$29.99','AquaNest cao hơn 14%'],['Khoảng giá','$0.50–139.99','$20.99–65.99','hygger có 6 SP từ $100'],['SP dưới $20','37%','0%','101/275 SP của hygger'],['Review công khai','2,479','0','điểm TB 4.7–4.96 ở các SP nhiều review']],
+ chartTitle:'Phân bố giá: % số SP theo mức giá',chartSub:'hygger dồn 64% vào $10–34.99. AquaNest dồn 60% vào $20–34.99 và có 40% từ $35 trở lên (hygger: 30%).',
+ chart:[['< $10',[14/275*100,0]],['$10–19.99',[87/275*100,0]],['$20–34.99',[90/275*100,6/10*100]],['$35–59.99',[57/275*100,3/10*100]],['$60–99.99',[21/275*100,1/10*100]],['$100+',[6/275*100,0]]],
+ chartKeys:['hygger (275)','AquaNest (10)'],chartCols:['a','b'],chartUnit:'%',
+ chart2Title:'Cùng nhóm hàng: giá vào của hygger so với giá mình',chart2Sub:'Mẫu gần nhất của hai bên (USD, giá thấp nhất của mẫu hygger).',
+ chart2:[['Siphon thay nước',[25.99,29.99]],['Bộ hút cặn điện',[58.99,59.99]],['Cạo kính từ tính',[13.99,39.99]],['Lọc treo (thác nước)',[24.99,65.99]],['Đèn clip-on thủy sinh',[29.99,50.99]]],
+ chart2Keys:['hygger','AquaNest'],chart2Cols:['a','b'],chart2Unit:'$',
+ seg:[
+ ['Chủ bể thủy sinh (cây sống)','Planted Aquarium Lighting 102 review, đèn clip-on planted 69 review, 18 SP CO2','Đèn, CO2, dụng cụ cây','Trả khá cho đèn tốt ($30–85)','f'],
+ ['Chủ bể cá cảnh phổ thông (20–40 gal)','38 SP lọc, 15 lọc treo, ghi rõ "20–40 Gal"; lọc $14–57','Lọc, sưởi, đèn','Nhạy giá, so nhiều mẫu','f'],
+ ['Người nuôi tép / bể nhỏ (nano)','Neocaridina shrimp 68 review, lọc trong $16–22, Small Cleaner Kit $9.80–11.47','Bộ dụng cụ nhỏ, lọc nội','Nhạy giá','i'],
+ ['Người dọn bể thường xuyên','28 SP "Cleaners & Water Changer"; Aquarium Gravel Cleaner 83 review, 4.75 sao','Siphon, hút cặn điện, cạo kính','Mua theo việc, so giá $14–59','f'],
+ ['Người nuôi san hô / rùa (ít)','Marine One Reef Light 45 review; lọc cho rùa','Đèn biển, lọc rùa','Không phải trọng tâm của AquaNest','i']],
+ strong:['Catalog rộng (275 SP), giá trung vị $26, có điểm vào rẻ ($0.50–$20: 37% SP).','Bằng chứng xã hội rõ: 2,479 review công khai, nhiều SP trên 4.7 sao (đèn 100 review, hút cặn 83 review).','Giao từ kho Mỹ, có mục Clearance (30) và New Releases (28); 36 SP đang giảm giá, trung bình ~17%.'],
+ weak:['Mạnh ở đèn và máy sưởi (45 + 45 SP); nhóm dọn vệ sinh chỉ 28 SP, bán như hàng thường (không có câu chuyện "kết quả nhìn thấy").','Nhiều mẫu giống nhau (hàng chục lọc treo, lọc bọt): khách dễ rối khi chọn.'],
+ opp:['Siphon và bộ hút cặn điện của AquaNest giá ngang hygger ($29.99 vs $25.99, $59.99 vs $58.99): cạnh tranh được nếu có lý do khác.','Khác biệt là cách bán: trước/sau, một việc dọn một sản phẩm; hygger bán theo thông số và danh mục.','Có thể bỏ qua cuộc đua đèn và sưởi; tập trung bộ dọn bể.'],
+ risk:['Cạo kính từ tính ($39.99) và lọc treo ($65.99) của AquaNest đắt gấp 3 và 2.6 lần mẫu rẻ nhất của hygger ($13.99, $24.99).','Chưa có review nào: thua hygger (2,479 review) về độ tin cậy.','Handle Shopify của AQ-P02 là "hygger-hang-on-back-filter" (chứa tên hãng), trái quy tắc định vị "không dùng tên hãng đối thủ". Cần xem xét đổi handle.'],
+ limits:'Catalog hygger đọc qua API công khai của hygger-online.com ngày 11/12/2026; chỉ có giá và số review, không có doanh số (FastMoss hết credit). Giá thấp nhất của một mẫu là giá biến thể rẻ nhất. Phân khúc là suy luận từ tên SP và danh mục.'}
+};
+const ORDER=['GC','HB','WW','AQ'];
+
+/* ---------- DỰNG TRANG ---------- */
+const fmt=(v,u)=>u==='%'?v.toFixed(0)+'%':u==='$'?'$'+(Number.isInteger(v)?v:v.toFixed(2)):String(v);
+function chart(rows,keys,cols,unit){
+  const max=Math.max(...rows.flatMap(r=>r[1]),1);
+  const colr={a:'a',b:'b',c:'c'};
+  return `<div class="lg">${keys.map((k,i)=>`<span><i style="background:${cols[i]==='a'?'#c2410c':cols[i]==='b'?'#1d4ed8':'#7c3aed'}"></i>${k}</span>`).join('')}</div>`+
+  rows.map(r=>`<div class="row"><div class="lab">${r[0]}</div><div class="bars">${r[1].map((v,i)=>`<div class="bar ${colr[cols[i]]}" style="width:${Math.max(v/max*88,v>0?1.5:0)}%"><em>${v>0||unit==='%'?fmt(v,unit):'0'}</em></div>`).join('')}</div></div>`).join('');
+}
+function tag(t){return t==='f'?'<span class="tag t-f">Fact</span>':t==='i'?'<span class="tag t-i">Suy luận</span>':'<span class="tag t-u">Chưa xác minh</span>'}
+function ul(a){return '<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>'}
+function store(k){
+  const d=D[k];
+  return `<div class="vs">
+   <div class="who a"><small>Đối thủ chính</small><b>${d.comp.name}</b><p>${d.comp.line}</p><p><a style="color:#fff" href="${d.comp.url}" target="_blank">${d.comp.url.replace('https://','')}</a></p></div>
+   <div class="who b"><small>Store mình</small><b>${d.ours.name}</b><p>${d.ours.line}</p></div></div>
+  <div class="kpis">${d.kpi.map(x=>`<div class="kpi"><span>${x[0]}</span><b><span class="p" style="display:inline;font-size:inherit;text-transform:none;letter-spacing:0">${x[1]}</span></b><b style="font-size:15px"><span class="q" style="display:inline;font-size:inherit;text-transform:none;letter-spacing:0">${x[2]}</span></b><i>${x[3]}</i></div>`).join('')}</div>
+  <div class="lg" style="margin-top:-4px"><span><i style="background:#c2410c"></i>dòng trên: đối thủ</span><span><i style="background:#1d4ed8"></i>dòng dưới: store mình</span></div>
+  <div class="card"><h2>Mức giá</h2><p class="sub">${d.chartSub}</p><h3>${d.chartTitle}</h3>${chart(d.chart,d.chartKeys,d.chartCols,d.chartUnit)}</div>
+  <div class="card"><h2>Sản phẩm</h2><p class="sub">${d.chart2Sub}</p><h3>${d.chart2Title}</h3>${chart(d.chart2,d.chart2Keys,d.chart2Cols,d.chart2Unit)}</div>
+  <div class="card"><h2>Phân khúc khách hàng</h2><p class="sub">Không có dữ liệu khách thật của đối thủ. Mỗi dòng ghi bằng chứng đi kèm và mức tin cậy.</p>
+   <table><tr><th>Phân khúc</th><th>Bằng chứng</th><th>Họ mua gì</th><th>Nhạy giá</th><th>Mức tin</th></tr>${d.seg.map(s=>`<tr><td><b>${s[0]}</b></td><td>${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td>${tag(s[4])}</td></tr>`).join('')}</table></div>
+  <div class="grid3"><div class="box g"><h4>Đối thủ mạnh ở</h4>${ul(d.strong)}</div><div class="box o"><h4>Đối thủ yếu ở</h4>${ul(d.weak)}</div><div class="box bl"><h4>Cơ hội cho store mình</h4>${ul(d.opp)}</div><div class="box r"><h4>Rủi ro cần xác nhận</h4>${ul(d.risk)}</div></div>
+  <div class="note" style="margin-top:14px"><b>Giới hạn dữ liệu:</b> ${d.limits}</div>`;
+}
+function overview(){
+  const rows=[
+   ['GC','Jesus Canvas','91 vs 15','$59 vs $59','$59–269 vs $59–269','Cùng thang giá, cùng loại; đối thủ có ad video đều','Khoảng trống: Last Supper (đối thủ 0), tranh chữ Kinh Thánh'],
+   ['HB','Hope Rings','547 vs 15','$39.99 vs $50.99','Giảm 50% vs giảm ~20%','Đối thủ một giá, rất nhiều mẫu, chia theo người nhận','HeartBond đắt hơn 28%, phải bán hộp quà + thiệp thật'],
+   ['WW','Catastrophic Creations','95 vs 10','$56 vs $35.99','$0.25–800 vs $25.99–63.99','Đối thủ cao cấp, gắn tường; ít cập nhật','Khoảng giá $25–49 gần như bỏ trống'],
+   ['AQ','hygger','275 vs 10','$26.24 vs $29.99','$0.50–139.99 vs $20.99–65.99','Hãng thiết bị, catalog rộng, 2,479 review','Giá siphon và hút cặn ngang nhau; cạo kính và lọc treo đắt hơn 2.6–3 lần']];
+  return `<div class="note"><b>Cách đọc:</b> mỗi store có 1 đối thủ chính (chọn dựa trên bản định vị và nghiên cứu đã có). Số liệu lấy từ catalog Shopify công khai ngày 11/12/2026 (giá USD, thị trường Mỹ). <b>Không có doanh số hay traffic của đối thủ</b> (FastMoss đã hết credit): đây là phân tích về <u>sản phẩm, giá và định vị</u>, không phải thị phần. Nhãn: <span class="tag t-f">Fact</span> số đọc trực tiếp · <span class="tag t-i">Suy luận</span> tôi diễn giải · <span class="tag t-u">Chưa xác minh</span>.</div>
+  <div class="card"><h2>So sánh nhanh 4 store</h2><table><tr><th>Store</th><th>Đối thủ chính</th><th>Số SP (đối thủ vs mình)</th><th>Giá trung vị</th><th>Khoảng giá</th><th>Nhận xét</th><th>Điểm chính</th></tr>${rows.map(r=>`<tr><td><b>${D[r[0]].tab}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td></tr>`).join('')}</table></div>
+  <div class="card"><h2>Giá trung vị: đối thủ so với mình</h2><p class="sub">USD, giá vào của mỗi SP (giá thấp nhất trong các biến thể).</p>${chart([['GraceCanvas',[59,59]],['HeartBond',[39.99,50.99]],['WhiskerWall',[56,35.99]],['AquaNest',[26.24,29.99]]],['Đối thủ chính','Store mình'],['a','b'],'$')}</div>
+  <div class="grid3">
+   <div class="box bl"><h4>Ba kết luận lớn</h4><ul><li><b>GC:</b> thang giá giống hệt Jesus Canvas; cần khác biệt về chủ đề hoặc khung quà.</li><li><b>HB và AQ:</b> giá mình cao hơn đối thủ (28% và 14% ở giá trung vị). Phải đi kèm lý do (thiệp thật, kết quả nhìn thấy).</li><li><b>WW:</b> mình ở khoảng giá đối thủ bỏ trống, đây là chỗ có lợi thế nhất.</li></ul></div>
+   <div class="box o"><h4>Cần Amin xác nhận</h4><ul><li>Handle AQ-P02 "hygger-hang-on-back-filter" chứa tên hãng: có đổi không?</li><li>HB-P23 ($20) và HB-P24 ($12): giá thử hay giá thật?</li><li>Có muốn mình quét lại quảng cáo Meta của 4 đối thủ (số ad, thời gian chạy) không?</li></ul></div>
+   <div class="box r"><h4>Chưa làm được</h4><ul><li>Doanh số, traffic, review của đối thủ (FastMoss hết credit).</li><li>Đọc chi tiết trang chính sách, shipping của đối thủ.</li><li>Phân khúc khách thật (chỉ suy luận từ catalog và quảng cáo).</li></ul></div></div>`;
+}
+const tabs=document.getElementById('tabs'),main=document.getElementById('main');
+const list=[['ov','Tổng quan','4 đối thủ']].concat(ORDER.map(k=>[k,D[k].tab,D[k].sub]));
+tabs.innerHTML=list.map(t=>`<button class="tab" data-t="${t[0]}" onclick="show('${t[0]}')">${t[1]}<small>${t[2]}</small></button>`).join('');
+main.innerHTML=`<div class="panel" id="p-ov">${overview()}</div>`+ORDER.map(k=>`<div class="panel" id="p-${k}">${store(k)}</div>`).join('');
+function show(t){document.querySelectorAll('.panel').forEach(e=>e.classList.toggle('on',e.id==='p-'+t));document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t===t));history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
+show((location.hash||'#ov').slice(1)||'ov');
+</script>
+</body>
+</html>

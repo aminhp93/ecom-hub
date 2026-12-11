@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAN-169 HeartBond — Báo cáo trực quan</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#0f1420;color:#e8ecf3;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px} .sub{color:#9aa7bd;font-size:14px;margin-bottom:6px}
+.badge{display:inline-block;background:#3a2b12;color:#f0b84a;border:1px solid #8a6a1f;border-radius:20px;padding:2px 12px;font-size:12.5px;margin:6px 0 18px}
+section{background:#171e2e;border:1px solid #26314a;border-radius:14px;padding:20px 22px;margin:18px 0}
+h2{font-size:19px;margin:0 0 4px;color:#7fd4ff} .note{color:#9aa7bd;font-size:13px;margin:0 0 14px}
+.kpis{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 4px}
+.kpi{flex:1 1 150px;background:#101827;border:1px solid #26314a;border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;color:#fff} .kpi span{font-size:12.5px;color:#9aa7bd}
+.brow{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed #232f47;font-size:13.5px}
+.brow:last-child{border-bottom:none}
+.blab{flex:0 0 255px} .btrack{flex:1;background:#232f47;border-radius:6px;height:14px;overflow:hidden}
+.bfill{display:block;height:100%;border-radius:6px} .bval{flex:0 0 62px;text-align:right;font-weight:700}
+.btag{flex:0 0 132px;font-size:12px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13.5px} th,td{padding:7px 8px;border-bottom:1px solid #232f47;text-align:left;vertical-align:top}
+th{color:#9aa7bd;font-weight:600}
+.keep{color:#5fd68a;font-weight:700} .watch{color:#f0b84a;font-weight:700} .rej{color:#ff7a7a;font-weight:700}
+.pos{font-size:17px;background:#101827;border:1px solid #26314a;border-left:4px solid #7fd4ff;border-radius:10px;padding:14px 16px;margin:10px 0}
+.tl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.step{flex:1 1 160px;background:#101827;border:1px solid #26314a;border-radius:12px;padding:10px 12px;font-size:13px}
+.step b{display:block;color:#7fd4ff;margin-bottom:3px}
+ul{margin:6px 0 6px 18px;padding:0} li{margin:4px 0;font-size:14px}
+.small{font-size:12.5px;color:#9aa7bd}
+</style></head>
+<body><div class="wrap">
+<h1>KAN-169 · HeartBond — Báo cáo trực quan</h1>
+<p class="sub">Đánh giá 12 sản phẩm theo định vị mới + đối thủ Instagram + định vị &amp; theme creative đề xuất · 05/12/2026</p>
+<span class="badge">NGHIÊN CỨU — chờ Amin duyệt, chưa thay đổi gì trên store</span>
+
+<section>
+<h2>Độ lệch định vị — con số chính</h2>
+<p class="note">Định vị mới (Jira KAN-169): trang sức mang thông điệp tình cảm, tặng ông bà / bố mẹ / vợ chồng, kèm thư và lời gửi gắm. Fact đọc từ Supabase + Instagram ngày 05/12/2026.</p>
+<div class="kpis">
+<div class="kpi"><b>0 / 12</b><span>SP đang bán có kèm thư/thiệp thông điệp — thành phần định nghĩa của định vị mới</span></div>
+<div class="kpi"><b>0 / 12</b><span>SP là nhẫn — nhưng store vẫn tự mô tả là "Hug Ring" (Supabase + collection)</span></div>
+<div class="kpi"><b>10 / 12</b><span>SP có giá ≤ $20.99 (median ≈ $17.99) — đối thủ trực diện bán ở mốc $39.99</span></div>
+<div class="kpi"><b>2</b><span>followers IG @heartbond.co; 12 post gần nhất 0–1 like — tương tác kém nhất 4 store</span></div>
+</div>
+<div class="kpis">
+<div class="kpi"><b>96%</b><span>creative HB (76/79) không gắn product_id — creative không bám sản phẩm</span></div>
+<div class="kpi"><b>4 / 12</b><span>SP chưa có nguồn AliExpress nào (P06, P07, P09, P10)</span></div>
+<div class="kpi"><b>7 / 12</b><span>SP được chọn thuần theo điểm FastMoss ở KAN-152 — nguồn gốc của độ lệch</span></div>
+<div class="kpi"><b>0</b><span>đơn thật của store tới nay — mọi số "đơn" trong báo cáo là số của đối thủ (FastMoss 27–30/11/2026)</span></div>
+</div>
+</section>
+
+<section>
+<h2>Phần 1 — Đánh giá 12 sản phẩm (FastMoss = đơn/28 ngày của đối thủ)</h2>
+<p class="note">KEEP = đúng định vị mới · WATCH-TEST = giữ bán, chưa đẩy, chờ bằng chứng/quyết định · REJECT = lệch hẳn định vị, đề xuất loại khỏi nhóm đẩy (không phải lệnh xóa). Margin % tính trên giá nhập, chưa gồm ship.</p>
+<div class="brow"><span class="blab">HB-P10 Dainty Pendant — $20.99</span><span class="btrack"><span class="bfill" style="width:100%;background:#5b7fa6"></span></span><span class="bval">18.144</span><span class="btag watch">WATCH-TEST</span></div>
+<div class="brow"><span class="blab">HB-P07 Floral Choker — $15.99</span><span class="btrack"><span class="bfill" style="width:40%;background:#5b7fa6"></span></span><span class="bval">7.226</span><span class="btag rej">REJECT</span></div>
+<div class="brow"><span class="blab">HB-P08 Snake Choker — $10.99</span><span class="btrack"><span class="bfill" style="width:24%;background:#5b7fa6"></span></span><span class="bval">4.312</span><span class="btag rej">REJECT</span></div>
+<div class="brow"><span class="blab">HB-P01 Initial (LOYALOVE) — $13.99</span><span class="btrack"><span class="bfill" style="width:20%;background:#5b7fa6"></span></span><span class="bval">3.676</span><span class="btag watch">WATCH-TEST</span></div>
+<div class="brow"><span class="blab">HB-P06 Icon Pendant — $29.99</span><span class="btrack"><span class="bfill" style="width:18%;background:#5b7fa6"></span></span><span class="bval">3.275</span><span class="btag watch">WATCH-TEST</span></div>
+<div class="brow"><span class="blab">HB-P09 Initial Letter — $19.99</span><span class="btrack"><span class="bfill" style="width:16%;background:#5b7fa6"></span></span><span class="bval">2.965</span><span class="btag watch">WATCH-TEST</span></div>
+<div class="brow"><span class="blab">HB-P11 Men's Curb Chain — $19.99</span><span class="btrack"><span class="bfill" style="width:15%;background:#5b7fa6"></span></span><span class="bval">2.751</span><span class="btag watch">WATCH-TEST</span></div>
+<div class="brow"><span class="blab">HB-P12 Crown of Thorns* — $30.99</span><span class="btrack"><span class="bfill" style="width:15%;background:#5b7fa6"></span></span><span class="bval">2.742</span><span class="btag watch">WATCH-TEST</span></div>
+<div class="brow"><span class="blab">HB-P02 Heart Initial — $15.99</span><span class="btrack"><span class="bfill" style="width:15%;background:#5b7fa6"></span></span><span class="bval">2.689</span><span class="btag keep">KEEP (điều kiện)</span></div>
+<div class="brow"><span class="blab">HB-P03 Name Necklace — $13.99</span><span class="btrack"><span class="bfill" style="width:14%;background:#5b7fa6"></span></span><span class="bval">2.473</span><span class="btag keep">KEEP (điều kiện)</span></div>
+<div class="brow"><span class="blab">HB-P04 Double-Layer Name — $18.99</span><span class="btrack"><span class="bfill" style="width:12%;background:#5b7fa6"></span></span><span class="bval">2.165</span><span class="btag keep">KEEP (điều kiện)</span></div>
+<div class="brow"><span class="blab">HB-P05 Heart Name (GGIRL) — $17.99</span><span class="btrack"><span class="bfill" style="width:11%;background:#5b7fa6"></span></span><span class="bval">2.063</span><span class="btag watch">WATCH-TEST</span></div>
+<p class="small">*HB-P12: tên trên store đang ghi "Cross Pendant" nhưng SP thật là vòng mão gai (Crown of Thorns) — chờ Amin chốt tên. Cả 3 SP KEEP đều có điều kiện: kèm thư/thiệp thông điệp + chốt quy trình cá nhân hóa. HB-P05 lệch mẫu (nguồn không có trái tim như ảnh mẫu) — phải chốt SP thật trước khi đẩy.</p>
+<table>
+<tr><th>Nhóm</th><th>Số SP</th><th>Mã</th></tr>
+<tr><td class="keep">KEEP (có điều kiện)</td><td>3</td><td>HB-P02 · HB-P03 · HB-P04</td></tr>
+<tr><td class="watch">WATCH-TEST</td><td>7</td><td>HB-P01 · HB-P05 · HB-P06 · HB-P09 · HB-P10 · HB-P11 · HB-P12</td></tr>
+<tr><td class="rej">REJECT (khỏi định vị)</td><td>2</td><td>HB-P07 · HB-P08 — choker thời trang tự mua giá rẻ</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Đối thủ Instagram (đọc trực tiếp 05/12/2026 — following của chính @heartbond.co)</h2>
+<p class="note">@heartbond.co chỉ follow 4 tài khoản; 3 tài khoản trang sức trong đó là 3 mô hình bán hàng khác nhau.</p>
+<table>
+<tr><th>Tài khoản</th><th>Followers</th><th>Mô hình</th><th>Điểm chính</th></tr>
+<tr><td><b>@hoperings_us</b> (Hope Rings, US)</td><td>80.613</td><td class="keep">Thông điệp + người nhận</td><td>SP đặt tên "To My Granddaughter…", collection theo người nhận, thiệp chứa lời nhắn là thành phần trung tâm, gift-ready, mốc giá $39.99 (gạch $79.98). IG chạy quote tình cảm mỗi ngày + CTA Comment "AMEN" (22–127 like/post), giveaway, tuyển creator.</td></tr>
+<tr><td><b>@set.to.shine.jewelry</b> (US)</td><td>18.429</td><td>Handmade kể chuyện</td><td>Trang sức thủ công theo câu chuyện nghệ thuật/thiên nhiên, 15% lợi nhuận quyên góp. Tương tác cao nhất nhóm: 52–183 like/post.</td></tr>
+<tr><td><b>@daintystore.in</b> (Ấn Độ)</td><td>14.836</td><td class="rej">Giá rẻ tự mua</td><td>Post nào cũng SP + giá ("under ₹350") + mã giảm giá. Đây là mô hình catalog HeartBond hiện tại đang giống nhất — và là mô hình KAN-169 yêu cầu rời bỏ.</td></tr>
+<tr><td><b>@heartbond.co</b> (của mình)</td><td>2</td><td>—</td><td>Bio đã đúng hướng quà/thông điệp, nhưng nội dung lẫn hai khung: post đúng định vị thì gắn SP concept không có trong catalog; SP có trong catalog thì post theo khung tự mua. 12 post gần nhất: 0–1 like.</td></tr>
+</table>
+<p class="small">Evergreen: quà thông điệp theo quan hệ gia đình + dịp tặng cố định hằng năm. Ngắn hạn: mùa quà Giáng Sinh, giveaway/creator seeding, format quote-reel CTA comment keyword. Bằng chứng ads của Hope Rings: CHƯA XÁC MINH trong lượt này.</p>
+</section>
+
+<section>
+<h2>Phần 2 — Định vị đề xuất (quay về định vị gốc KAN-82, làm chặt)</h2>
+<div class="pos">HeartBond bán trang sức mang lời nhắn tình cảm — khắc tên/chữ của người nhận, luôn kèm thư/thiệp viết sẵn lời gửi gắm — cho người ở Mỹ mua tặng ông bà, bố mẹ, vợ chồng và con. Khách mua "điều muốn nói mà khó nói thành lời", gói sẵn để tặng — không phải trang sức rẻ tự đeo chơi.</div>
+<ul>
+<li><b>Khách:</b> người mua quà (không phải người đeo) — con/cháu mua cho mẹ/bà, vợ chồng mua cho nhau, bố mẹ mua cho con gái.</li>
+<li><b>Cảm xúc cốt lõi:</b> lời yêu thương/biết ơn khó nói trực tiếp → một vật thay mình nói, người nhận giữ bên mình mỗi ngày.</li>
+<li><b>Lời hứa:</b> "Lời bạn muốn gửi, gói sẵn thành món quà" — chỉ dùng khi đã có thiệp thật trong hộp (điều kiện chờ duyệt).</li>
+<li><b>SP lõi:</b> P02/P03/P04 (+ thiệp) · ứng viên: P09, P12. <b>Ngoài lõi:</b> P07/P08. <b>Khoảng trống:</b> nhẫn thông điệp + dây "To My…" của định vị gốc chưa có SP thật trong catalog.</li>
+<li><b>Không dùng:</b> claim 925/vàng thật cho hàng mạ, "không bao giờ xỉn", hứa ngày giao hàng cá nhân hóa, angle tưởng nhớ người mất, review/số khách bịa, tên đối thủ.</li>
+</ul>
+</section>
+
+<section>
+<h2>Theme creative HeartBond — cấu trúc 15 giây</h2>
+<p class="note">Khác AquaNest: nhân vật chính là khoảnh khắc trao quà và đọc lời nhắn; voice đọc chính dòng chữ trên thiệp. Mỗi video đổi đúng 1 biến (người nhận / bối cảnh / hook).</p>
+<div class="tl">
+<div class="step"><b>0–3s · Hook người nhận</b>"For the grandma who never asks for anything…" — gọi đúng người nhận/dịp</div>
+<div class="step"><b>3–8s · Mở hộp + thiệp</b>Tay mở hộp, rút thiệp; voice đọc đúng dòng chữ trên thiệp</div>
+<div class="step"><b>8–12s · Đeo lên người nhận</b>Cận cảnh đeo dây, tên/chữ khắc hiện rõ</div>
+<div class="step"><b>12–15s · Cảm xúc + CTA</b>Người nhận cầm mặt dây/thiệp · Comment "MOM" / "GRANDMA" if you need one</div>
+</div>
+<ul>
+<li><b>Xương sống bắt buộc:</b> trước khi gen phải trả lời được "tặng ai, dịp gì, câu trên thiệp là gì" — thiếu một trong ba thì không gen.</li>
+<li><b>Khóa:</b> 5 beat, thiệp ở beat 2–3, CTA 1 giây cuối, tông ấm sáng mềm, không giá trong video.</li>
+<li><b>Tránh:</b> hook tự mua ("treat yourself", so giá, dupe), mặt influencer dẫn chuyện, nhạc lấy từ ref đối thủ.</li>
+</ul>
+</section>
+
+<section>
+<h2>8 quyết định chờ Amin</h2>
+<ul>
+<li>1. Chốt định vị (xác nhận quay về định vị gốc KAN-82, thay hướng FastMoss của KAN-152).</li>
+<li>2. Chốt cơ chế thư/thiệp thông điệp thật (nhà cung cấp, chi phí, đóng gói gift-ready) — định vị không triển khai được nếu thiếu.</li>
+<li>3. Chốt xếp loại SP: KEEP 3 / WATCH-TEST 7 / REJECT 2 (đặc biệt REJECT P07/P08 khỏi nhóm đẩy).</li>
+<li>4. Chốt tên HB-P12 (Cross → Crown of Thorns?) và mẫu thật HB-P05 (có trái tim hay không).</li>
+<li>5. Chốt theme creative: cho phép nhân vật người nhận, bộ mẫu thiệp theo quan hệ, CTA keyword theo người nhận.</li>
+<li>6. Bề mặt store còn nói "hug ring" mà catalog không có nhẫn: dọn bề mặt theo định vị mới hay bổ sung SP nhẫn trước?</li>
+<li>7. Khung giá: giữ ≤$20.99 hay nâng dần về khung ngách ~$29.99–39.99 khi SP có thiệp?</li>
+<li>8. Mốc dừng 30 ngày theo SP (như KAN-164/165): không đơn + không tín hiệu hỏi mua → xem lại định vị trước khi gen thêm.</li>
+</ul>
+<p class="small">Dữ liệu thiếu chính: landed cost thật cho 12 SP · nguồn cho P06/P07/P09/P10 · cơ chế + chi phí thiệp · thời gian sản xuất SP cá nhân hóa · bằng chứng ads đối thủ · số FastMoss tươi (số hiện tại 27–30/11/2026). Chi tiết đầy đủ trong hai file Markdown đi kèm (01-danh-gia-san-pham.md, 02-dinh-vi-va-theme-creative.md).</p>
+</section>
+
+<section>
+<h2>Bổ sung 05/12 (buổi tối) — Phân tích đối thủ theo nguồn Amin cấp</h2>
+<p class="note">Phân tích sâu benchmark Hope Rings US (IG + FB + website) và account tương tự, đọc trực tiếp 05/12/2026. Bản rút gọn — đầy đủ 6 điểm ở file 03-phan-tich-doi-thu-bo-sung-2026-12-05.md (Drive task-hub KAN-169/output).</p>
+<ul>
+<li><b>Cơ chế thiệp đã bóc rõ — 4 lớp:</b> (1) tên SP/collection theo <b>người nhận</b> (Granddaughter/Daughter/Wife/Son); (2) <b>thiệp in sẵn là thành phần của SP</b> ("Free Gift Box &amp; Message Card" — bullet đầu tiên dưới giá), cấu trúc theo mạch 6 bước; (3) khắc ngắn trong lòng SP là lớp thông điệp thứ hai; (4) trang SP bán cảm xúc trước — neo $39.99/$79.98, và review nổi bật nhất nói về <b>tấm thiệp</b>. Bằng chứng thị trường trực tiếp cho điều kiện "kèm thiệp" của nhóm KEEP. Chỉ học cấu trúc — tuyệt đối không chép câu chữ thiệp/quote.</li>
+<li><b>Nội dung quote là máy nuôi tệp, không phải máy bán hàng:</b> 29 post/30 ngày của Hope Rings đều là reel quote CTA "Amen" (like trung vị 10) và <b>SP vắng mặt khỏi feed organic</b> — chỉ xuất hiện qua creator/UGC. FB reel mẫu Amin cấp: 136 reactions, comment đều đúng chữ "Amen" nhưng không SP/link/giá trong reel.</li>
+<li><b>Dấu hiệu thương mại mạnh nhất — kèm cảnh báo:</b> trên reel cộng tác tốt nhất, khoảng <b>8/21 comment là khiếu nại chưa nhận hàng / nghi lừa đảo</b> từ người đã mua tặng con gái/cháu gái. Nhu cầu mua là thật; <b>fulfillment/trust mới là điểm chết của mô hình</b> → chốt thiệp + nhà cung cấp + thời gian giao <b>trước</b> khi scale creative. Tránh học angle tưởng nhớ/grief (vùng cấm của HB).</li>
+<li><b>Benchmark đứng một mình:</b> Dear Ava (mô hình SP/thiệp gần nhất, IG ngưng từ 2021), ShineOn (nền tảng print-on-demand sau ngách) — không có account thứ hai chạy trọn mô hình như Hope Rings; kết luận "mô hình thắng" dựa chủ yếu vào một case.</li>
+<li><b>Chưa xác minh quan trọng nhất:</b> số liệu toàn Page FB HopeRingsUS (lưới reel bị 403 — chỉ đọc được 104.979 followers + 1 reel mẫu); Meta Ad Library của họ <b>vẫn chưa mở kiểm</b>; views thật theo post IG; doanh số thật của benchmark.</li>
+</ul>
+</section>
+
+</div></body></html>
