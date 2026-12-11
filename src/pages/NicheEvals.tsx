@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { renderMd } from '../components/mdLite'
 import { useSb } from '../data/sb'
-import { groupTabs, latestVersion, nextVersionNo, versionsNewestFirst, type EvalVersion } from '../data/evalVersions'
+import { EVAL_CATEGORIES, groupTabs, latestVersion, nextVersionNo, versionsNewestFirst, type EvalCategory, type EvalVersion } from '../data/evalVersions'
 
 /** Tab "Đánh giá chung" của Market Research (Amin 04/12/2026): mỗi ngành nhiều LẦN đánh giá (lần 1, 2, 3…), lưu theo ngày, để so lần sau với lần trước.
  *  Dữ liệu: Supabase bảng niche_evaluations; file gốc Muse: 1-dropship/docs/danh-gia-nganh/<ngành>/lan-<n>-<ngày>-<ngành>.md. */
@@ -77,9 +77,9 @@ function EvalDoc({ id, fallback }: { id: number; fallback: React.ReactNode }) {
 }
 
 /** 5 tab (Amin 06/12/2026): tổng hợp 4 store + từng store. Mỗi tab có nhiều VERSION đánh giá (v1, v2…); chọn version để xem, mặc định là mới nhất. */
-function VersionedEvals({ keys, children }: { keys: string[]; children?: React.ReactNode }) {
-  const q = useSb<EvalVersion>('eval_versions?select=id,tab_key,tab_label,tab_order,v,evaluated_on,task_key,note,md_path,html_path,md_drive_id,html_drive_id,folder_drive_id&order=tab_order.asc,v.desc')
-  const tabs = groupTabs(q.data).filter((t) => keys.includes(t.key))
+function VersionedEvals({ keys, category, children }: { keys?: string[]; category?: EvalCategory; children?: React.ReactNode }) {
+  const q = useSb<EvalVersion>('eval_versions?select=id,category,tab_key,tab_label,tab_order,v,evaluated_on,task_key,note,md_path,html_path,md_drive_id,html_drive_id,folder_drive_id&order=tab_order.asc,v.desc')
+  const tabs = groupTabs(q.data.filter((r) => !category || (r.category ?? 'general') === category)).filter((t) => !keys || keys.includes(t.key))
   const [tabKey, setTabKey] = useState('')
   const [pick, setPick] = useState<Record<string, number>>({})
   if (q.loading) return <p className="note">Đang đọc danh mục đánh giá…</p>
@@ -121,12 +121,19 @@ export function StoreEval({ storeId }: { storeId: string }) {
 export function NicheEvals() {
   const q = useSb<Ev>('niche_evaluations?select=*&order=niche.asc,round.asc')
   const [open, setOpen] = useState<number | null>(null)
+  const [cat, setCat] = useState<EvalCategory>('general')
   if (q.loading) return <p className="note">Đang đọc đánh giá ngành…</p>
   if (q.error) return <p className="note">Không đọc được đánh giá ngành: {q.error}</p>
   const niches = [...new Set(q.data.map((e) => e.niche))].filter((n) => n !== 'chung')
+  const catInfo = EVAL_CATEGORIES.find((c) => c.key === cat) ?? EVAL_CATEGORIES[0]
   return (
     <div className="stack">
-      <VersionedEvals keys={['general']}>
+      <div className="tabs" role="tablist" aria-label="Loại đánh giá">
+        {EVAL_CATEGORIES.map((c, i) => <button key={c.key} className="tab" role="tab" aria-selected={cat === c.key} onClick={() => setCat(c.key)}>{i + 1}. {c.label}</button>)}
+      </div>
+      <p className="note" style={{ margin: 0 }}>{catInfo.hint} Mỗi loại có version riêng (v1, v2…), version cũ giữ nguyên để so sánh.</p>
+      {cat !== 'general' ? <VersionedEvals key={cat} category={cat} /> : (
+      <VersionedEvals category="general" keys={['general']}>
       <details className="ne-hist"><summary><b>Lịch sử đánh giá từng ngành theo lần (lần 1, 2, 3…)</b></summary>
       <p className="note">Mỗi ngành được đánh giá nhiều lần (lần 1, 2, 3…), lưu theo ngày để so lần sau với lần trước. Cột Δ là chênh với lần trước của cùng ngành. % win là ước tính của người đánh giá, không phải dự báo doanh thu.</p>
       {niches.map((n) => {
@@ -155,6 +162,7 @@ export function NicheEvals() {
       })}
       </details>
       </VersionedEvals>
+      )}
     </div>
   )
 }

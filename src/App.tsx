@@ -164,7 +164,7 @@ export default function App() {
       ) : tasksPage ? (
         <Tasks />
       ) : evalPage ? (
-        <div className="stack"><div className="db-top"><div><h1>Đánh giá chung</h1><p className="note">Tổng hợp cơ hội và rủi ro của 4 store. Đánh giá riêng từng store nằm ở tab 0 trong trang store.</p></div></div><NicheEvals /></div>
+        <div className="stack"><div className="db-top"><div><h1>Đánh giá chung</h1><p className="note">3 loại: đánh giá chung, market research, video creative; mỗi loại có version tăng dần. Đánh giá riêng từng store nằm ở tab 0 trong trang store.</p></div></div><NicheEvals /></div>
       ) : tiktok ? (
         <TikTok />
       ) : today ? (

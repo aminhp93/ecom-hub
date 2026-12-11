@@ -2,8 +2,15 @@
  *  Danh mục nằm ở Supabase bảng `eval_versions` (KHÔNG hardcode); file lớn nằm ở Drive.
  *  LUẬT: mỗi version luôn có đủ 2 file Drive cùng tên: Markdown (bản gốc) + HTML (visualize). Đánh giá lại = thêm dòng version mới (v tăng dần), không ghi đè version cũ.
  *  Thêm version mới: tạo 2 file Drive `lan-<n>-<ngày>-<tên>.md` + `.html`, rồi insert 1 dòng vào eval_versions. */
+/** Loại đánh giá (Amin 11/12/2026): chung · market research · video creative. Mỗi loại có version tăng dần riêng. */
+export type EvalCategory = 'general' | 'market' | 'creative'
+export const EVAL_CATEGORIES: { key: EvalCategory; label: string; hint: string }[] = [
+  { key: 'general', label: 'Đánh giá chung', hint: 'Cơ hội và rủi ro của 4 store.' },
+  { key: 'market', label: 'Đánh giá market research', hint: 'Kết quả tổng hợp market research: đối thủ, sản phẩm, mức giá, phân khúc.' },
+  { key: 'creative', label: 'Đánh giá video creative', hint: 'Plan và kết quả creative: đề xuất creative, lịch và kết quả đăng social.' },
+]
 export interface EvalVersion {
-  id: number; tab_key: string; tab_label: string; tab_order: number; v: number
+  id: number; tab_key: string; category?: EvalCategory; tab_label: string; tab_order: number; v: number
   /** YYYY-MM-DD */
   evaluated_on: string
   task_key: string | null; note: string | null
