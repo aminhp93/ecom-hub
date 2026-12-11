@@ -8,6 +8,7 @@ import { Kit } from './CreativeBoard'
 import { driveImage, driveIdOf, pathOfDrive } from '../data/driveMap'
 import { postInput } from '../data/postInputs'
 import { takePendingPost } from '../socialNav'
+import { hasStoreLink, withUtm } from '../data/utm'
 
 
 interface Props {
@@ -50,8 +51,9 @@ export function SocialChannels({ store, onChange }: Props) {
       const social = { ...store.social }
       let done = 0, failed = 0, waiting = 0
       for (const [k, p] of pending) {
-        const text = norm([p.caption, p.hashtags].filter(Boolean).join('\n\n'))
-        const cands = zs.filter((z) => (p.zernioId ? z._id === p.zernioId : norm(z.content) === text) && (z.platforms ?? []).some((x) => x.platform === PLATFORM[k]))
+        // Bài gửi từ 11/12/2026 có UTM trong link: so khớp cả bản gốc lẫn bản đã gắn UTM
+        const texts = [norm([p.caption, p.hashtags].filter(Boolean).join('\n\n')), norm(postText(p, k))]
+        const cands = zs.filter((z) => (p.zernioId ? z._id === p.zernioId : texts.includes(norm(z.content))) && (z.platforms ?? []).some((x) => x.platform === PLATFORM[k]))
         const byFile = p.file ? cands.filter((z) => (z.mediaItems ?? []).some((m) => m.url.endsWith(p.file as string))) : []
         const pool = byFile.length ? byFile : cands
         const plats = pool.flatMap((z) => (z.platforms ?? []).filter((x) => x.platform === PLATFORM[k]).map((x) => ({ z, x })))
@@ -389,6 +391,8 @@ function PostForm({ channel, onSave, onClose }: { channel: ChannelKey; onSave: (
 
 interface ZPost { _id: string; content?: string; mediaItems?: { url: string }[]; platforms?: { platform: string; status?: string; platformPostUrl?: string; publishedAt?: string }[] }
 const PLATFORM: Record<ChannelKey, string> = { FB: 'facebook', IG: 'instagram', TT: 'tiktok', YT: 'youtube' }
+/** Caption + hashtag gửi lên Zernio: link store có UTM (utm_source = kênh, utm_campaign = mã creative, utm_content = id bài). */
+const postText = (p: Post, k: ChannelKey) => withUtm([p.caption, p.hashtags].filter(Boolean).join('\n\n'), { source: PLATFORM[k], campaign: p.creative || p.id, content: p.dbId || p.id })
 interface ZAccount { _id: string; platform: string; username?: string; displayName?: string }
 
 const norm = (t?: string) => (t ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -422,11 +426,13 @@ function ZernioSend({ channel, post, store, onSent, onPosted, onAfter }: { chann
 
   const send = async () => {
     const acc = accounts?.find((a) => a._id === accountId)
-    const text = [post.caption, post.hashtags].filter(Boolean).join('\n\n')
+    // Link store trong caption được gắn UTM theo kênh + mã creative (Amin 11/12/2026); caption lưu trong DB giữ nguyên.
+    const text = postText(post, channel)
+    const noLink = !hasStoreLink(text) ? '\n\n⚠ Caption không có link store: khách không bấm được vào trang mua, và không đo được bài này mang về bao nhiêu khách.' : ''
     const label = mode === 'draft' ? 'lưu NHÁP (chưa đăng)' : mode === 'now' ? 'ĐĂNG NGAY, CÔNG KHAI, không hoàn tác được từ đây' : `HẸN GIỜ ${when}`
     if (!text.trim() && !post.media) { setMsg('Bài chưa có caption hay video.'); return }
     if (mode === 'schedule' && !when) { setMsg('Chọn giờ hẹn.'); return }
-    if (!window.confirm(`Gửi lên Zernio (${acc?.displayName ?? acc?.username ?? accountId}, ${CHANNELS[channel]}): ${label}\n\nVideo: ${post.media ?? 'không có'}\n\nCaption:\n${text}`)) return
+    if (!window.confirm(`Gửi lên Zernio (${acc?.displayName ?? acc?.username ?? accountId}, ${CHANNELS[channel]}): ${label}\n\nVideo: ${post.media ?? 'không có'}\n\nCaption (đã gắn UTM):\n${text}${noLink}`)) return
     setBusy(true); setMsg('')
     try {
       const r = await fetch('/zernio/publish', {

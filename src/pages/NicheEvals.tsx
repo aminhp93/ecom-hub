@@ -115,7 +115,18 @@ function VersionedEvals({ keys, category, children }: { keys?: string[]; categor
 
 /** Tab 0 "Đánh giá chung" trong trang chi tiết từng store (Amin 06/12/2026): đúng phần đánh giá của store đó (các version v1, v2…). */
 export function StoreEval({ storeId }: { storeId: string }) {
-  return <div className="stack"><VersionedEvals keys={[storeId]} /></div>
+  // 4 loại như trang Đánh giá chung (Amin 11/12/2026). Loại "chung" = các version riêng của store; 3 loại còn lại hiện bản tổng hợp 4 store (chưa có bản riêng từng store).
+  const [cat, setCat] = useState<EvalCategory>('general')
+  const info = EVAL_CATEGORIES.find((c) => c.key === cat) ?? EVAL_CATEGORIES[0]
+  return (
+    <div className="stack">
+      <div className="tabs" role="tablist" aria-label="Loại đánh giá">
+        {EVAL_CATEGORIES.map((c, i) => <button key={c.key} className="tab" role="tab" aria-selected={cat === c.key} onClick={() => setCat(c.key)}>{i + 1}. {c.label}</button>)}
+      </div>
+      <p className="note" style={{ margin: 0 }}>{info.hint}{cat !== 'general' ? ' Đây là bản tổng hợp chung cho 4 store.' : ''}</p>
+      {cat === 'general' ? <VersionedEvals key={cat} keys={[storeId]} /> : <VersionedEvals key={cat} category={cat} />}
+    </div>
+  )
 }
 
 export function NicheEvals() {
