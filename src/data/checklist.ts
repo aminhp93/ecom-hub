@@ -25,7 +25,7 @@ export function checkStore(s: Store, tpl: TplRow[]): Check {
   const missing = REQUIRED_PRODUCT.filter(([n]) => !(COVERED_BY_PRODUCTS.has(n) && productsCover(s, n)) && !s.productInfo.find((r) => r.n === n)?.value).map(([, l]) => l)
   // Qua cổng = cổng A và B đều "Đạt", cổng C "Đạt" hoặc "Không áp dụng". Chưa có gates thì dùng status cũ.
   const ok = (x?: string) => x === 'Đạt'
-  const passedOf = (v: Store['creative'][number]) => v.gates ? ok(v.gates.A) && ok(v.gates.B) && (ok(v.gates.C) || v.gates.C === 'Không áp dụng') : v.status === 'Đã qua cổng'
+  const passedOf = (v: Store['creative'][number]) => v.gates ? ok(v.gates.A) && ok(v.gates.B) && (ok(v.gates.C) || v.gates.C === 'Không áp dụng') : false
   const failedOf = (v: Store['creative'][number]) => !!v.gates && Object.values(v.gates).some((g) => g?.startsWith('Không đạt'))
   // Đồng bộ với CreativeBoard: mỗi Creative ID chỉ tính version active, không đếm
   // các version cũ thành creative riêng trong thẻ tổng quan.

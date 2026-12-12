@@ -294,7 +294,7 @@ export async function createCreativeDraft(storeId: string, d: NewCreativeDraft):
   await rest('POST', 'creatives', {
     id: dbId, store_id: code, creative_no: creativeNo, position,
     title: `${uiId} · ${titleText}`,
-    draft: true, is_active: true, status: 'Chưa qua cổng', gate: 'C',
+    draft: true, is_active: true, status: 'Chưa đăng', status_enum: 'unposted', gate: 'C',
     product_id: d.productId ?? null, last_updated: today, extra,
   })
   cache = null

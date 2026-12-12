@@ -236,7 +236,7 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
   const links = useCreativeLinks(store.id)
   useEffect(() => {
     if (fixedProduct) return
-    const goP = () => { const p = takePendingProduct(); if (p) { setProd(p); setFilterRaw('all'); setPage(1) } }
+    const goP = () => { const p = takePendingProduct(); if (p) { setProd(p); setFilterRaw('unposted'); setPage(1) } }
     window.addEventListener(CREATIVE_NAV, goP)
     return () => window.removeEventListener(CREATIVE_NAV, goP)
   }, [])
@@ -274,12 +274,12 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
     try { await upsert({ ...v, real_prompt: text || undefined, real_prompt_by: text ? 'Amin' : undefined, real_prompt_at: text ? new Date().toISOString().slice(0, 10) : undefined }) }
     catch (err) { console.error('Lưu prompt:', err); alert(`Chưa lưu được prompt cho "${v.id}" lên Supabase.\n${err instanceof Error ? err.message : String(err)}`); throw err }
   }
-  const [filter, setFilterRaw] = useState<'all' | 'draft' | 'nodraft'>(initProd ? 'all' : 'nodraft')
+  const [filter, setFilterRaw] = useState<'unposted' | 'posted'>('unposted')
   const [page, setPage] = useState(1)
   const PAGE = 10
   const [sort, setSortRaw] = useState<{ key: 'id' | 'type' | 'updated'; dir: 'asc' | 'desc' }>({ key: 'updated', dir: 'desc' })
   const toggleSort = (key: 'id' | 'type' | 'updated') => { setSortRaw((o) => o.key === key ? { key, dir: o.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'updated' ? 'desc' : 'asc' }); setPage(1) }
-  const setFilter = (f: 'all' | 'draft' | 'nodraft') => { setFilterRaw(f); setPage(1) }
+  const setFilter = (f: 'unposted' | 'posted') => { setFilterRaw(f); setPage(1) }
   // Nhóm theo Creative ID: grid chỉ hiện version đang hiện (active) của mỗi ID; version khác nằm trong "Lịch sử phiên bản" của thẻ
   const groups = groupCreatives(store.creative).map((g) => {
     // Bản cũ đã ngưng hiện (is_active = false) cùng Creative ID thì đưa vào Lịch sử phiên bản của nhóm
@@ -291,12 +291,13 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
   const isDraft = (v: Video) => v.draft ?? !v.media
   // Draft (chưa có video) lên đầu, giữ nguyên thứ tự còn lại
   const prodOf = (v: Video) => links?.get(v.id)?.product_id ?? null
+  const isPosted = (v: Video) => v.status === 'Đã đăng'
   const prodOptions = [...new Set((links ? [...links.values()] : []).map((l) => l.product_id).filter(Boolean) as string[])].sort()
   const byProd = (v: Video) => (!prod ? true : prod === 'none' ? !prodOf(v) : prodOf(v) === prod)
   // Số trên nút Chính thức/Draft đếm theo bộ lọc sản phẩm đang áp dụng (không phải cả store)
   const scoped = actives.filter(byProd)
-  const drafts = scoped.filter(isDraft).length
-  const allShown = [...actives.filter(byProd).filter((v) => (filter === 'nodraft' ? !isDraft(v) : filter === 'draft' ? isDraft(v) : true))].sort((a, b) => {
+  const nPosted = scoped.filter(isPosted).length
+  const allShown = [...actives.filter(byProd).filter((v) => (filter === 'posted' ? isPosted(v) : !isPosted(v)))].sort((a, b) => {
     const byUpd = (b.last_updated ?? '').localeCompare(a.last_updated ?? '') || (idNum(b.id) - idNum(a.id)) || b.id.localeCompare(a.id)
     if (sort.key === 'updated') return sort.dir === 'desc' ? byUpd : -byUpd
     const c = sort.key === 'id' ? a.id.localeCompare(b.id, undefined, { numeric: true }) : (a.video_type ?? '').localeCompare(b.video_type ?? '')
@@ -332,7 +333,7 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
           <option value="none">No product</option>
           {prodOptions.map((p) => <option key={p} value={p}>{p}{links?.get([...links.values()].find((l) => l.product_id === p)?.id ?? '')?.product_name ? ` · ${[...links.values()].find((l) => l.product_id === p)?.product_name.slice(0, 28)}` : ''}</option>)}
         </select>}
-        {([['nodraft', `Chính thức ${scoped.length - drafts}`], ['draft', `Draft ${drafts}`]] as const).map(([k, l]) => (
+        {([['unposted', `Chưa đăng ${scoped.length - nPosted}`], ['posted', `Đã đăng ${nPosted}`]] as const).map(([k, l]) => (
           <button key={k} className={filter === k ? 'btn pri' : 'btn'} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
         <button className={view === 'card' ? 'btn pri' : 'btn'} aria-pressed={view === 'card'} aria-label="Xem dạng thẻ" title="Dạng thẻ" onClick={() => setView('card')}>▦</button>
@@ -363,9 +364,9 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
                 </div>
           ) : (
             <>
-          {([['Đang làm / chưa qua cổng', shown.filter((v) => v.status !== 'Đã qua cổng')], ['Đã qua cổng', shown.filter((v) => v.status === 'Đã qua cổng')]] as const).map(([label, list]) => (
+          {([['Chưa đăng', shown.filter((v) => !isPosted(v))], ['Đã đăng', shown.filter(isPosted)]] as const).map(([label, list]) => (
             <section key={label}>
-              <h3 className="grp">{label} <Pill tone={label === 'Đã qua cổng' ? 'ok' : 'warn'}>{list.length}</Pill></h3>
+              <h3 className="grp">{label} <Pill tone={label === 'Đã đăng' ? 'ok' : 'warn'}>{list.length}</Pill></h3>
               {list.length === 0 ? <p className="note">Chưa có.</p> : (
                 <div className="vgrid">
                   {list.map((v) => (
@@ -374,7 +375,7 @@ export function CreativeBoard({ store, onChange, fixedProduct }: Props) {
                       <div className="vbody">
                         <div className="bar">
                           <b>{v.id}</b>
-                          <Pill tone={v.status === 'Đã qua cổng' ? 'ok' : 'warn'}>{v.status}</Pill>
+                          <Pill tone={isPosted(v) ? 'ok' : 'warn'}>{v.status}</Pill>
                           <Pill>Cổng {v.gate}</Pill>
                           {isDraft(v) && <Pill tone="warn">Draft</Pill>}
                           {v.gen_status === 'awaiting_gen' && <Pill tone="warn">Đang chờ gen</Pill>}
@@ -462,7 +463,7 @@ function VideoForm({ video, onSave, onDelete, onClose }: { video?: Video; onSave
     const kit = { ...video?.kit, tool, config, fields, prompt, referenceVideo: lines(refVideo), product: lines(refImg) }
     const nA = Number(costA) || 0, nC1 = Number(costC1) || 0, nC2 = Number(costC2) || 0
     const cost = costTokens.trim() ? { tokens: costTokens.trim(), tokensLeft: costLeft.trim() || undefined, attempts: { anchor: nA, clip1: nC1, clip2: nC2, total: nA + nC1 + nC2 }, note: costNote.trim() || undefined } : undefined
-    onSave({ gate: 'C', status: 'Chưa qua cổng', ...video, last_updated: new Date().toISOString().slice(0, 10), id: id.trim(), title: title.trim() || id.trim(), media: media.trim() ? (media.includes('\n') ? lines(media) : media.trim()) : undefined, kit, flow: flow || undefined, agent: agent.trim() || undefined, gates: { A: gA, C: gC, B: gB }, cost })
+    onSave({ gate: 'C', status: 'Chưa đăng', ...video, last_updated: new Date().toISOString().slice(0, 10), id: id.trim(), title: title.trim() || id.trim(), media: media.trim() ? (media.includes('\n') ? lines(media) : media.trim()) : undefined, kit, flow: flow || undefined, agent: agent.trim() || undefined, gates: { A: gA, C: gC, B: gB }, cost })
   }
   const sel = (v: string, set: (x: string) => void, opts: string[]) => (
     <select value={v} onChange={(e) => set(e.target.value)}>{opts.map((o) => <option key={o} value={o}>{o || '—'}</option>)}</select>

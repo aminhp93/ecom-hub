@@ -3,10 +3,10 @@ export type StoreStatus = 'Đang làm' | 'Tạm dừng' | 'Đã dừng'
 export type Market = 'US' | 'AU' | 'UK'
 export type ChannelKey = 'FB' | 'IG' | 'TT' | 'YT'
 export type ChannelStatus = 'Chưa tạo' | 'Đã tạo' | 'Đã đăng bài đầu'
-export type PostStatus = 'Chưa đăng' | 'Đã tạo' | 'Đã lên lịch' | 'Đã đăng'
+export type PostStatus = 'Chưa đăng' | 'Đã lên lịch' | 'Đã đăng'
 export type PostFormat = 'Video ngắn' | 'Video dài' | 'Ảnh' | 'Bài viết'
 export type Gate = 'A' | 'B' | 'C'
-export type VideoStatus = 'Chưa qua cổng' | 'Đã qua cổng'
+export type VideoStatus = 'Chưa đăng' | 'Đã đăng'
 // KAN-102: cách tạo video (docs/3-creative/8-video-flows.md). 1 ảnh + prompt có biến; 2a rút cấu trúc ref bằng chữ rồi gen bằng Flow 1; 2b upload video ref (chỉ ref có quyền); 3 remix asset sạch quyền.
 // A/B = quy trình v2.0 (16/11/2026); 1/2a/2b/3 = nhãn cũ v1.0 của video đã làm, chỉ để hiển thị
 export type VideoFlow = 'A' | 'B' | '1' | '2a' | '2b' | '3'

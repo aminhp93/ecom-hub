@@ -181,7 +181,7 @@ export function CreateCreativeForm({ store, onSave, onClose }: Props) {
       const v: Video = {
         id,
         title,
-        status: 'Chưa qua cổng',
+        status: 'Chưa đăng',
         gate: 'C',
         draft: true,
         video_type: flowMode,

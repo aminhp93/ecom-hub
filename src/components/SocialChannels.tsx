@@ -31,7 +31,7 @@ export function SocialChannels({ store, onChange }: Props) {
   const [q, setQ] = useState('')
   const [sortKey, setSortKey] = useState<'id' | 'date' | 'status' | 'title'>('id')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
-  const [stF, setStF] = useState<PostStatus | 'all'>('all')
+  const [stF, setStF] = useState<'unposted' | 'posted'>('unposted')
   const [dateF, setDateF] = useState<'all' | 'nodate' | 'hasdate'>('all')
   const [crF, setCrF] = useState<'all' | 'draft' | 'official'>('all')
 
@@ -80,7 +80,7 @@ export function SocialChannels({ store, onChange }: Props) {
   // Sắp xếp/lọc do người dùng chọn (mặc định: ID creative giảm dần = mới nhất lên đầu; bài chưa gắn creative nằm cuối)
   const keyOf = (c?: string) => { const m = c?.match(/(\d+)(?:-(\d+))?$/); return m ? Number(m[1]) * 100 + Number(m[2] ?? 0) : -1 }
   const dateOf = (d?: string) => { if (!d) return NaN; const m = d.match(/(\d{4})-(\d{2})-(\d{2})/) ?? d.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return NaN; return /^\d{4}/.test(m[0]) ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : Date.UTC(+m[3], +m[2] - 1, +m[1]) }
-  const STATUS_ORDER: PostStatus[] = ['Chưa đăng', 'Đã tạo', 'Đã lên lịch', 'Đã đăng']
+  const STATUS_ORDER: PostStatus[] = ['Chưa đăng', 'Đã lên lịch', 'Đã đăng']
   const base = (c: readonly [ChannelKey, Post], d: readonly [ChannelKey, Post]): number => {
     if (sortKey === 'id') return keyOf(c[1].creative) - keyOf(d[1].creative)
     if (sortKey === 'status') return STATUS_ORDER.indexOf(c[1].status) - STATUS_ORDER.indexOf(d[1].status)
@@ -92,7 +92,7 @@ export function SocialChannels({ store, onChange }: Props) {
   const isDraftPost = (c?: string) => { const v = c ? crById.get(c) : undefined; return v ? (v.draft ?? !v.media) : false }
   const dirMul = sortDir === 'asc' ? 1 : -1
   const filtered = (filter === 'all' ? allPosts : allPosts.filter(([k]) => k === filter))
-    .filter(([, p]) => (stF === 'all' || p.status === stF) && (crF === 'all' || (crF === 'draft') === isDraftPost(p.creative)) && (dateF === 'all' || (dateF === 'nodate' ? !p.date : !!p.date)))
+    .filter(([, p]) => ((stF === 'posted') === (p.status === 'Đã đăng')) && (crF === 'all' || (crF === 'draft') === isDraftPost(p.creative)) && (dateF === 'all' || (dateF === 'nodate' ? !p.date : !!p.date)))
     .slice().sort((x, y) => {
       if (sortKey === 'date') { const nx = isNaN(dateOf(x[1].date)), ny = isNaN(dateOf(y[1].date)); if (nx !== ny) return nx ? 1 : -1 } // chưa có ngày luôn nằm cuối
       if (sortKey === 'id') { const dx = isDraftPost(x[1].creative), dy = isDraftPost(y[1].creative); if (dx !== dy) return dx ? -1 : 1 }
@@ -186,8 +186,8 @@ export function SocialChannels({ store, onChange }: Props) {
             <option value="id">ID creative (Draft lên trước)</option><option value="date">Ngày đăng / dự kiến</option><option value="status">Trạng thái</option><option value="title">Tên bài</option>
           </select></label>
           <button className="btn" onClick={() => { setSortDir(sortDir === 'asc' ? 'desc' : 'asc'); setPage(1) }} title="Đổi chiều sắp xếp">{sortDir === 'asc' ? '▲ Tăng dần' : '▼ Giảm dần'}</button>
-          <label>Trạng thái <select value={stF} onChange={(e) => { setStF(e.target.value as PostStatus | 'all'); setPage(1) }}>
-            <option value="all">Tất cả</option>{STATUS_ORDER.map((x) => <option key={x} value={x}>{x}</option>)}
+          <label>Trạng thái <select value={stF} onChange={(e) => { setStF(e.target.value as 'unposted' | 'posted'); setPage(1) }}>
+            <option value="unposted">Chưa đăng</option><option value="posted">Đã đăng</option>
           </select></label>
           <label>Creative <select value={crF} onChange={(e) => { setCrF(e.target.value as typeof crF); setPage(1) }}>
             <option value="all">Tất cả</option><option value="draft">Draft</option><option value="official">Chính thức</option>
@@ -195,7 +195,7 @@ export function SocialChannels({ store, onChange }: Props) {
           <label>Ngày <select value={dateF} onChange={(e) => { setDateF(e.target.value as typeof dateF); setPage(1) }}>
             <option value="all">Tất cả</option><option value="hasdate">Đã có ngày</option><option value="nodate">Chưa có ngày</option>
           </select></label>
-          {(stF !== 'all' || crF !== 'all' || dateF !== 'all' || sortKey !== 'id' || sortDir !== 'desc') && <button className="btn" onClick={() => { setStF('all'); setCrF('all'); setDateF('all'); setSortKey('id'); setSortDir('desc'); setPage(1) }}>Đặt lại</button>}
+          {(stF !== 'unposted' || crF !== 'all' || dateF !== 'all' || sortKey !== 'id' || sortDir !== 'desc') && <button className="btn" onClick={() => { setStF('unposted'); setCrF('all'); setDateF('all'); setSortKey('id'); setSortDir('desc'); setPage(1) }}>Đặt lại</button>}
         </div>
         {syncMsg && <p className="note" role="status">{syncMsg}</p>}
         <div className="card" style={{ margin: '8px 0' }}>
@@ -298,7 +298,7 @@ export function SocialChannels({ store, onChange }: Props) {
                 <h3>3 · Action <span className="note">đăng và quản lý</span></h3>
                 <Field label="Trạng thái">
                   <select value={p.status} onChange={(e) => patchPost(k, p.id, { status: e.target.value as PostStatus })}>
-                    <option>Chưa đăng</option><option>Đã tạo</option><option>Đã lên lịch</option><option>Đã đăng</option>
+                    <option>Chưa đăng</option><option>Đã lên lịch</option><option>Đã đăng</option>
                   </select>
                 </Field>
                 <Field label="Ngày (đăng hoặc dự kiến)"><input key={`d-${p.date ?? ''}`} type="date" defaultValue={p.date ?? ''} onBlur={(e) => edit('date', e.target.value)} /></Field>
@@ -376,7 +376,7 @@ function PostForm({ channel, onSave, onClose }: { channel: ChannelKey; onSave: (
         </Field>
         <Field label="Trạng thái">
           <select id="p-status" value={status} onChange={(e) => setStatus(e.target.value as PostStatus)}>
-            <option>Chưa đăng</option><option>Đã tạo</option><option>Đã lên lịch</option><option>Đã đăng</option>
+            <option>Chưa đăng</option><option>Đã lên lịch</option><option>Đã đăng</option>
           </select>
         </Field>
       </div>
